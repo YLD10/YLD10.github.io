@@ -272,7 +272,7 @@ footer{font-size:13px;justify-content:center;gap:15px;letter-spacing:.005em;colo
   .poll{--pad:21px;padding:0;background:none;border:0;box-shadow:none}
   .poll-head{display:contents}
   .poll-head h2,.summary .link{display:none}
-  .tabs{display:grid!important;grid-template-columns:.89fr 1.34fr 1.06fr;gap:3px;background:#ffffff09;border:1px solid var(--line);padding:4px;border-radius:19px;margin-top:clamp(16px,2.7svh,28px)}
+  .tabs{display:grid!important;grid-template-columns:.9fr 1.08fr 1.02fr;gap:3px;background:#ffffff09;border:1px solid var(--line);padding:4px;border-radius:19px;margin-top:clamp(16px,2.7svh,28px)}
   .tabs button{font-size:clamp(14px,2.13vw,16px);font-weight:530;letter-spacing:-.022em;min-height:54px;display:flex;align-items:center;justify-content:center;color:var(--muted);gap:8px;border-radius:14px}
   .tabs button[aria-selected=true]{background:#263130;color:#f9fffd;box-shadow:0 2px 12px #0002,inset 0 0 0 1px #ffffff12}
   [data-theme=light] .tabs{background:#10352c09}
@@ -303,7 +303,7 @@ footer{font-size:13px;justify-content:center;gap:15px;letter-spacing:.005em;colo
   #motion svg,#theme svg{width:18px;height:18px}
   .sky::before{height:calc((var(--height) - 32px)*1.47);top:32px;mask-image:linear-gradient(transparent,black 15%)}
   .wrap{width:calc(100% - 32px)}
-  .tabs{grid-template-columns:.78fr 1.33fr 1.03fr;margin-top:20px;gap:2px;padding:3px;border-radius:16px}
+  .tabs{grid-template-columns:.87fr 1.1fr 1.03fr;margin-top:20px;gap:2px;padding:3px;border-radius:16px}
   .tabs button{flex-direction:column;font-size:clamp(12px,3.25vw,15px);gap:5px;min-height:57px;border-radius:12px}
   .tabs .logo{width:21px;height:21px}
   .polls{margin-top:12px}
@@ -322,7 +322,11 @@ footer{font-size:13px;justify-content:center;gap:15px;letter-spacing:.005em;colo
   .stats dd{gap:4px}
   footer{font-size:11px;padding:13px 3px max(16px,env(safe-area-inset-bottom))}
 }
-@media(max-width:349px){.google{display:none}}
+@media(max-width:349px){
+  .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tabs button{min-height:64px;gap:3px;line-height:1.15;padding-block:5px}
+  .tabs button>span{max-width:6em;text-wrap:balance}
+}
 @media(max-width:380px){
   .brand{font-size:16px}
   .wrap{width:calc(100% - 24px)}

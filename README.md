@@ -6,17 +6,17 @@ Three independent community polls share one page. Visitors can select Good, SoSo
 
 | Poll | Results | Direct link |
 | --- | --- | --- |
-| OpenAI | Stardust | [OpenAI](https://yld10.github.io/christmas-reset/?poll=openai) |
+| OpenAI Codex | Stardust | [OpenAI Codex](https://yld10.github.io/christmas-reset/?poll=openai) |
 | Google Antigravity | Glass towers | [Google Antigravity](https://yld10.github.io/christmas-reset/?poll=antigravity) |
-| Anthropic | Orbit | [Anthropic](https://yld10.github.io/christmas-reset/?poll=anthropic) |
+| Anthropic Claude | Orbit | [Anthropic Claude](https://yld10.github.io/christmas-reset/?poll=anthropic) |
 
 ## Holiday announcements
 
 The cards summarize the Christmas 2026 announcements. The voting figures update automatically. The policy text records the announced terms and dates.
 
-- OpenAI — [Tibo’s first Codex announcement](https://x.com/thsottiaux/status/2136547424890200433) and [the follow-up announcing a second reset](https://x.com/thsottiaux/status/2136595292728484104). [Reset timeline and eligibility](https://airesetalert.com/en/reset/2136595292728484104-2/).
+- OpenAI Codex — [Tibo’s first Codex announcement](https://x.com/thsottiaux/status/2136547424890200433) and [the follow-up announcing a second reset](https://x.com/thsottiaux/status/2136595292728484104). [Reset timeline and eligibility](https://airesetalert.com/en/reset/2136595292728484104-2/).
 - Google Antigravity — [Varun Mohan on the extra Gemini reset and the weekly schedule](https://x.com/_mohansolo/status/2136233307503525904).
-- Anthropic — [Boris Cherny on the holiday boost](https://x.com/bcherny/status/2135104183485501802), [Lydia Hallie on the reset deadline](https://x.com/lydiahallie/status/2136144788642513305) and [Claude’s official eligibility and expiration terms](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion).
+- Anthropic Claude — [Boris Cherny on the holiday boost](https://x.com/bcherny/status/2135104183485501802), [Lydia Hallie on the reset deadline](https://x.com/lydiahallie/status/2136144788642513305) and [Claude’s official eligibility and expiration terms](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion).
 
 ## Hosting and setup
 
@@ -28,15 +28,15 @@ Deploy only `_service` to Vercel with no framework preset. Configure the six pro
 
 | Product | Database address | Database token |
 | --- | --- | --- |
-| OpenAI | `TURSO_DATABASE_URL` | `TURSO_AUTH_TOKEN` |
+| OpenAI Codex | `TURSO_DATABASE_URL` | `TURSO_AUTH_TOKEN` |
 | Google Antigravity | `ANTIGRAVITY_DATABASE_URL` | `ANTIGRAVITY_AUTH_TOKEN` |
-| Anthropic | `CLAUDE_CODE_DATABASE_URL` | `CLAUDE_CODE_AUTH_TOKEN` |
+| Anthropic Claude | `CLAUDE_CODE_DATABASE_URL` | `CLAUDE_CODE_AUTH_TOKEN` |
 
 ## Voting
 
 `GET /api/poll?poll=all` returns the three anonymous tallies. The site requests a single snapshot every 15 seconds while visible. Each entry has an independent revision. An unavailable poll returns a null entry so the other polls can keep updating. The public results never include individual ballots.
 
-`POST /api/poll?poll=PRODUCT` with an ID and choice records one vote in the named product. The supported keys are `openai`, `antigravity` and `claude-code`. The public Anthropic link uses `?poll=anthropic`. Its stable API key remains `claude-code`, preserving existing votes and old links. The original URL without a poll parameter addresses OpenAI. An ID without a choice restores the browser's selections. A write to `all` is rejected.
+`POST /api/poll?poll=PRODUCT` with an ID and choice records one vote in the named product. The supported keys are `openai`, `antigravity` and `claude-code`. The public Anthropic Claude link uses `?poll=anthropic`. Its stable API key remains `claude-code`, preserving existing votes and old links. The original URL without a poll parameter addresses OpenAI. An ID without a choice restores the browser's selections. A write to `all` is rejected.
 
 Each browser keeps a random ID. The server stores a digest and the current choice per product. Votes and their counters change atomically. Repeating a choice leaves the total unchanged. Clearing site storage or changing browsers creates another identity. In-memory burst limits apply per active server instance. This is an informal poll. Platform request logs follow the providers’ retention policies.
 
