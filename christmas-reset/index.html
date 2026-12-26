@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>OpenAI’s Christmas Reset · Community Poll</title>
-  <meta name="description" content="What’s your take on OpenAI’s Christmas usage reset? Cast an anonymous vote and see the results.">
+  <title>Christmas Reset Polls</title>
+  <meta name="description" content="Vote on the Christmas resets for OpenAI, Google Antigravity and Claude Code. One anonymous vote per poll, with live results.">
   <meta name="theme-color" content="#050809">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="OpenAI’s Christmas Reset">
-  <meta property="og:description" content="What’s your take on OpenAI’s Christmas usage reset? Vote and see where you stand.">
+  <meta property="og:title" content="Christmas Reset Polls">
+  <meta property="og:description" content="OpenAI, Google Antigravity and Claude Code. Vote on each reset and see the results.">
   <meta property="og:url" content="https://yld10.github.io/christmas-reset/">
-  <meta property="og:image" content="https://yld10.github.io/christmas-reset/share.jpg">
+  <meta property="og:image" content="https://yld10.github.io/christmas-reset/share.jpg?v=three">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -57,15 +57,19 @@
       })
     })()
   </script>
-  <link rel="stylesheet" href="poll.css?v=141d1801">
+  <link rel="stylesheet" href="poll.css?v=c3bd06a7c">
   <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('m-enter')</script>
-  <script type="module" src="poll.js?v=49aac744"></script>
+  <script type="module" src="poll.js?v=c25d60401"></script>
 </head>
 <body>
   <header class="nav">
-    <a href="#choices" class="skip">Skip to voting</a>
+    <a href="#polls" class="skip">Skip to voting</a>
     <div class="brand"><img src="mark.svg" width="30" height="30" alt="">Reset Poll</div>
     <div class="tools">
+      <button type="button" id="motion" aria-label="Pause animation">
+        <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></svg>
+        <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor"/></svg>
+      </button>
       <button type="button" id="theme">
         <span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.3M12 19.9v2.3M1.8 12h2.3M19.9 12h2.3M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M19.2 4.8l-1.6 1.6M6.4 17.6l-1.6 1.6"/></svg><span class="visually-hidden">Switch to light mode</span></span>
         <span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 14.1A9.65 9.65 0 0 1 9.9 2.8 9.52 9.52 0 1 0 21.2 14.1Z"/></svg><span class="visually-hidden">Switch to dark mode</span></span>
@@ -80,84 +84,170 @@
     <section class="hero" data-enter aria-labelledby="title">
       <div class="sky" aria-hidden="true"></div>
       <div class="wrap">
-        <div class="ballot">
-          <h1 id="title" lang="en">OpenAI’s Christmas Reset</h1>
-          <p id="question" class="question">How do you feel about it?</p>
-          <div id="choices" role="group" aria-labelledby="question" tabindex="-1">
-            <button type="button" class="choice btn good" data-vote="Good" aria-pressed="false">
-              <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
-                <circle cx="24" cy="24" r="20"/>
-                <path class="eyes" d="M17 19v2m14-2v2"/>
-                <path class="mouth" d="M14.7 27.6c3.9 8.5 14.7 8.5 18.6 0"/>
-              </svg>
-              <span>Good</span>
-            </button>
-            <button type="button" class="choice btn soso" data-vote="SoSo" aria-pressed="false">
-              <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
-                <circle cx="24" cy="24" r="20"/>
-                <path class="eyes" d="M17 19v2m14-2v2"/>
-                <path class="mouth" d="M16.5 30h15"/>
-              </svg>
-              <span>SoSo</span>
-            </button>
-            <button type="button" class="choice btn fuck" data-vote="Fuck" aria-pressed="false">
-              <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
-                <circle cx="24" cy="24" r="20"/>
-                <path class="eyes" d="M18.5 21.5v.6m11-.6v.6"/>
-                <path d="m14 17 6.3 3M34 17l-6.3 3"/>
-                <path class="mouth" d="M16 33c3.3-6.5 12.7-6.5 16 0"/>
-              </svg>
-              <span>Fuck</span>
-            </button>
-          </div>
-          <div class="hint" id="hint" role="status">One vote per browser. No sign-in needed.</div>
-          <div class="results" id="results" data-state="loading" role="region" aria-label="Poll results">
-            <div class="chart">
-              <svg class="dial" viewBox="0 0 180 180" aria-hidden="true">
-                <defs>
-                  <radialGradient id="depth" gradientUnits="userSpaceOnUse" cx="90" cy="90" r="82">
-                    <stop offset=".76" stop-color="white" stop-opacity=".48"/>
-                    <stop offset=".97" stop-color="white"/>
-                  </radialGradient>
-                  <mask id="ticks" x="0" y="0" width="180" height="180" maskUnits="userSpaceOnUse">
-                    <circle cx="90" cy="90" r="72" pathLength="100" stroke="url(#depth)" stroke-width="19" stroke-dasharray=".72 .28" stroke-dashoffset="-.14"/>
-                  </mask>
-                  <g id="arcs">
-                    <circle class="good" cx="90" cy="90" r="72" pathLength="100"/>
-                    <circle class="soso" cx="90" cy="90" r="72" pathLength="100"/>
-                    <circle class="fuck" cx="90" cy="90" r="72" pathLength="100"/>
-                  </g>
-                </defs>
-                <g transform="rotate(-90 90 90)">
-                  <use class="halo" href="#arcs"/>
-                  <g mask="url(#ticks)">
-                    <circle class="track" cx="90" cy="90" r="72"/>
-                    <use href="#arcs"/>
-                  </g>
-                  <circle class="rim" cx="90" cy="90" r="87" pathLength="100" stroke-dasharray=".20 4.8" stroke-dashoffset=".10"/>
-                </g>
-              </svg>
-              <div id="total"><strong>—</strong> <span>Votes</span></div>
-            </div>
-            <table class="stats">
-              <thead>
-                <tr>
-                  <th scope="col" aria-label="Choice"><span class="state"><i class="signal" aria-hidden="true"></i><span id="state" role="status">Loading</span><span class="result-word"> results</span></span></th>
-                  <th scope="col">Votes</th>
-                  <th scope="col">Share</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="good"><th scope="row">Good</th><td>—</td><td>—</td></tr>
-                <tr class="soso"><th scope="row">SoSo</th><td>—</td><td>—</td></tr>
-                <tr class="fuck"><th scope="row">Fuck</th><td>—</td><td>—</td></tr>
-              </tbody>
-            </table>
-            <div id="spoken" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
-          </div>
-          <noscript>Please enable JavaScript to vote.</noscript>
+        <h1 id="title">Christmas Reset</h1>
+        <p class="question" id="question">How do you feel about each reset?</p>
+        <div class="tabs" role="tablist" aria-label="Choose a poll">
+          <button type="button" id="tab-openai" role="tab" aria-controls="openai" aria-selected="true" tabindex="0" aria-label="OpenAI">
+            <img class="logo" src="openai.svg" alt="" width="22" height="22"><span>OpenAI</span>
+          </button>
+          <button type="button" id="tab-antigravity" role="tab" aria-controls="antigravity" aria-selected="false" tabindex="-1" aria-label="Google Antigravity">
+            <img class="logo" src="antigravity.svg" alt="" width="22" height="22"><span><span class="google">Google </span>Antigravity</span>
+          </button>
+          <button type="button" id="tab-claude-code" role="tab" aria-controls="claude-code" aria-selected="false" tabindex="-1" aria-label="Claude Code">
+            <img class="logo" src="claude-code.svg" alt="" width="22" height="22"><span>Claude Code</span>
+          </button>
         </div>
-        <footer><span>Independent community poll · Unaffiliated with OpenAI</span></footer>
+        <div class="polls" id="polls" tabindex="-1">
+          <article class="poll" id="openai" aria-labelledby="label-openai" data-state="loading">
+            <div class="poll-head">
+              <h2 id="label-openai"><img class="logo" src="openai.svg" alt="" width="26" height="26">OpenAI</h2>
+              <button type="button" class="link" aria-label="Copy link to the OpenAI poll" title="Copy poll link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-7 1-2 2a4.25 4.25 0 0 0 6 6l2-2M10 8l2-2a4.25 4.25 0 0 1 6 6l-2 2"/></svg>
+              </button>
+            </div>
+            <div class="choices" role="group" aria-label="Vote on OpenAI">
+              <button type="button" class="choice btn good" data-vote="Good" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M17 19v2m14-2v2"/>
+                  <path class="mouth" d="M14.7 27.6c3.9 8.5 14.7 8.5 18.6 0"/>
+                </svg>
+                <span>Good</span>
+              </button>
+              <button type="button" class="choice btn soso" data-vote="SoSo" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M17 19v2m14-2v2"/>
+                  <path class="mouth" d="M16.5 30h15"/>
+                </svg>
+                <span>SoSo</span>
+              </button>
+              <button type="button" class="choice btn fuck" data-vote="Fuck" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M18.5 21.5v.6m11-.6v.6"/>
+                  <path d="m14 17 6.3 3M34 17l-6.3 3"/>
+                  <path class="mouth" d="M16 33c3.3-6.5 12.7-6.5 16 0"/>
+                </svg>
+                <span>Fuck</span>
+              </button>
+            </div>
+            <p class="hint" role="status"></p>
+            <div class="results" role="region" aria-label="OpenAI results">
+              <div class="summary">
+                <span class="status"><i class="signal"></i><span class="state">Loading…</span></span>
+                <span class="total">—</span>
+              </div>
+              <div class="plot"><canvas aria-hidden="true"></canvas></div>
+              <dl class="stats">
+                <div class="good"><dt>Good</dt><dd><strong>—</strong><span>—</span></dd></div>
+                <div class="soso"><dt>SoSo</dt><dd><strong>—</strong><span>—</span></dd></div>
+                <div class="fuck"><dt>Fuck</dt><dd><strong>—</strong><span>—</span></dd></div>
+              </dl>
+              <div class="spoken visually-hidden" aria-live="polite" aria-atomic="true"></div>
+            </div>
+          </article>
+          <article class="poll" id="antigravity" aria-labelledby="label-antigravity" data-state="loading">
+            <div class="poll-head">
+              <h2 id="label-antigravity"><img class="logo" src="antigravity.svg" alt="" width="26" height="26">Google Antigravity</h2>
+              <button type="button" class="link" aria-label="Copy link to the Google Antigravity poll" title="Copy poll link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-7 1-2 2a4.25 4.25 0 0 0 6 6l2-2M10 8l2-2a4.25 4.25 0 0 1 6 6l-2 2"/></svg>
+              </button>
+            </div>
+            <div class="choices" role="group" aria-label="Vote on Google Antigravity">
+              <button type="button" class="choice btn good" data-vote="Good" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M17 19v2m14-2v2"/>
+                  <path class="mouth" d="M14.7 27.6c3.9 8.5 14.7 8.5 18.6 0"/>
+                </svg>
+                <span>Good</span>
+              </button>
+              <button type="button" class="choice btn soso" data-vote="SoSo" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M17 19v2m14-2v2"/>
+                  <path class="mouth" d="M16.5 30h15"/>
+                </svg>
+                <span>SoSo</span>
+              </button>
+              <button type="button" class="choice btn fuck" data-vote="Fuck" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M18.5 21.5v.6m11-.6v.6"/>
+                  <path d="m14 17 6.3 3M34 17l-6.3 3"/>
+                  <path class="mouth" d="M16 33c3.3-6.5 12.7-6.5 16 0"/>
+                </svg>
+                <span>Fuck</span>
+              </button>
+            </div>
+            <p class="hint" role="status"></p>
+            <div class="results" role="region" aria-label="Google Antigravity results">
+              <div class="summary">
+                <span class="status"><i class="signal"></i><span class="state">Loading…</span></span>
+                <span class="total">—</span>
+              </div>
+              <div class="plot"><canvas aria-hidden="true"></canvas></div>
+              <dl class="stats">
+                <div class="good"><dt>Good</dt><dd><strong>—</strong><span>—</span></dd></div>
+                <div class="soso"><dt>SoSo</dt><dd><strong>—</strong><span>—</span></dd></div>
+                <div class="fuck"><dt>Fuck</dt><dd><strong>—</strong><span>—</span></dd></div>
+              </dl>
+              <div class="spoken visually-hidden" aria-live="polite" aria-atomic="true"></div>
+            </div>
+          </article>
+          <article class="poll" id="claude-code" aria-labelledby="label-claude-code" data-state="loading">
+            <div class="poll-head">
+              <h2 id="label-claude-code"><img class="logo" src="claude-code.svg" alt="" width="26" height="26">Claude Code</h2>
+              <button type="button" class="link" aria-label="Copy link to the Claude Code poll" title="Copy poll link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-7 1-2 2a4.25 4.25 0 0 0 6 6l2-2M10 8l2-2a4.25 4.25 0 0 1 6 6l-2 2"/></svg>
+              </button>
+            </div>
+            <div class="choices" role="group" aria-label="Vote on Claude Code">
+              <button type="button" class="choice btn good" data-vote="Good" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M17 19v2m14-2v2"/>
+                  <path class="mouth" d="M14.7 27.6c3.9 8.5 14.7 8.5 18.6 0"/>
+                </svg>
+                <span>Good</span>
+              </button>
+              <button type="button" class="choice btn soso" data-vote="SoSo" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M17 19v2m14-2v2"/>
+                  <path class="mouth" d="M16.5 30h15"/>
+                </svg>
+                <span>SoSo</span>
+              </button>
+              <button type="button" class="choice btn fuck" data-vote="Fuck" aria-pressed="false">
+                <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20"/>
+                  <path class="eyes" d="M18.5 21.5v.6m11-.6v.6"/>
+                  <path d="m14 17 6.3 3M34 17l-6.3 3"/>
+                  <path class="mouth" d="M16 33c3.3-6.5 12.7-6.5 16 0"/>
+                </svg>
+                <span>Fuck</span>
+              </button>
+            </div>
+            <p class="hint" role="status"></p>
+            <div class="results" role="region" aria-label="Claude Code results">
+              <div class="summary">
+                <span class="status"><i class="signal"></i><span class="state">Loading…</span></span>
+                <span class="total">—</span>
+              </div>
+              <div class="plot"><canvas aria-hidden="true"></canvas></div>
+              <dl class="stats">
+                <div class="good"><dt>Good</dt><dd><strong>—</strong><span>—</span></dd></div>
+                <div class="soso"><dt>SoSo</dt><dd><strong>—</strong><span>—</span></dd></div>
+                <div class="fuck"><dt>Fuck</dt><dd><strong>—</strong><span>—</span></dd></div>
+              </dl>
+              <div class="spoken visually-hidden" aria-live="polite" aria-atomic="true"></div>
+            </div>
+          </article>
+        </div>
+        <noscript>Please enable JavaScript to vote.</noscript>
+        <footer><span class="rule">One vote per poll. No sign-in needed.</span><span>Independent of OpenAI, Google and Anthropic</span></footer>
       </div>
     </section>
   </main>
