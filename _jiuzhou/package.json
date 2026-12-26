@@ -1,0 +1,8 @@
+{
+  "name": "jiuzhou-sync",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "24.x"},
+  "scripts": {"test": "node --test test/*.test.js"},
+  "dependencies": {"@libsql/client": "0.18.0"}
+}

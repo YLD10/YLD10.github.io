@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS devices (
+  id TEXT PRIMARY KEY,
+  vault TEXT NOT NULL,
+  issued INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS by_vault ON devices(vault);
+CREATE TABLE IF NOT EXISTS saves (
+  vault TEXT NOT NULL,
+  rev INTEGER NOT NULL,
+  saved INTEGER NOT NULL,
+  blob TEXT NOT NULL,
+  PRIMARY KEY (vault, rev)
+);
+CREATE TABLE IF NOT EXISTS tickets (
+  id TEXT PRIMARY KEY,
+  vault TEXT NOT NULL UNIQUE,
+  wrapped TEXT NOT NULL,
+  expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS by_expiry ON tickets(expires);
+CREATE TABLE IF NOT EXISTS quotas (
+  bucket TEXT PRIMARY KEY,
+  hour INTEGER NOT NULL,
+  hits INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS by_hour ON quotas(hour);
