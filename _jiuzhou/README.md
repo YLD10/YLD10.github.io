@@ -1,6 +1,6 @@
 # Cloudspire save sync
 
-[Cloud saves](https://yld10.github.io/jiuzhou/#cloud) is an opt-in feature of the web edition. Choose **Enable cloud saves** on the device with your current progress. Select **Link a device**, scan with your own phone, then confirm the incoming hero in your usual browser. Each QR code is single use and expires after five minutes. Do not post it or forward it.
+[Cloud saves](https://yld10.github.io/jiuzhou/#cloud) is an opt-in feature of the web edition. Choose **Enable cloud saves** on the device with your current progress. To retain an older file as a recoverable version during setup, use **Add an older save** before enabling. The current browser save remains the latest. Select **Link a device**, scan with your own phone, then confirm the incoming hero in your usual browser. Each QR code is single use and expires after five minutes. Do not post it or forward it.
 
 When connected, the game checks for changes every 30 seconds while visible and after milestones. It also checks when the tab returns to the foreground or reconnects. Changes made on both devices require a choice. Restoring one of the most recent five versions writes a new revision. On a shared device, use local play instead. Clearing all linked browsers removes your access, so keep a separate exported save.
 

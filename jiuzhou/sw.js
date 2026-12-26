@@ -1,4 +1,4 @@
-const manifest={"script":"cloudspire-1a18ac1a6803f4.js","files":["cloudspire-1a18ac1a6803f4.js","cloudspire-21ad9b3704e6ce.css","art-0d08a42fcdb64d.bin","art-805d27ffad98ba.bin","art-c74d63e0913ef2.bin","art-a68347e1e617c0.bin","art-a9d7a3e631b5e9.bin","art-1c53f4540377a3.bin","art-c8b1c5dc92582a.bin","art-bebb427565830f.bin","art-7872933f348c94.bin","art-5ccd44fb031a62.bin","art-60c18098eb93a6.bin","art-542807096e35f6.bin","art-4f71e745fb5520.bin","art-22db2d77c70b17.bin"]};
+const manifest={"script":"cloudspire-597d90d78b30c1.js","files":["cloudspire-597d90d78b30c1.js","cloudspire-bbcdf5217650db.css","art-0d08a42fcdb64d.bin","art-805d27ffad98ba.bin","art-c74d63e0913ef2.bin","art-a68347e1e617c0.bin","art-a9d7a3e631b5e9.bin","art-1c53f4540377a3.bin","art-c8b1c5dc92582a.bin","art-bebb427565830f.bin","art-7872933f348c94.bin","art-5ccd44fb031a62.bin","art-60c18098eb93a6.bin","art-542807096e35f6.bin","art-4f71e745fb5520.bin","art-22db2d77c70b17.bin"]};
 // Only immutable game assets and the public shell are cached. No save API requests.
 const prefix='cloudspire-offline-'
 const version=prefix+manifest.script
