@@ -1,0 +1,4 @@
+exclude:
+  - _service
+  - README.md
+  - node_modules
