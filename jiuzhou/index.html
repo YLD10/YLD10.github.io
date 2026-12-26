@@ -6,7 +6,7 @@
 <title>Cloudspire · Nine Realms | 云阙剑歌·九州行</title>
 <meta name="description" content="踏遍云阙城与四方山河，结伴历练，问道飞升。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230e4449' stroke='%23e8c78b'/%3E%3Cpath fill='%23f9e8bc' d='M16 3L20 21L16 17L12 21ZM8 19L16 21L24 19L17 24V28H15V24Z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="cloudspire-bbcdf5217650db.css">
+<link rel="stylesheet" href="cloudspire-9a70bf4375faf2.css">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://yld10-jiuzhou-sync.vercel.app; img-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta property="og:title" content="Cloudspire · Nine Realms | 云阙剑歌·九州行">
 <meta property="og:description" content="A bilingual fantasy RPG in 200 chapters. Explore 22 lands and master the art of sword flight.">
 </head>
@@ -55,7 +55,28 @@
 <div id="bar"></div>
 <div id="heavenBar"></div><span id="flowHint" hidden></span><div id="omen" hidden></div>
 <button id="link" data-act="link" aria-label="星诀 E"><img alt=""><span id="aspect"></span><b id="energy"></b><kbd>E</kbd></button>
-<div id="menus"></div>
+<div id="menus">
+ <button class="shortcut" id="returnTown" data-act="town" title="返回云阙城 · H" aria-label="回城" aria-keyshortcuts="H">
+  <svg aria-hidden="true" viewBox="0 0 56 56" fill="none" stroke-linejoin="round" stroke-linecap="round">
+   <defs>
+    <linearGradient id="townGold" x2="0" y2="1"><stop stop-color="#fff8c7"/><stop offset=".46" stop-color="#ffd883"/><stop offset="1" stop-color="#ae6b2c"/></linearGradient>
+    <radialGradient id="townLight" cx=".5" cy=".94" r=".8"><stop stop-color="#ffffea"/><stop offset=".5" stop-color="#70ffe0"/><stop offset="1" stop-color="#0a5758"/></radialGradient>
+   </defs>
+   <circle cx="28" cy="29" r="22" fill="#082831" fill-opacity=".91" stroke="#dcb971" stroke-width="1.7"/>
+   <circle cx="28" cy="29" r="19.5" stroke="#52d9ba" opacity=".55"/>
+   <path d="M25.4 6.2 28 1l2.6 5.2L28 10zM16 24h24v21H16z" fill="url(#townGold)" stroke="#583f28" stroke-width="1.5"/>
+   <path d="M18 24V13l10-4 10 4v11" fill="#823e23" stroke="#ffd790" stroke-width="1.5"/>
+   <path d="M23 14v7m5-8v7m5-6v7" stroke="#ffe198" stroke-width="2.2"/>
+   <path d="M28 7C24 11 14 15 10 12q3 6 9 6h18q6 0 9-6c-4 3-14-1-18-5Z" fill="#216969" stroke="url(#townGold)" stroke-width="2.2"/>
+   <path d="M18 19Q10 26 4 21q4 8 12 8h24q8 0 12-8-6 5-14-2Z" fill="#174f56" stroke="url(#townGold)" stroke-width="2.3"/>
+   <path d="M13 26h30M16 30v11m24-11v11" stroke="#ffe9a5" stroke-width="1.8"/>
+   <path d="M21 44V35a7 7 0 0 1 14 0v9" fill="url(#townLight)" stroke="#603d1f" stroke-width="1.7"/>
+   <path d="M18 44h20m-23 3h26m-19 3h12" stroke="#ffdf94" stroke-width="2.1"/>
+   <path d="m8 28 1.3 3.7L13 33l-3.7 1.3L8 38l-1.3-3.7L3 33l3.7-1.3z" fill="#caffef"/>
+  </svg>
+  <span>回城</span>
+ </button>
+</div>
 <div id="experience"><i id="progress"></i><span id="xp"></span></div>
 <div id="popup" hidden></div>
 <div id="notice" role="status"></div>
@@ -65,7 +86,7 @@
 <dialog id="box" aria-labelledby="headTitle"><div class="frame"><button id="return" aria-label="返回" hidden>‹</button><button id="close" aria-label="关闭">×</button><div id="content"></div><div id="feedback" role="status" hidden></div></div></dialog>
 <section id="loading"><strong>云阙剑歌</strong><span>九 州 行</span><p id="waitText">正在入城</p></section>
 </main>
-<script src="cloudspire-597d90d78b30c1.js"></script>
+<script src="cloudspire-08710c38e18224.js"></script>
 
 <!--
 ma-shan-zheng
