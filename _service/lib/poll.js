@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 
+export const polls = ['openai', 'antigravity', 'claude-code']
 const choices = ['Good', 'SoSo', 'Fuck']
 const browserId = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/
 const columns = 'revision, good AS Good, soso AS SoSo, fuck AS Fuck'
@@ -21,7 +22,16 @@ function parseVote(raw) {
   }
   if (typeof vote?.id !== 'string' || !browserId.test(vote.id)) return null
   if (vote.choice !== undefined && !choices.includes(vote.choice)) return null
-  return { voter: createHash('sha256').update(vote.id).digest(), choice: vote.choice }
+  return { id: vote.id, choice: vote.choice }
+}
+
+function voterKey(poll, id) {
+  const key = poll === 'openai' ? id : poll + '/' + id
+  return createHash('sha256').update(key).digest()
+}
+
+function logFailure(error, poll) {
+  console.error(JSON.stringify({ event: 'poll.unavailable', poll, kind: error.name, code: error.code }))
 }
 
 function readResult(result) {
@@ -34,6 +44,11 @@ function readResult(result) {
 }
 
 export function pollHandler(database, site) {
+  async function lookup(poll, id) {
+    const query = id ? { sql: withSelection, args: [voterKey(poll, id)] } : summary
+    return readResult(await database(poll).execute(query))
+  }
+
   // Bound burst traffic per warm instance. Network addresses never enter the vote table.
   const bursts = new Map()
   let minute = 0
@@ -44,23 +59,47 @@ export function pollHandler(database, site) {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     const send = (status, value) => res.writeHead(status).end(JSON.stringify(value))
     if (req.headers.origin && req.headers.origin !== site) return send(403)
+    const params = new URL(req.url, site).searchParams
+    const poll = params.get('poll') ?? 'openai'
+    if (params.getAll('poll').length > 1 || (poll !== 'all' && !polls.includes(poll))) return send(400)
+
     try {
-      if (req.method === 'GET') {
-        const counts = readResult(await database().execute(summary))
-        res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=3')
-        return send(200, counts)
-      }
-      if (req.method !== 'POST') {
+      let vote
+      if (req.method === 'POST') {
+        if (req.headers.origin !== site) return send(403)
+        if (req.headers['content-type']?.split(';')[0] !== 'text/plain') return send(415)
+        if (Number(req.headers['content-length']) > 128) return send(413)
+        vote = parseVote(req.body)
+        if (!vote || (poll === 'all' && vote.choice)) return send(400)
+      } else if (req.method !== 'GET') {
         res.setHeader('Allow', 'GET, POST')
         return send(405)
       }
-      if (req.headers.origin !== site) return send(403)
-      if (req.headers['content-type']?.split(';')[0] !== 'text/plain') return send(415)
-      if (Number(req.headers['content-length']) > 128) return send(413)
-      const vote = parseVote(req.body)
-      if (!vote) return send(400)
-      const query = { sql: withSelection, args: [vote.voter] }
-      if (!vote.choice) return send(200, readResult(await database().execute(query)))
+
+      if (!vote?.choice) {
+        let data
+        if (poll === 'all') {
+          const results = await Promise.allSettled(polls.map(name => lookup(name, vote?.id)))
+          data = {}
+          for (const [i, result] of results.entries()) {
+            const name = polls[i]
+            if (result.status === 'rejected') {
+              logFailure(result.reason, name)
+              data[name] = null
+            } else {
+              data[name] = result.value
+            }
+          }
+          if (results.every(result => result.status === 'rejected')) return send(503)
+        } else {
+          data = await lookup(poll, vote?.id)
+        }
+        if (req.method === 'GET' && !Object.values(data).includes(null)) {
+          res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=3')
+        }
+        return send(200, data)
+      }
+
       const now = Math.floor(Date.now() / 60000)
       if (now !== minute) {
         bursts.clear()
@@ -73,12 +112,14 @@ export function pollHandler(database, site) {
         return send(429)
       }
       bursts.set(client, attempts + 1)
-      const [, result] = await database().batch([
-        { sql: record, args: [vote.voter, vote.choice] }, query
+      const voter = voterKey(poll, vote.id)
+      const [, result] = await database(poll).batch([
+        { sql: record, args: [voter, vote.choice] },
+        { sql: withSelection, args: [voter] }
       ], 'write')
       return send(200, readResult(result))
     } catch (error) {
-      console.error(JSON.stringify({ event: 'poll.unavailable', kind: error.name, code: error.code }))
+      logFailure(error, poll)
       res.setHeader('Retry-After', '15')
       return send(503)
     }

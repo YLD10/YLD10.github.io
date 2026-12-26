@@ -67,3 +67,68 @@ test('repeated voting is limited without blocking reads',async t=>{
   assert.equal((await post(endpoint,ballot)).status,429)
   assert.equal((await fetch(endpoint)).status,200)
 })
+
+test('the legacy OpenAI ballot and the other two polls stay independent', async t => {
+  const {endpoint,close,databases} = await start(origin)
+  t.after(close)
+  const id = crypto.randomUUID()
+  const address = name => endpoint + '?poll=' + name
+  const readAll = async () => (await post(address('all'), {id})).json()
+  await post(endpoint, {id,choice:'Good'})
+  const snapshot = await readAll()
+  assert.equal(snapshot.openai.selected,'Good')
+  assert.equal(snapshot.antigravity.selected,null)
+  assert.equal(snapshot['claude-code'].selected,null)
+  const batch = await Promise.all([
+    post(address('antigravity'),{id,choice:'Fuck'}),
+    post(address('claude-code'),{id,choice:'SoSo'}),
+    post(address('openai'),{id,choice:'Good'})
+  ])
+  for (const response of batch) assert.equal(response.status,200)
+  const all = await readAll()
+  assert.equal(all.openai.Good,1)
+  assert.equal(all.antigravity.Fuck,1)
+  assert.equal(all['claude-code'].SoSo,1)
+  assert.equal(all.openai.revision,1)
+  await post(address('antigravity'),{id,choice:'SoSo'})
+  const switched = await readAll()
+  assert.deepEqual(switched.openai,all.openai)
+  assert.deepEqual(switched['claude-code'],all['claude-code'])
+  assert.equal(switched.antigravity.SoSo,1)
+  assert.equal(switched.antigravity.Fuck,0)
+  const keys = await Promise.all(Object.values(databases).map(async db =>
+    (await db.execute('SELECT hex(voter) AS k FROM votes')).rows[0].k))
+  assert.equal(new Set(keys).size,3)
+  const response = await fetch(address('all'))
+  assert.equal(response.headers.get('Vercel-CDN-Cache-Control'),'public, s-maxage=3')
+  for (const row of Object.values(await response.json())) assert.ok(!('selected' in row))
+  const personal = await post(address('all'),{id})
+  assert.equal(personal.headers.get('Vercel-CDN-Cache-Control'),null)
+  assert.deepEqual(await (await fetch(endpoint)).json(),{...empty,Good:1,revision:1})
+})
+
+test('a malformed or ambiguous product never changes any vote',async t=>{
+  const {endpoint,close}=await start(origin)
+  t.after(close)
+  const ballot={id:crypto.randomUUID(),choice:'SoSo'}
+  for (const poll of ['all','bogus','','constructor','__proto__','claude-code&poll=openai']) {
+    assert.equal((await post(endpoint+'?poll='+poll,ballot)).status,400)
+  }
+  const snapshot=await (await fetch(endpoint+'?poll=all')).json()
+  assert.deepEqual(snapshot,{openai:empty,antigravity:empty,'claude-code':empty})
+})
+
+test('an unavailable provider does not blank working totals or cache a partial read', async t=>{
+  const {endpoint,databases,close}=await start(origin)
+  t.after(close)
+  const errors=[]
+  t.mock.method(console,'error',line=>errors.push(JSON.parse(line)))
+  await databases.antigravity.execute('DROP TABLE totals')
+  const response=await fetch(endpoint+'?poll=all')
+  assert.equal(response.status,200)
+  assert.equal(response.headers.get('Vercel-CDN-Cache-Control'),null)
+  assert.deepEqual(await response.json(),{openai:empty,antigravity:null,'claude-code':empty})
+  assert.deepEqual(errors.map(entry=>entry.poll),['antigravity'])
+  assert.equal((await fetch(endpoint+'?poll=antigravity')).status,503)
+  assert.equal((await fetch(endpoint)).status,200)
+})

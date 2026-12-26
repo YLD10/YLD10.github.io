@@ -2,14 +2,20 @@ import { createClient } from '@libsql/client'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { once } from 'node:events'
-import { pollHandler } from '../lib/poll.js'
+import { pollHandler, polls } from '../lib/poll.js'
 
 export async function start(origin, url = ':memory:') {
-  const db = createClient({ url })
-  await db.executeMultiple(await readFile(new URL('../schema.sql', import.meta.url), 'utf8'))
-  const handle = pollHandler(() => db, origin)
+  const schema = await readFile(new URL('../schema.sql', import.meta.url), 'utf8')
+  const databases = {}
+  for (const name of polls) {
+    const filename = url === ':memory:' || name === 'openai' ? url : url + '.' + name
+    const db = createClient({ url: filename })
+    await db.executeMultiple(schema)
+    databases[name] = db
+  }
+  const handle = pollHandler(name => databases[name], origin)
   const server = createServer(async (req, res) => {
-    if (req.url !== '/api/poll') return res.writeHead(404).end()
+    if (req.url.split('?')[0] !== '/api/poll') return res.writeHead(404).end()
     req.body = ''
     for await (const chunk of req.setEncoding('utf8')) req.body += chunk
     await handle(req, res)
@@ -17,10 +23,11 @@ export async function start(origin, url = ':memory:') {
   await once(server, 'listening')
   return {
     endpoint:'http://127.0.0.1:' + server.address().port + '/api/poll',
-    db,
+    db: databases.openai,
+    databases,
     close: async () => {
       await new Promise(resolve => server.close(resolve))
-      db.close()
+      for (const db of Object.values(databases)) db.close()
     }
   }
 }
