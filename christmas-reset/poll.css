@@ -196,8 +196,8 @@ dialog input{display:block;width:100%;margin-top:9px;padding:14px;font:inherit;c
   box-shadow:0 13px 36px #0000000e,inset 0 1px 0 #ffffff03;
 }
 .poll-head,.poll-head h2,.link,.summary,.status,.stats dt,.hint{display:flex;align-items:center}
-.poll-head{justify-content:space-between;gap:4px;margin-right:-10px}
-.poll-head h2{font-size:clamp(19px,1.63vw,24px);gap:10px;font-weight:580;letter-spacing:-.037em;line-height:1.15;text-align:left}
+.poll-head{justify-content:space-between;gap:2px;margin-right:-10px}
+.poll-head h2{font-size:clamp(18px,1.49vw,22px);gap:8px;font-weight:580;letter-spacing:-.037em;line-height:1.15;text-align:left}
 .logo{flex:none;display:block;object-fit:contain}
 .poll-head .logo{width:1.18em;height:1.18em}
 .link{min-width:44px;height:44px;border-radius:50%;justify-content:center;color:var(--muted)}
@@ -270,7 +270,8 @@ footer{font-size:13px;justify-content:center;gap:15px;letter-spacing:.005em;colo
   .wrap{width:min(91%,628px)}
   .polls{display:block;margin-top:14px;touch-action:pan-y pinch-zoom}
   .poll{--pad:21px;padding:0;background:none;border:0;box-shadow:none}
-  .poll-head{display:none}
+  .poll-head{display:contents}
+  .poll-head h2,.summary .link{display:none}
   .tabs{display:grid!important;grid-template-columns:.89fr 1.34fr 1.06fr;gap:3px;background:#ffffff09;border:1px solid var(--line);padding:4px;border-radius:19px;margin-top:clamp(16px,2.7svh,28px)}
   .tabs button{font-size:clamp(14px,2.13vw,16px);font-weight:530;letter-spacing:-.022em;min-height:54px;display:flex;align-items:center;justify-content:center;color:var(--muted);gap:8px;border-radius:14px}
   .tabs button[aria-selected=true]{background:#263130;color:#f9fffd;box-shadow:0 2px 12px #0002,inset 0 0 0 1px #ffffff12}
@@ -387,4 +388,123 @@ footer{font-size:13px;justify-content:center;gap:15px;letter-spacing:.005em;colo
   .plot{height:85px}
   .question{font-size:14px;margin-top:4px}
   footer{font-size:10.5px;padding-block:7px}
+}
+
+/* Holiday terms and primary sources */
+.x-post{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:44px;min-height:44px;padding:0 9px;text-decoration:none;
+  color:var(--ink);font-size:12.5px;font-weight:500;letter-spacing:-.012em;
+  border-radius:13px;
+  transition:background-color .16s ease,color .16s ease;
+}
+.x-post .x-mark{width:15px;height:15px;fill:currentColor;stroke:none}
+.x-post .external{width:14px;height:14px;stroke-width:2;transition:transform .18s ease}
+.x-post span{color:var(--muted)}
+.x-post:active{background:var(--line)}
+.policy{text-align:left;margin:8px 0 17px}
+.policy h3{
+  font-size:15px;line-height:1.35;letter-spacing:-.018em;
+  font-weight:590;color:#9be3ce;margin:0 0 4px;
+}
+.policy p{font-size:14px;line-height:1.48;letter-spacing:-.006em;color:#b9c4c4;text-wrap:pretty}
+.policy a{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#a0b6b675}
+.policy time{white-space:nowrap}
+[data-theme=light] .policy h3{color:#00694f}
+[data-theme=light] .policy p{color:#405955}
+[data-theme=light] .policy a{text-decoration-color:#4a736ea1}
+@media(hover:hover) and (pointer:fine){
+  .x-post:hover{background:var(--line)}
+  .x-post:hover span,.policy a:hover{color:var(--ink)}
+  .x-post:hover .external{transform:translate(1px,-1px)}
+}
+@media(min-width:961px){
+  :root{--height:clamp(150px,22.6svh,312px)}
+  .polls{margin-top:clamp(16px,2.4svh,30px)}
+  .poll{
+    display:grid;grid-template-rows:subgrid;grid-row:span 5;
+    row-gap:0;padding-block:clamp(8px,1.2svh,16px) clamp(15px,2.1svh,25px);
+  }
+  .policy{margin-block:6px clamp(14px,1.9svh,24px)}
+  .choices{margin-top:0}
+  .choice{min-height:clamp(62px,8.1svh,92px)}
+  .hint{min-height:clamp(28px,3.3svh,36px)}
+  .summary{position:relative;padding-top:clamp(11px,1.5svh,17px);padding-right:29px}
+  .summary .link{position:absolute;right:-11px;bottom:-13px}
+  .summary .link svg{width:19px;height:19px}
+  .plot{height:clamp(104px,min(15.9svh,12vw),188px)}
+  footer{padding-block:13px max(12px,env(safe-area-inset-bottom))}
+  @supports not (grid-template-rows:subgrid){
+    .poll{display:flex;flex-direction:column;grid-row:auto}
+    .policy{flex:1}
+  }
+}
+@media(min-width:961px) and (max-width:1320px){
+  .x-post{gap:3px;padding:0 5px}
+  .policy p{font-size:13.5px}
+}
+@media(min-width:961px) and (max-width:1190px){
+  .x-post span{display:none}
+  .poll-head h2{font-size:clamp(17px,1.73vw,21px)}
+}
+@media(min-width:961px) and (max-height:830px){
+  :root{--height:clamp(120px,20.3svh,173px)}
+  .poll-head{min-height:44px}
+  .poll{padding-block:6px 13px}
+  .policy{margin:3px 0 13px}
+  .policy h3{font-size:14px;margin-bottom:3px}
+  .policy p{font-size:13px;line-height:1.42}
+  .choices{margin:0}
+  .choice{min-height:62px}
+  .plot{height:clamp(94px,14svh,120px)}
+  .question{font-size:16px;margin-top:5px}
+  .polls{margin-top:16px}
+  footer{padding-block:10px}
+}
+@media(max-width:960px){
+  .poll{position:relative}
+  .poll-head .x-post{position:absolute;right:-6px;top:0;gap:5px}
+  .policy{margin:0 0 15px;padding:0 4px}
+  .policy h3{min-height:44px;display:flex;align-items:center;padding-right:131px;margin:0}
+  .policy p{line-height:1.45}
+  .policy a{display:inline-block}
+  .polls{margin-top:5px}
+  .tabs{margin-top:16px}
+  :root{--height:clamp(168px,22.4svh,280px)}
+  .plot{height:clamp(108px,15.9svh,180px)}
+  .hint{min-height:40px}
+}
+@media(max-width:660px){
+  .policy{margin-bottom:14px}
+  .policy h3{font-size:14.5px}
+  .policy p{font-size:13.5px}
+  :root{--height:clamp(143px,22.8svh,240px)}
+  .choice{min-height:clamp(66px,9svh,85px)}
+  .hint{min-height:39px}
+  .plot{height:clamp(96px,15svh,154px)}
+  .results{padding-block:13px 15px}
+}
+@media(max-width:960px) and (max-height:745px){
+  :root{--height:clamp(108px,20.5svh,151px)}
+  .tabs{margin-top:12px}
+  .tabs button{min-height:49px;gap:3px}
+  .policy{margin-bottom:11px}
+  .policy p{font-size:13px;line-height:1.38}
+  .policy h3{font-size:14px}
+  .choices{gap:8px}
+  .choice{min-height:62px;gap:3px}
+  .face{width:27px;height:27px}
+  .hint{min-height:34px}
+  .plot{height:clamp(83px,14.3svh,104px)}
+  .results{padding-block:12px}
+  footer{padding-block:10px}
+}
+
+@media(max-width:405px){
+  .policy h3{font-size:14px;padding-right:118px}
+  .poll-head .x-post{font-size:12px;gap:4px;padding-inline:5px}
+}
+@media(max-width:370px){
+  .policy h3{font-size:13.8px;padding-right:48px}
+  .x-post span{display:none}
 }
