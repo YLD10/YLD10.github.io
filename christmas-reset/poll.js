@@ -1,4 +1,4 @@
-import { showChart } from './charts.js?v=63f213835'
+import { showChart } from './charts.js?v=66dacd129'
 
 const endpoint = 'https://yld10-reset-poll.vercel.app/api/poll'
 const idKey = 'christmas-reset.voter'
@@ -12,6 +12,7 @@ const mobile = matchMedia('(max-width:960px)')
 const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)')
 const panels = [...document.querySelectorAll('.poll')].map(node => ({
   node, id:node.id, name:node.querySelector('h2').textContent,
+  apiKey:node.id === 'anthropic' ? 'claude-code' : node.id,
   tab:$('#tab-' + node.id), choices:[...node.querySelectorAll('[data-vote]')],
   stats:[...node.querySelectorAll('.stats div')], canvas:node.querySelector('canvas'),
   revision:-1, selected:null, pending:null, notice:'', write:0
@@ -116,7 +117,7 @@ async function refresh() {
   if (version !== generation) return
   panels.forEach((panel,i) => {
     if (panel.pending || panel.write !== requests[i]) return
-    const result = data?.[panel.id]
+    const result = data?.[panel.apiKey]
     if (!valid(result,id)) {
       displayStatus(panel,'offline')
       return
@@ -139,10 +140,10 @@ async function submit(panel,name) {
       id = crypto.randomUUID()
       localStorage.setItem(idKey,id)
     }
-    const result = await request(panel.id,id,name)
+    const result = await request(panel.apiKey,id,name)
     if (!valid(result,true) || result.selected !== name) throw new TypeError('Unexpected vote response')
     display(panel,result,name)
-    localStorage.setItem(syncKey,panel.id + '/' + result.revision)
+    localStorage.setItem(syncKey,panel.apiKey + '/' + result.revision)
   } catch (error) {
     if (error.status === 429) panel.notice = 'Too many votes. Try again in a minute.'
     else if (['SecurityError','QuotaExceededError'].includes(error.name)) panel.notice = 'Allow site storage to vote.'
@@ -188,7 +189,8 @@ function choose(index, navigate=false, focus=false) {
 
 function followLocation(){
   const key = new URLSearchParams(location.search).get('poll')
-  choose(Math.max(0,panels.findIndex(panel=>panel.id===key)))
+  const index = panels.findIndex(panel => panel.id === key || panel.apiKey === key)
+  choose(Math.max(0,index), index >= 0 && panels[index].id !== key)
 }
 function notify(message) {
   clearTimeout(noticeTimer)

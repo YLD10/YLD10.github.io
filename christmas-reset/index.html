@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Christmas Reset Polls</title>
-  <meta name="description" content="Vote on the Christmas resets for OpenAI, Google Antigravity and Claude Code. One anonymous vote per poll, with live results.">
+  <meta name="description" content="Vote on the Christmas resets for OpenAI, Google Antigravity and Anthropic. One anonymous vote per poll, with live results.">
   <meta name="theme-color" content="#050809">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Christmas Reset Polls">
-  <meta property="og:description" content="OpenAI, Google Antigravity and Claude Code. Vote on each reset and see the results.">
+  <meta property="og:description" content="OpenAI, Google Antigravity and Anthropic. Vote on each reset and see the results.">
   <meta property="og:url" content="https://yld10.github.io/christmas-reset/">
-  <meta property="og:image" content="https://yld10.github.io/christmas-reset/share.jpg?v=three">
+  <meta property="og:image" content="https://yld10.github.io/christmas-reset/share.jpg?v=anthropic">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -57,9 +57,9 @@
       })
     })()
   </script>
-  <link rel="stylesheet" href="poll.css?v=c3bd06a7c">
+  <link rel="stylesheet" href="poll.css?v=42b4f4300">
   <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('m-enter')</script>
-  <script type="module" src="poll.js?v=c25d60401"></script>
+  <script type="module" src="poll.js?v=f70abf71f"></script>
 </head>
 <body>
   <header class="nav">
@@ -93,8 +93,8 @@
           <button type="button" id="tab-antigravity" role="tab" aria-controls="antigravity" aria-selected="false" tabindex="-1" aria-label="Google Antigravity">
             <img class="logo" src="antigravity.svg" alt="" width="22" height="22"><span><span class="google">Google </span>Antigravity</span>
           </button>
-          <button type="button" id="tab-claude-code" role="tab" aria-controls="claude-code" aria-selected="false" tabindex="-1" aria-label="Claude Code">
-            <img class="logo" src="claude-code.svg" alt="" width="22" height="22"><span>Claude Code</span>
+          <button type="button" id="tab-anthropic" role="tab" aria-controls="anthropic" aria-selected="false" tabindex="-1" aria-label="Anthropic">
+            <img class="logo" src="anthropic.svg" alt="" width="22" height="22"><span>Anthropic</span>
           </button>
         </div>
         <div class="polls" id="polls" tabindex="-1">
@@ -196,14 +196,14 @@
               <div class="spoken visually-hidden" aria-live="polite" aria-atomic="true"></div>
             </div>
           </article>
-          <article class="poll" id="claude-code" aria-labelledby="label-claude-code" data-state="loading">
+          <article class="poll" id="anthropic" aria-labelledby="label-anthropic" data-state="loading">
             <div class="poll-head">
-              <h2 id="label-claude-code"><img class="logo" src="claude-code.svg" alt="" width="26" height="26">Claude Code</h2>
-              <button type="button" class="link" aria-label="Copy link to the Claude Code poll" title="Copy poll link">
+              <h2 id="label-anthropic"><img class="logo" src="anthropic.svg" alt="" width="26" height="26">Anthropic</h2>
+              <button type="button" class="link" aria-label="Copy link to the Anthropic poll" title="Copy poll link">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-7 1-2 2a4.25 4.25 0 0 0 6 6l2-2M10 8l2-2a4.25 4.25 0 0 1 6 6l-2 2"/></svg>
               </button>
             </div>
-            <div class="choices" role="group" aria-label="Vote on Claude Code">
+            <div class="choices" role="group" aria-label="Vote on Anthropic">
               <button type="button" class="choice btn good" data-vote="Good" aria-pressed="false">
                 <svg viewBox="0 0 48 48" class="face" aria-hidden="true">
                   <circle cx="24" cy="24" r="20"/>
@@ -231,7 +231,7 @@
               </button>
             </div>
             <p class="hint" role="status"></p>
-            <div class="results" role="region" aria-label="Claude Code results">
+            <div class="results" role="region" aria-label="Anthropic results">
               <div class="summary">
                 <span class="status"><i class="signal"></i><span class="state">Loading…</span></span>
                 <span class="total">—</span>

@@ -309,7 +309,7 @@ function orbit(c,w,h,ratios,tm,day,accent){
  }
 }
 
-const renderers = { openai: stardust, antigravity: prisms, 'claude-code': orbit }
+const renderers = { openai: stardust, antigravity: prisms, anthropic: orbit }
 const canvases = new Map()
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const control = document.querySelector('#motion')

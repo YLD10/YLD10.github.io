@@ -185,8 +185,8 @@ dialog input{display:block;width:100%;margin-top:9px;padding:14px;font:inherit;c
 #motion[data-paused=true] .play{display:block!important}
 #motion:is(:hover,:focus-visible),.link:is(:hover,:focus-visible){background:var(--line);color:var(--ink)}
 [data-theme=light]{--line:#192c331c;--surface:linear-gradient(142deg,#fff,#fbfdfd)}
-[data-theme=dark] img[src="openai.svg"]{filter:invert(1)}
-[data-theme=light] img[src="openai.svg"]{opacity:.93}
+[data-theme=dark] :is(#openai,#tab-openai,#anthropic,#tab-anthropic) .logo{filter:invert(1)}
+[data-theme=light] :is(#openai,#tab-openai,#anthropic,#tab-anthropic) .logo{opacity:.93}
 .polls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.5vw,24px);margin-top:clamp(20px,2.85svh,38px);outline:none}
 .poll{
   --pad:clamp(16px,1.64vw,25px);
