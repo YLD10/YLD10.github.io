@@ -19,6 +19,9 @@ const panels = [...document.querySelectorAll('.poll')].map(node => ({
 }))
 const canonical = $('link[rel=canonical]').href
 const directLink = panel => canonical + '?poll=' + panel.id
+// Only the first visible load writes. Network retries reuse its receipt.
+let pageReceipt = crypto.randomUUID()
+let lastVisits = -1
 let active = 0
 let refreshTimer, noticeTimer, generation = 0
 
@@ -87,13 +90,25 @@ function valid(data,personal) {
     && (!personal || data.selected === null || names.includes(data.selected))
 }
 
+function updateVisits(header) {
+  if (!header || !/^\d+$/.test(header)) return
+  const n = Number(header)
+  if (!Number.isSafeInteger(n) || n < lastVisits) return
+  pageReceipt = undefined
+  if (n === lastVisits) return
+  lastVisits = n
+  $('#visit-total').textContent = count.format(n) + (n === 1 ? ' visit' : ' visits')
+}
+
 async function request(poll,id,choice) {
+  const visit = poll === 'all' ? pageReceipt : undefined
+  const body = id || visit ? JSON.stringify({id:id ?? undefined,choice,visit}) : undefined
   const response = await fetch(endpoint + '?poll=' + poll, {
-    method:id ? 'POST' : 'GET',
-    body:id ? JSON.stringify({id,choice}) : undefined,
+    method:body ? 'POST' : 'GET', body,
     credentials:'omit',signal:AbortSignal.timeout(9500)
   })
   if (!response.ok) throw Object.assign(new Error('Poll request failed'), {status:response.status})
+  if (poll === 'all') updateVisits(response.headers.get('X-Page-Views'))
   return response.json()
 }
 

@@ -1,3 +1,3 @@
 test/
-schema.sql
+*.sql
 *.md

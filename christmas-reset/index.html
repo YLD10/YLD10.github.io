@@ -57,9 +57,9 @@
       })
     })()
   </script>
-  <link rel="stylesheet" href="poll.css?v=522a39211">
+  <link rel="stylesheet" href="poll.css?v=48298c202">
   <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('m-enter')</script>
-  <script type="module" src="poll.js?v=f70abf71f"></script>
+  <script type="module" src="poll.js?v=75c500fc3"></script>
 </head>
 <body>
   <header class="nav">
@@ -274,7 +274,14 @@
           </article>
         </div>
         <noscript>Please enable JavaScript to vote.</noscript>
-        <footer><span class="rule">One vote per poll. No sign-in needed.</span><span>Christmas 2026 · Independent of OpenAI, Google and Anthropic</span></footer>
+        <footer>
+          <span class="rule">One vote per poll. No sign-in needed.</span>
+          <span>Christmas 2026 · Independent of OpenAI, Google and Anthropic</span>
+          <span class="visits" title="Page views since Dec 26, 2026. Reloads count as new visits.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>
+            <span id="visit-total">— visits</span>
+          </span>
+        </footer>
       </div>
     </section>
   </main>

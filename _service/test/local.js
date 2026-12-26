@@ -13,7 +13,8 @@ export async function start(origin, url = ':memory:') {
     await db.executeMultiple(schema)
     databases[name] = db
   }
-  const handle = pollHandler(name => databases[name], origin)
+  await databases.openai.executeMultiple(await readFile(new URL('../visits.sql', import.meta.url), 'utf8'))
+  const handle = pollHandler(name => name === 'visits' ? databases.openai : databases[name], origin)
   const server = createServer(async (req, res) => {
     if (req.url.split('?')[0] !== '/api/poll') return res.writeHead(404).end()
     req.body = ''

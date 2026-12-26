@@ -132,3 +132,70 @@ test('an unavailable provider does not blank working totals or cache a partial r
   assert.equal((await fetch(endpoint+'?poll=antigravity')).status,503)
   assert.equal((await fetch(endpoint)).status,200)
 })
+
+test('only new page receipts count, across browsers, retries and restart', async () => {
+  const dir=await mkdtemp(join(tmpdir(),'poll-visits-'))
+  const file='file:'+join(dir,'site.db')
+  let api=await start(origin,file)
+  const snapshot=()=>api.endpoint+'?poll=all'
+  const visit=crypto.randomUUID()
+  const id=crypto.randomUUID()
+  const total=r=>r.headers.get('X-Page-Views')
+  try {
+    assert.equal(total(await fetch(snapshot())),'0')
+    const first=await post(snapshot(),{visit})
+    assert.equal(total(first),'1')
+    assert.equal(first.headers.get('Access-Control-Expose-Headers'),'X-Page-Views')
+    assert.equal(first.headers.get('Vercel-CDN-Cache-Control'),null)
+    const repeats=await Promise.all(Array.from({length:6},()=>post(snapshot(),{visit,id})))
+    assert.ok(repeats.every(r=>total(r)==='1'))
+    const concurrent=await Promise.all(Array.from({length:18},()=>post(snapshot(),{visit:crypto.randomUUID()})))
+    assert.deepEqual(concurrent.map(r=>Number(total(r))).sort((a,b)=>a-b),Array.from({length:18},(_,i)=>i+2))
+    assert.equal(total(await post(snapshot(),{id})),'19')
+    await post(api.endpoint,{id,choice:'Good'})
+    await post(api.endpoint,{id,choice:'SoSo'})
+    assert.equal(total(await fetch(snapshot())),'19')
+    await api.close()
+    api=await start(origin,file)
+    assert.equal(total(await post(snapshot(),{visit})),'19')
+    assert.equal(total(await post(snapshot(),{visit:crypto.randomUUID(),id})),'20')
+    assert.deepEqual(await (await fetch(api.endpoint)).json(),{...empty,revision:2,SoSo:1})
+  }finally{
+    await api.close()
+    await rm(dir,{recursive:true})
+  }
+})
+
+test('invalid, foreign and mixed writes never register views',async t=>{
+  const {endpoint,close}=await start(origin)
+  t.after(close)
+  const snapshot=endpoint+'?poll=all'
+  const visit=crypto.randomUUID()
+  for (const body of [{},{visit:''},{visit:null},{visit:88},{visit,id:'bad'},{visit,choice:'Good'}]) {
+    assert.equal((await post(snapshot,body)).status,400)
+  }
+  assert.equal((await post(endpoint,{id:crypto.randomUUID(),visit})).status,400)
+  assert.equal((await fetch(snapshot,{method:'POST',headers:{origin:'https://example.org'},body:JSON.stringify({visit})})).status,403)
+  assert.equal((await fetch(snapshot)).headers.get('X-Page-Views'),'0')
+})
+
+test('receipt expiry keeps bounded storage and does not reset the overall count',async t=>{
+  const {db,close}=await start(origin)
+  t.after(close)
+  await db.execute('WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<2060) INSERT INTO recent_visits(receipt) SELECT randomblob(16) FROM n')
+  const row=(await db.execute('SELECT visits, (SELECT count(*) FROM recent_visits) AS receipts FROM site_traffic')).rows[0]
+  assert.equal(row.visits,2060)
+  assert.equal(row.receipts,2048)
+})
+
+test('counter failure cannot hide voting results or prevent votes',async t=>{
+  const {endpoint,db,close}=await start(origin)
+  t.after(close)
+  t.mock.method(console,'error',()=>{})
+  await db.execute('DROP TABLE site_traffic')
+  const response=await post(endpoint+'?poll=all',{visit:crypto.randomUUID()})
+  assert.equal(response.status,200)
+  assert.equal(response.headers.get('X-Page-Views'),null)
+  assert.deepEqual(await response.json(),{openai:empty,antigravity:empty,'claude-code':empty})
+  assert.equal((await post(endpoint,{id:crypto.randomUUID(),choice:'Good'})).status,200)
+})

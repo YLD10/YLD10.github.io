@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
+import { visitCount } from './visits.js'
 
 export const polls = ['openai', 'antigravity', 'claude-code']
 const choices = ['Good', 'SoSo', 'Fuck']
-const browserId = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/
+const uuid = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/
 const columns = 'revision, good AS Good, soso AS SoSo, fuck AS Fuck'
 const summary = 'SELECT ' + columns + ' FROM totals WHERE id = 1'
 const withSelection = 'SELECT ' + columns +
@@ -11,7 +12,7 @@ const record = `INSERT INTO votes(voter, choice) VALUES (?, ?)
   ON CONFLICT(voter) DO UPDATE SET choice = excluded.choice
   WHERE choice <> excluded.choice`
 
-function parseVote(raw) {
+function parsePayload(raw, poll) {
   if (typeof raw !== 'string' || Buffer.byteLength(raw) > 128) return null
   let vote
   try {
@@ -20,9 +21,12 @@ function parseVote(raw) {
     if (error instanceof SyntaxError) return null
     throw error
   }
-  if (typeof vote?.id !== 'string' || !browserId.test(vote.id)) return null
-  if (vote.choice !== undefined && !choices.includes(vote.choice)) return null
-  return { id: vote.id, choice: vote.choice }
+  if (!vote || typeof vote !== 'object' || Array.isArray(vote)) return null
+  const { id, choice, visit } = vote
+  if (id !== undefined && (typeof id !== 'string' || !uuid.test(id))) return null
+  if (visit !== undefined && (poll !== 'all' || typeof visit !== 'string' || !uuid.test(visit))) return null
+  if (choice !== undefined && (poll === 'all' || !choices.includes(choice))) return null
+  return id || visit ? {id, choice, visit} : null
 }
 
 function voterKey(poll, id) {
@@ -49,9 +53,29 @@ export function pollHandler(database, site) {
     return readResult(await database(poll).execute(query))
   }
 
-  // Bound burst traffic per warm instance. Network addresses never enter the vote table.
-  const bursts = new Map()
+  // A separate, short-lived burst budget keeps traffic spikes from blocking votes.
+  const writes = { visits: new Map(), votes: new Map() }
   let minute = 0
+  function admit(req, operation) {
+    const now = Math.floor(Date.now() / 60000)
+    if (now !== minute) {
+      writes.visits.clear()
+      writes.votes.clear()
+      minute = now
+    }
+    const addresses = writes[operation]
+    const client = req.headers['x-vercel-forwarded-for'] || req.socket.remoteAddress
+    const attempts = addresses.get(client) || 0
+    if (attempts >= 60 || addresses.size >= 20000) return false
+    addresses.set(client, attempts + 1)
+    return true
+  }
+
+  async function traffic(req, visit) {
+    const receipt = visit && admit(req, 'visits') ? visit : undefined
+    return visitCount(database('visits'), receipt)
+  }
+
   return async function handle(req, res) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Access-Control-Allow-Origin', site)
@@ -69,8 +93,8 @@ export function pollHandler(database, site) {
         if (req.headers.origin !== site) return send(403)
         if (req.headers['content-type']?.split(';')[0] !== 'text/plain') return send(415)
         if (Number(req.headers['content-length']) > 128) return send(413)
-        vote = parseVote(req.body)
-        if (!vote || (poll === 'all' && vote.choice)) return send(400)
+        vote = parsePayload(req.body, poll)
+        if (!vote) return send(400)
       } else if (req.method !== 'GET') {
         res.setHeader('Allow', 'GET, POST')
         return send(405)
@@ -79,7 +103,16 @@ export function pollHandler(database, site) {
       if (!vote?.choice) {
         let data
         if (poll === 'all') {
-          const results = await Promise.allSettled(polls.map(name => lookup(name, vote?.id)))
+          const [views, ...results] = await Promise.allSettled([
+            traffic(req, vote?.visit),
+            ...polls.map(name => lookup(name, vote?.id))
+          ])
+          if (views.status === 'fulfilled') {
+            res.setHeader('Access-Control-Expose-Headers', 'X-Page-Views')
+            res.setHeader('X-Page-Views', String(views.value))
+          } else {
+            logFailure(views.reason, 'visits')
+          }
           data = {}
           for (const [i, result] of results.entries()) {
             const name = polls[i]
@@ -100,18 +133,10 @@ export function pollHandler(database, site) {
         return send(200, data)
       }
 
-      const now = Math.floor(Date.now() / 60000)
-      if (now !== minute) {
-        bursts.clear()
-        minute = now
-      }
-      const client = req.headers['x-vercel-forwarded-for'] || req.socket.remoteAddress
-      const attempts = bursts.get(client) || 0
-      if (attempts >= 60 || bursts.size >= 20000) {
+      if (!admit(req, 'votes')) {
         res.setHeader('Retry-After', '60')
         return send(429)
       }
-      bursts.set(client, attempts + 1)
       const voter = voterKey(poll, vote.id)
       const [, result] = await database(poll).batch([
         { sql: record, args: [voter, vote.choice] },
