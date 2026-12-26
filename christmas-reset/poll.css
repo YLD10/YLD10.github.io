@@ -250,7 +250,7 @@ dialog input{display:block;width:100%;margin-top:9px;padding:14px;font:inherit;c
   color-scheme:light;
   --ground:#f4f9f8;--ink:#102724;--muted:#4d6262;--mint:#008864
 }
-[data-theme=light] .sky::before{background-image:url("winter-day.webp")}
+[data-theme=light] .sky::before{background-image:url("winter-day.webp?v=3ea23471")}
 [data-theme=light] :focus-visible{outline-color:#007d61}
 [data-theme=light] .brand img{filter:brightness(.55) saturate(2)}
 [data-theme=light] :is(.share,#theme){color:#23433c}
