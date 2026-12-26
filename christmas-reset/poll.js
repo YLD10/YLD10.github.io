@@ -4,8 +4,8 @@ const syncKey = 'christmas-reset.revision'
 const $ = selector => document.querySelector(selector)
 const options = [...document.querySelectorAll('[data-vote]')]
 const names = options.map(button => button.dataset.vote)
-const columns = document.querySelectorAll('.stats dd')
-const segments = document.querySelectorAll('.bar i')
+const rows = document.querySelectorAll('.stats tbody tr')
+const segments = document.querySelectorAll('#arcs circle')
 const count = new Intl.NumberFormat('en-US')
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
 const votes = n => count.format(n) + (n === 1 ? ' vote' : ' votes')
@@ -17,10 +17,11 @@ let refreshTimer, noticeTimer
 let generation = 0
 
 function status(state) {
+  if ($('#results').dataset.state === state) return
   $('#results').dataset.state = state
   $('#state').textContent = {
-    live: 'Live results',
-    offline: revision >= 0 ? 'Last known results' : 'Reconnecting…'
+    live: 'Live',
+    offline: 'Offline'
   }[state]
 }
 
@@ -45,14 +46,36 @@ function display(data) {
   if (data.revision === revision) return
   revision = data.revision
   const total = names.reduce((sum, key) => sum + data[key], 0)
-  $('#total').textContent = votes(total)
+  const formatted = count.format(total)
+  const center = $('#total strong')
+  if (center.textContent !== formatted) {
+    center.style.setProperty('--size', Math.min(24, 97 / formatted.length) + 'cqw')
+    center.textContent = formatted
+    center.classList.add('fresh')
+    center.onanimationend = () => center.classList.remove('fresh')
+  }
+  $('#total span').textContent = total === 1 ? 'Vote' : 'Votes'
+  let precedingVotes = 0
+  const summary = [votes(total)]
   names.forEach((name, i) => {
-    const ratio = total ? data[name] / total : 0
-    segments[i].style.width = ratio * 100 + '%'
-    columns[i].querySelector('strong').textContent = ratio > 0 && ratio < .001 ? '<0.1%'
-      : ratio < 1 && ratio > .999 ? '>99.9%' : percent.format(ratio)
-    columns[i].querySelector('span').textContent = votes(data[name])
+    const n = data[name]
+    const ratio = total ? n / total : 0
+    const share = ratio > 0 && ratio < .001 ? '<0.1%' : ratio < 1 && ratio > .999 ? '>99.9%' : percent.format(ratio)
+    const segment = segments[i]
+    segment.style.strokeDasharray = ratio * 100 + ' 100'
+    segment.style.strokeDashoffset = total ? -100 * precedingVotes / total : 0
+    precedingVotes += n
+    const row = rows[i]
+    row.style.setProperty('--share', ratio * 100 + '%')
+    row.toggleAttribute('data-empty', n === 0)
+    row.toggleAttribute('data-long', n >= 100000 || share.length > 5)
+    row.cells[1].textContent = count.format(n)
+    const unit = document.createElement('small')
+    unit.textContent = '%'
+    row.cells[2].replaceChildren(share.slice(0, -1), unit)
+    summary.push(name + ' ' + votes(n) + ' (' + share + ')')
   })
+  $('#spoken').textContent = summary.join('. ')
 }
 
 function readId() {
