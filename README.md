@@ -14,7 +14,7 @@ Three independent community polls share one page. Visitors can select Good, SoSo
 
 The cards summarize the Christmas 2026 announcements. The voting figures update automatically. The policy text records the announced terms and dates.
 
-- OpenAI Codex — Tibo’s announcements for the [first reset](https://x.com/thsottiaux/status/2136547424890200433), [second reset](https://x.com/thsottiaux/status/2136595292728484104) and [third reset](https://x.com/thsottiaux/status/2136995950824673692), expected by 4 PM PST on December 27 (December 28 at 00:00 UTC).
+- OpenAI Codex — Tibo’s updates on the [first reset](https://x.com/thsottiaux/status/2136547424890200433), [second reset](https://x.com/thsottiaux/status/2136595292728484104) and [third reset](https://x.com/thsottiaux/status/2137338978378641753). The third reset went live at 4 PM PST on December 27 (December 28 at 00:00 UTC).
 - Google Antigravity — [Varun Mohan on the extra Gemini reset and the weekly schedule](https://x.com/_mohansolo/status/2136233307503525904).
 - Anthropic Claude — [Boris Cherny on the holiday boost](https://x.com/bcherny/status/2135104183485501802), [Lydia Hallie on the reset deadline](https://x.com/lydiahallie/status/2136144788642513305) and [Claude’s official eligibility and expiration terms](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion).
 
