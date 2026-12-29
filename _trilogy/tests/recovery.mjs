@@ -98,18 +98,54 @@ await browse(async (browser, host) => {
     await click('restore')
     await Promise.all([p.waitForEvent('load'), click('restore-now')])
     assert.deepEqual(await data(), second)
+    await click('options')
+    await p.locator('#offline').filter({ hasText: '可离线游玩' }).waitFor({ timeout: 75000 })
+    await click('cancel')
     await cacheReady(p, 'title.webp')
     await cacheReady(p, 'theme.mp3')
     await cacheReady(p, game === 'ember' ? 'beasts.webp' : game === 'nova' ? 'void.webp' : 'village.webp')
+    await p.addInitScript(() => {
+      const RealAudio = window.Audio
+      window.Audio = class extends RealAudio {
+        constructor(...args) {
+          super(...args)
+          window.playback = this
+        }
+      }
+    })
     await ctx.setOffline(true)
     await p.reload({ waitUntil: 'load' })
     await click(game === 'river' ? 'enter' : 'resume')
     await p.locator('canvas').waitFor({ timeout: 12000 })
     if (game === 'nova') await click('cancel')
-    await p.waitForTimeout(180)
+    await p.waitForFunction(() => window.playback?.currentTime > 0.05, null, { timeout: 12000 })
+    const checks = await p.evaluate(async () => {
+      const values = []
+      for (const url of ['theme.mp3', 'second.mp3']) {
+        const whole = await fetch(url)
+        const chunk = await fetch(url, { headers: { Range: 'bytes=512-551' } })
+        const all = new Uint8Array(await whole.arrayBuffer())
+        const bytes = new Uint8Array(await chunk.arrayBuffer())
+        values.push([
+          whole.status,
+          chunk.status,
+          all.length > 1000000,
+          bytes.length,
+          bytes.every((v, i) => v === all[512 + i]),
+        ])
+      }
+      return values
+    })
+    assert.deepEqual(checks, [
+      [200, 206, true, 40, true],
+      [200, 206, true, 40, true],
+    ])
     assert.equal(await p.locator('canvas').count(), 1)
     await ctx.setOffline(false)
     await finish()
-    console.log(game, 'JSON round trip, malformed rejection ×3, restore, offline launch OK')
+    console.log(
+      game,
+      'JSON round trip, malformed rejection ×3, restore, offline launch, music and range playback OK',
+    )
   }
 })

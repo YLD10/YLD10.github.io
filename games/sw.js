@@ -4,6 +4,10 @@ const base = new URL(self.registration.scope)
 const absolute = (path) => new URL(path, base).href
 const pending = new Map()
 
+// Worker-only changes can take over without replacing a running game's asset set.
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.has(storageName).then((known) => (known ? self.skipWaiting() : undefined)))
+})
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
@@ -34,8 +38,10 @@ async function precache(game) {
       batch.map(async (f) => {
         const request = key(f)
         if (await c.match(request)) return
-        const r = await fetch(request, { cache: 'no-cache' })
-        if (!r.ok) throw Error('HTTP ' + r.status)
+        // A media player may have primed the HTTP cache with a 206 response.
+        // Cache Storage needs a complete response even for a full-span range.
+        const r = await fetch(request, { cache: f.endsWith('.mp3') ? 'no-store' : 'no-cache' })
+        if (r.status !== 200) throw Error('HTTP ' + r.status)
         await c.put(request, r)
       }),
     )
