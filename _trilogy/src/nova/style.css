@@ -1,0 +1,1935 @@
+:root {
+  --base: #060e20;
+  --pane: #0d1a33;
+  --light: #193155;
+  --ink: #eef8ff;
+  --muted: #a7c0d6;
+  --line: #6cacc152;
+  --acc: #76ecff;
+  --text: #001f35;
+  --danger: #ff8d73;
+  --positive: #9dffc8;
+  --radius: 2px;
+  --heading: Jet, 'PingFang SC', sans-serif;
+  --hot: #ff9255;
+  --cut: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 400;
+}
+.icon-btn,
+.with-icon,
+.return-link,
+.plain {
+  background: #091a32d9;
+  border-color: #73d5ff50;
+}
+.icon-btn {
+  border-radius: 3px;
+}
+.primary {
+  background: linear-gradient(110deg, #b8ffff, #48dafd);
+  clip-path: var(--cut);
+  border: none;
+  box-shadow: none;
+  font: 400 21px var(--heading);
+  border-radius: 0;
+}
+.primary:before {
+  border: 0;
+  border-left: 3px solid #308a9d85;
+  inset: 6px;
+}
+.return-link {
+  font: 400 19px var(--heading);
+}
+.sheet {
+  background: linear-gradient(132deg, #132947, #081426 70%);
+  border-color: #69c4ff77;
+  box-shadow:
+    0 15px 70px #000b,
+    inset 0 1px 0 #96eaff66;
+  clip-path: polygon(13px 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%, 0 13px);
+}
+.sheet-h {
+  background: linear-gradient(100deg, #0f45685c, #15395c28);
+}
+.sheet-h h2 {
+  font-size: 26px;
+  font-weight: 400;
+}
+.sheet-h h2:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 5px;
+  height: 22px;
+  background: var(--acc);
+  transform: skew(-16deg);
+  margin-right: 14px;
+}
+.prose .sprite {
+  width: 27px;
+  height: 27px;
+  vertical-align: middle;
+}
+.prose h3 {
+  font-size: 21px;
+}
+.nv-title {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #030a1dce 0%, #030b1e7d 30%, transparent 64%),
+    linear-gradient(0deg, #0510299f, transparent 31%),
+    url(title.webp) 57% center/cover;
+}
+.nv-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.nv-stars i {
+  position: absolute;
+  top: -12px;
+  width: 1.6px;
+  height: 65px;
+  background: linear-gradient(#cae8ff80, transparent);
+  animation: streak 8s linear infinite;
+}
+@keyframes streak {
+  0% {
+    transform: rotate(47deg);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.9;
+  }
+  12%,
+  100% {
+    opacity: 0;
+    transform: translate(-64vw, 73vh) rotate(47deg);
+  }
+}
+.nv-name {
+  position: absolute;
+  left: 6.8%;
+  top: 47%;
+  transform: translateY(-50%);
+  isolation: isolate;
+}
+.nv-code,
+.nv-kicker {
+  font:
+    400 clamp(17px, 1.35vw, 34px) Speed,
+    system-ui;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--acc);
+  letter-spacing: 0.18em;
+}
+.nv-name h1 {
+  font:
+    400 clamp(100px, 11vw, 248px)/1.1 Jet,
+    sans-serif;
+  transform: skew(-13deg);
+  color: #f5fcff;
+  text-shadow:
+    0 0.029em 0 #1e679d,
+    0 10px 20px #002c5552;
+  letter-spacing: -0.06em;
+  margin: 2.4vh 0 0.04em -0.03em;
+  white-space: nowrap;
+}
+.nv-name h1 span {
+  color: #9aeeff;
+  font-size: 0.7em;
+  margin-left: 0.18em;
+  position: relative;
+}
+.nv-name h1 span:before {
+  content: '';
+  position: absolute;
+  left: 0.16em;
+  right: -0.14em;
+  top: -0.08em;
+  height: 0.089em;
+  background: linear-gradient(
+    90deg,
+    #ff8245 75%,
+    transparent 75%,
+    transparent 78%,
+    #ff8245 78% 85%,
+    transparent 85% 88%,
+    #ff8245 88% 95%,
+    transparent 95%
+  );
+}
+.nv-en {
+  font: 400 clamp(19px, 2vw, 42px)/1 Speed;
+  letter-spacing: 0.27em;
+  display: flex;
+  gap: 1.2em;
+  color: #fff;
+  text-shadow: 0 2px 7px #000;
+}
+.nv-en em {
+  color: var(--acc);
+  font-style: normal;
+}
+.nv-copy {
+  font:
+    400 clamp(19px, 1.66vw, 35px) Jet,
+    sans-serif;
+  letter-spacing: 0.19em;
+  color: #e7f5ff;
+  margin: 2em 0 1.2em;
+  text-shadow: 0 1px 5px #000;
+}
+.nv-name .primary {
+  font: 400 clamp(25px, 2.1vw, 48px) Jet;
+  min-width: clamp(255px, 20vw, 455px);
+  gap: 36px;
+  letter-spacing: 0.23em;
+  text-indent: 0.06em;
+  padding: 14px 36px;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 12px);
+}
+.nv-name .primary:before {
+  border: none;
+}
+.nv-name .primary svg {
+  width: 32px;
+  height: 32px;
+}
+.nv-title-links {
+  position: absolute;
+  bottom: max(5vh, var(--b));
+  left: 6.6%;
+  display: flex;
+  gap: 14px;
+}
+.nv-title-links button,
+.nv-hangar-nav button {
+  background: linear-gradient(90deg, #12294be3, #0a172ccc);
+  font: 400 clamp(18px, 1.36vw, 27px) Jet;
+  letter-spacing: 0.05em;
+  gap: 12px;
+  padding: 12px 22px;
+}
+.nv-title-links button svg,
+.nv-hangar-nav button svg {
+  color: var(--acc);
+}
+.nv-hangar {
+  position: relative;
+  height: 100%;
+  background:
+    linear-gradient(0deg, #030712e0, transparent 25%),
+    linear-gradient(90deg, #030818d6 0%, transparent 42%, #06102088 100%),
+    url(hangar.webp) center/cover;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.nv-header,
+.nv-hangar-nav {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: var(--t) max(var(--r), 3vw) 12px max(var(--l), 3vw);
+  background: #040d20aa;
+  border-bottom: 1px solid var(--line);
+}
+.nv-header h2 {
+  font-size: 28px;
+  margin-right: auto;
+}
+.nv-header .with-icon {
+  font-size: 15px;
+}
+.crystal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    24px Speed,
+    var(--body);
+  color: #deffff;
+}
+.crystal > .sprite {
+  width: 28px;
+  height: 28px;
+}
+.nv-aisle {
+  display: grid;
+  grid-template-columns: 0.98fr 1.68fr 1fr;
+  gap: 2vw;
+  align-items: center;
+  padding: 18px 4vw;
+  min-height: 0;
+  overflow: auto;
+}
+.nv-spec,
+.nv-brief {
+  background: linear-gradient(135deg, #0b1a34ed, #0b1934c9);
+  border: 1px solid var(--line);
+  padding: clamp(17px, 2.2vw, 38px);
+  backdrop-filter: blur(10px);
+  clip-path: var(--cut);
+}
+.nv-spec h2 {
+  font: 400 clamp(47px, 4.7vw, 100px) Jet;
+  transform: skew(-10deg);
+  letter-spacing: 0.04em;
+  margin: 8px 0;
+}
+.nv-spec h2 svg {
+  margin-left: 12px;
+  color: var(--hot);
+}
+.nv-spec p,
+.nv-brief p {
+  font-size: clamp(14px, 1.05vw, 18px);
+  color: #c0d4e5;
+  line-height: 1.75;
+}
+.nv-kicker {
+  font-size: clamp(17px, 1.2vw, 25px);
+  letter-spacing: 0.09em;
+}
+.spec-bars {
+  display: grid;
+  gap: 9px;
+  margin-top: 25px;
+}
+.stat-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.stat-line div,
+.health-rail,
+.nv-rank > div {
+  flex: 1;
+  height: 6px;
+  background: #314060;
+  transform: skew(-12deg);
+}
+.stat-line b {
+  font: 20px Speed;
+  width: 30px;
+  text-align: right;
+}
+.stat-line i,
+.route-progress i,
+.nv-rank b,
+#boss-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #409cf3, #66eeff);
+  box-shadow: 0 1px 8px #00ccff54;
+}
+.pilot-card,
+.radio-copy {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 21px;
+}
+.pilot-card {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.pilot-card b {
+  display: block;
+  font: 22px Jet;
+}
+.pilot {
+  width: 61px;
+  aspect-ratio: 1;
+  background: url(pilots.webp) 0 0/300% 200%;
+  clip-path: var(--cut);
+  flex-shrink: 0;
+  border: 1px solid #b9eefe91;
+}
+.hangar-plane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(15px, 5vh, 60px);
+}
+.airframe {
+  position: relative;
+  width: min(90%, 48vh);
+  aspect-ratio: 1.15;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.airframe > .sprite {
+  width: 115%;
+  height: auto;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 36px 10px #0008) drop-shadow(0 0 15px #93eaff36);
+  animation: idle 4s ease-in-out infinite;
+}
+.airframe:before {
+  content: '';
+  position: absolute;
+  inset: 11% -7% -16%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--ship) 40%, transparent),
+    transparent 70%
+  );
+  z-index: -1;
+}
+@keyframes idle {
+  0%,
+  100% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(7px) rotate(0deg);
+  }
+}
+.select-ship {
+  display: flex;
+  gap: clamp(9px, 1.1vw, 21px);
+}
+.select-ship button {
+  width: clamp(75px, 7.2vw, 125px);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: #040d23c9;
+  border: 1px solid var(--line);
+  padding: 9px 3px;
+  clip-path: var(--cut);
+  font: 400 18px Jet;
+}
+.select-ship button .sprite {
+  width: 57%;
+  height: auto;
+}
+.select-ship button > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.select-ship button.chosen,
+.nv-ops .chosen {
+  border-color: var(--acc);
+  background: linear-gradient(180deg, #0a243de6, #135073f0);
+  box-shadow: inset 0 -3px 0 var(--acc);
+  color: #aeffff;
+}
+.nv-brief {
+  padding: 0;
+  box-shadow: 0 6px 24px #02041155;
+}
+.nv-ops {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  background: #07152b;
+}
+.nv-ops button {
+  min-height: 46px;
+  flex: 1;
+  font: 400 18px Jet;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sector-pick {
+  width: 100%;
+  text-align: left;
+}
+.sector-thumb {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  flex-direction: column;
+  gap: 3px;
+  background-size: cover;
+  background-position: 50% 21%;
+  min-height: clamp(108px, 16vh, 220px);
+  padding: 18px 20px;
+}
+.sector-thumb h3,
+.pause-sector h3 {
+  font-size: clamp(25px, 2vw, 43px);
+  letter-spacing: 0.06em;
+}
+.sector-thumb svg {
+  position: absolute;
+  right: 14px;
+  bottom: 27px;
+}
+.sector-thumb small,
+.pause-sector small {
+  color: #a6f6ff;
+  font-weight: 550;
+}
+.brief-text {
+  padding: 14px 20px;
+  display: grid;
+  gap: 13px;
+}
+.nv-brief-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nv-brief-title .rating b.lit,
+.nv-tally .rating b.lit {
+  color: #ffd471;
+}
+.nv-obj {
+  font-size: 14px;
+  color: var(--acc);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.nv-brief .primary,
+.nv-req {
+  width: calc(100% - 36px);
+  margin: 4px 18px 18px;
+  letter-spacing: 0.08em;
+}
+.nv-req {
+  font-size: 14px;
+  color: #ffc8a3;
+  background: #160f1b94;
+  padding: 12px;
+  text-align: center;
+}
+.nv-hangar-nav {
+  justify-content: center;
+  padding: 12px var(--r) max(3vh, var(--b)) var(--l);
+  border: none;
+  background: none;
+}
+.nv-routes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.nv-routes article {
+  background: #071428c9;
+  border: 1px solid var(--line);
+}
+.nv-routes article header {
+  background-size: cover;
+  background-position: 50% 16%;
+  padding: 14px 18px;
+}
+.nv-routes article h3 {
+  font-size: 23px;
+}
+.nv-routes header small {
+  font: 16px Speed;
+  letter-spacing: 0.1em;
+  color: #abfaff;
+}
+.nv-routes article button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 47px;
+  padding: 8px 16px;
+  width: 100%;
+  border-top: 1px solid #9ed0e720;
+  font-size: 15px;
+}
+.nv-routes button.active {
+  background: linear-gradient(90deg, #214869, #163153);
+  box-shadow: inset 3px 0 var(--acc);
+}
+.nv-routes button > b {
+  margin-right: auto;
+  font-weight: 500;
+}
+.nv-routes button > small {
+  font: 18px Speed;
+  color: #79ddff;
+}
+.nv-wallet {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  background: #071529b8;
+}
+.nv-wallet > small {
+  margin-left: auto;
+}
+.nv-wallet > .sprite {
+  width: 33px;
+  height: 33px;
+}
+.nv-tech,
+.nv-intel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 22px;
+  margin-top: 16px;
+}
+.nv-tech article,
+.nv-intel article,
+.nv-log article {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0 19px;
+}
+.nv-tech article > div,
+.nv-intel article > div,
+.nv-log article > div {
+  flex: 1;
+}
+.nv-tech article h3,
+.nv-intel h3 {
+  font-size: 20px;
+}
+.nv-tech article h3 small {
+  font: 17px Speed;
+  color: var(--acc);
+}
+.nv-tech p,
+.nv-intel p,
+.nv-log small,
+.nv-cards p,
+.radio-copy p,
+.pause-sector p {
+  display: block;
+  font: 14px/1.6 var(--body);
+  color: var(--muted);
+  margin-top: 4px;
+}
+.nv-tech article > .sprite,
+.nv-intel article > .sprite {
+  width: 58px;
+  height: 58px;
+}
+.nv-tech button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 9px;
+}
+.nv-tech button > .sprite {
+  width: 20px;
+  height: 20px;
+}
+.nv-intel article small {
+  font-size: 13px;
+  color: var(--acc);
+}
+.nv-log {
+  margin-top: 12px;
+}
+.nv-log article > svg {
+  color: var(--muted);
+}
+.nv-log article.lit > svg {
+  color: #ffc682;
+}
+.nv-log article > span {
+  font: 20px Speed;
+}
+.nv-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.nv-cards button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 297px;
+  gap: 13px;
+  background: radial-gradient(ellipse at 50% 15%, #2f6c98, #112846 62%, #081a32);
+  padding: 16px;
+  border: 1px solid #67adcb8f;
+  clip-path: var(--cut);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.nv-cards button:hover {
+  border-color: var(--acc);
+}
+.nv-cards .link-ready {
+  background: radial-gradient(ellipse at 50% 15%, #5d549e, #302355 65%, #131735);
+  border-color: #debaff;
+}
+.nv-cards .sprite {
+  width: 90px;
+  height: 90px;
+  filter: drop-shadow(0 4px 9px #0616318c);
+}
+.nv-cards .key {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.nv-cards .mod-rank,
+.synergy {
+  color: var(--acc);
+  font-size: 13px;
+}
+.nv-cards h3 {
+  font-size: 22px;
+}
+.synergy {
+  margin-top: auto;
+  border-top: 1px solid #8ed8ff47;
+  padding-top: 11px;
+}
+.nv-cards .link-ready .synergy {
+  color: #ffd59a;
+}
+.pause-sector {
+  background-size: cover;
+  background-position: 50% 26%;
+  padding: 16px;
+}
+.pause-sector h3 {
+  margin-top: 4px;
+}
+.nv-menu {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.nv-menu + .tools {
+  display: flex;
+  margin-top: 16px;
+}
+.radio-copy .pilot {
+  width: 64px;
+}
+.radio-copy small {
+  color: var(--acc);
+}
+.nv-tally .galaxy {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.galaxy h3 {
+  font: 45px Speed;
+  letter-spacing: 0.04em;
+}
+.galaxy .rating svg {
+  width: 38px;
+  height: 38px;
+}
+.galaxy .rating {
+  gap: 9px;
+}
+.nv-counts {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 12px;
+  margin: 18px 0;
+  border-block: 1px solid var(--line);
+  padding: 10px;
+}
+.nv-counts div {
+  font: 26px Speed;
+  text-align: center;
+}
+.nv-counts small {
+  font: 13px var(--body);
+  display: block;
+}
+.nv-tally .ranks {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--acc);
+  margin-top: 16px;
+}
+.nv-tally .nv-wallet {
+  justify-content: center;
+  margin-top: 12px;
+}
+.nv-tally .dialog-actions {
+  justify-content: center;
+}
+/* 飞行舱 */
+.nv-flight {
+  display: grid;
+  grid-template-columns: 1fr min(60vw, 86dvh) 1fr;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  background: #03091a;
+}
+.nv-flight:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#060d21aa, #0917377a, #090c1cd9),
+    var(--zone) center/cover;
+  z-index: -1;
+}
+.nv-left,
+.nv-right {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 4vh, 63px);
+  padding: max(var(--t), 4.5vh) 3vw max(var(--b), 4.8vh);
+  min-width: 0;
+}
+.nv-arena {
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #70ddff4f,
+    0 0 45px #000a;
+  isolation: isolate;
+  z-index: 1;
+}
+.nv-arena canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+.nv-arena > *:not(canvas) {
+  pointer-events: none;
+  position: absolute;
+}
+.nv-mission,
+.nv-health > div,
+.nv-rank,
+.nv-drops > div,
+.loadout > small,
+.n-tools,
+.flight-obj b {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.nv-mission small {
+  letter-spacing: 0.1em;
+  font-weight: 650;
+}
+.nv-flight h2 {
+  font: 400 clamp(27px, 2.2vw, 53px) Jet;
+  letter-spacing: 0.09em;
+}
+#nv-lead small,
+.nv-score small,
+.loadout small,
+.flight-obj small {
+  font: 600 14px var(--body);
+  letter-spacing: 0.09em;
+  color: #94dfec;
+}
+.nv-score {
+  position: relative;
+  display: grid;
+}
+.nv-score b {
+  font:
+    clamp(36px, 3.5vw, 88px)/1.12 Speed,
+    system-ui;
+  letter-spacing: 0.03em;
+}
+.nv-score span {
+  position: absolute;
+  top: 100%;
+  color: var(--hot);
+  font: 19px Jet;
+}
+.nv-health {
+  display: grid;
+  gap: 9px;
+}
+.nv-health > div {
+  font-size: 15px;
+  gap: 7px;
+}
+.nv-health b {
+  font: 22px Speed;
+}
+.nv-health strong {
+  font: 16px Jet;
+  color: var(--acc);
+  margin-left: auto;
+}
+.nv-health .health-rail {
+  width: 100%;
+  display: flex;
+  gap: 3px;
+  background: none;
+}
+.health-rail b {
+  height: 11px;
+  background: #7682995e;
+  flex: 1;
+}
+.health-rail .active {
+  background: #80f5ce;
+  box-shadow: 0 0 9px #72ffd461;
+}
+.health-rail.danger .active {
+  background: #ff8d4d;
+}
+.nv-rank {
+  font-size: 14px;
+}
+.flight-log {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+}
+.flight-log .radio-copy {
+  align-items: flex-start;
+  flex-direction: column;
+  margin-top: 16px;
+  gap: 8px;
+}
+.flight-log .pilot {
+  width: 77px;
+}
+.radio-copy p {
+  color: #cee1f0;
+}
+.nv-right {
+  justify-content: flex-end;
+}
+.flight-obj {
+  display: grid;
+  gap: 9px;
+  margin-bottom: auto;
+}
+.flight-obj b {
+  font: clamp(21px, 1.7vw, 36px) Jet;
+  color: white;
+}
+.flight-obj > span {
+  font-size: 14px;
+  color: #b6cadc;
+}
+.nv-drops {
+  display: grid;
+  gap: 14px;
+}
+.nv-drops > div {
+  font-size: 15px;
+  color: var(--muted);
+}
+.nv-drops b {
+  font: 27px Speed;
+  color: white;
+}
+.nv-drops .sprite {
+  height: 38px;
+  width: 38px;
+}
+.loadout {
+  padding: 17px 0;
+  border-block: 1px solid var(--line);
+  min-height: 121px;
+  text-align: left;
+}
+.loadout > small {
+  justify-content: space-between;
+}
+#loadout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 15px;
+}
+#loadout > span {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+#loadout .sprite {
+  width: 42px;
+  height: 42px;
+}
+#loadout b {
+  position: absolute;
+  bottom: -5px;
+  right: -1px;
+  text-shadow: 0 1px 4px #000;
+  font: 17px Speed;
+}
+.n-tools {
+  gap: 12px;
+  justify-content: space-evenly;
+}
+.nv-skill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 71px;
+  padding: 4px 0;
+  --accent: var(--acc);
+  font: 19px Jet;
+}
+.nv-skill.pulse {
+  --accent: #ffc473;
+}
+.nv-skill > span {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(#153754, #060e22a1 64%, transparent 65%),
+    conic-gradient(var(--accent) calc(1turn * var(--u)), #293b57 0);
+  border-radius: 50%;
+  width: clamp(61px, 5.8vw, 99px);
+  aspect-ratio: 1;
+  color: var(--accent);
+  position: relative;
+}
+.nv-skill span:before {
+  position: absolute;
+  content: '';
+  inset: 4px;
+  border-radius: 50%;
+  background: #0a1733ee;
+}
+.nv-skill span svg {
+  position: relative;
+  opacity: 0.38;
+}
+.nv-skill span b {
+  position: absolute;
+  font: 20px Speed;
+  color: white;
+  text-shadow: 0 1px 2px #001;
+}
+.nv-skill.ready > span {
+  box-shadow: 0 0 17px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.nv-skill.ready svg {
+  opacity: 1;
+}
+.route-progress {
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: #3154777a;
+  width: 100%;
+}
+#boss-track {
+  top: max(var(--t), 2vh);
+  width: 78%;
+  left: 11%;
+  padding: 7px 12px;
+  background: #240e21cc;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#boss-track b {
+  font: 19px Jet;
+}
+#boss-track div {
+  background: #4f1b23;
+  transform: skew(-12deg);
+  height: 10px;
+  flex: 1;
+}
+#boss-track i {
+  background: linear-gradient(90deg, #ff3058, #ffb840);
+  box-shadow: 0 0 12px #ff204544;
+}
+.in-flight {
+  width: max-content;
+  max-width: 95%;
+  top: 34%;
+  left: 50%;
+  transform: translate(-50%, -14px);
+  color: #ffe1ba;
+  font: clamp(18px, 2.3vw, 36px) Jet;
+  letter-spacing: 0.09em;
+  opacity: 0;
+  transition: 0.21s;
+  background: linear-gradient(90deg, transparent, #510d21de 16% 84%, transparent);
+  text-align: center;
+  padding: 8px 42px;
+}
+.in-flight.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.first-hint {
+  bottom: 26%;
+  font-size: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  color: white;
+  background: linear-gradient(90deg, transparent, #07132faa 14% 86%, transparent);
+  padding: 9px 22px;
+  transition: opacity 0.3s;
+  text-shadow: 0 1px 5px black;
+}
+.first-hint b {
+  font: 20px Jet;
+  color: #aeedff;
+}
+.first-hint p {
+  margin-top: 4px;
+}
+@media (max-width: 1150px) {
+  .nv-aisle {
+    padding: 12px 2vw;
+    grid-template-columns: 1fr 1.3fr 1.12fr;
+  }
+  .nv-spec {
+    padding: 15px;
+  }
+  .brief-text {
+    padding: 12px 14px;
+  }
+  .nv-left,
+  .nv-right {
+    padding-inline: 2vw;
+  }
+  .nv-drops > div {
+    gap: 5px;
+  }
+  .nv-health > div {
+    font-size: 13px;
+  }
+  .nv-hangar-nav button {
+    padding: 10px 14px;
+  }
+}
+@media (orientation: portrait), (max-width: 940px) {
+  .nv-title {
+    background:
+      linear-gradient(0deg, #030c1de8, transparent 34%),
+      linear-gradient(180deg, #061228c9, transparent 50%),
+      url(title.webp) 65% center/cover;
+  }
+  .nv-name {
+    top: 14%;
+    left: 7vw;
+    transform: none;
+    height: 86%;
+    right: 7vw;
+    text-align: left;
+  }
+  .nv-name h1 {
+    font-size: min(23vw, 14vh);
+    margin-top: 2vh;
+  }
+  .nv-en {
+    font-size: min(4.4vw, 2.9vh);
+    letter-spacing: 0.2em;
+  }
+  .nv-code {
+    font-size: min(4.2vw, 2.3vh);
+  }
+  .nv-copy {
+    position: absolute;
+    bottom: max(24vh, 168px);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    white-space: nowrap;
+    font-size: 18px;
+  }
+  .nv-name .primary {
+    position: absolute;
+    bottom: max(15vh, 101px);
+    left: 50%;
+    transform: translateX(-50%) !important;
+    padding: 11px 23px;
+  }
+  .nv-title-links {
+    width: 100%;
+    justify-content: center;
+    left: 0;
+    bottom: max(4vh, var(--b));
+    gap: 7px;
+  }
+  .nv-title-links button {
+    font-size: 17px;
+    padding: 11px 15px;
+    gap: 8px;
+  }
+  .nv-header {
+    gap: 7px;
+    padding-inline: var(--l);
+  }
+  .nv-header h2 {
+    font-size: 23px;
+  }
+  .nv-header .with-icon {
+    padding-inline: 9px;
+  }
+  .nv-hangar-nav {
+    gap: 6px;
+    padding: 8px var(--r) var(--b) var(--l);
+  }
+  .nv-hangar-nav button {
+    flex: 1;
+    padding: 8px 3px;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 16px;
+  }
+  .nv-hangar-nav svg {
+    width: 18px;
+  }
+  .nv-aisle {
+    grid-template-columns: 1fr;
+    align-items: center;
+    align-content: start;
+    padding: 12px 4vw;
+    gap: 16px;
+  }
+  .hangar-plane {
+    grid-row: 1;
+    gap: 5px;
+  }
+  .airframe {
+    width: min(54vw, 30vh);
+  }
+  .select-ship {
+    gap: 10px;
+  }
+  .select-ship button {
+    width: 23vw;
+    max-width: 140px;
+    font-size: 17px;
+    padding: 6px 3px;
+  }
+  .select-ship button .sprite {
+    width: min(11vw, 48px);
+  }
+  .nv-spec {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 17px;
+  }
+  .nv-spec .pilot-card {
+    display: none;
+  }
+  .nv-spec h2 {
+    font-size: 31px;
+    margin: 0;
+  }
+  .nv-spec p {
+    grid-column: 1/-1;
+    font-size: 14px;
+  }
+  .spec-bars {
+    margin-top: 0;
+    grid-row: 1/3;
+    grid-column: 2;
+    gap: 2px;
+  }
+  .stat-line {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .stat-line b {
+    font-size: 16px;
+  }
+  .sector-thumb {
+    min-height: 86px;
+    padding: 10px 16px;
+  }
+  .nv-ops button {
+    min-height: 42px;
+  }
+  .brief-text {
+    gap: 9px;
+  }
+  .nv-tech,
+  .nv-intel {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .nv-tech article,
+  .nv-intel article {
+    padding: 12px 0;
+  }
+  .nv-flight {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nv-arena {
+    grid-row: 2;
+  }
+  .nv-left,
+  .nv-right {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    justify-content: space-between;
+    background: #071429ec;
+    padding: var(--t) var(--r) 9px var(--l);
+  }
+  .nv-right {
+    padding: 7px var(--r) var(--b) var(--l);
+  }
+  .nv-mission small,
+  .nv-score small,
+  #nv-lead,
+  .flight-log,
+  .nv-rank,
+  .nv-drops,
+  .flight-obj small,
+  .flight-obj > span,
+  .nv-skill .key,
+  .loadout > small {
+    display: none;
+  }
+  .nv-score b {
+    font-size: 25px;
+  }
+  .nv-score span {
+    font-size: 13px;
+    top: calc(100% - 2px);
+  }
+  .nv-health {
+    flex: 1;
+    max-width: 240px;
+    gap: 4px;
+  }
+  .nv-health b {
+    font-size: 17px;
+  }
+  .nv-health .health-rail {
+    gap: 1.5px;
+  }
+  .health-rail b {
+    height: 7px;
+  }
+  .nv-health strong {
+    font-size: 13px;
+  }
+  .n-tools {
+    gap: 13px;
+  }
+  .nv-skill > span {
+    width: 52px;
+  }
+  .nv-skill {
+    min-width: 52px;
+    font-size: 14px;
+    gap: 2px;
+    padding: 0;
+  }
+  .nv-skill span b {
+    font-size: 17px;
+  }
+  .nv-skill span:before {
+    inset: 3px;
+  }
+  .nv-right {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+  }
+  .flight-obj {
+    grid-row: 1;
+    gap: 0;
+    margin: 0;
+  }
+  .flight-obj b {
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .loadout {
+    grid-row: 2;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+  }
+  #loadout {
+    margin: 0;
+    gap: 4px;
+  }
+  #loadout .sprite {
+    width: 28px;
+    height: 28px;
+  }
+  .n-tools {
+    grid-column: 2;
+    grid-row: 1/3;
+    gap: 20px;
+  }
+  #boss-track {
+    width: 85%;
+    left: 7.5%;
+    top: 9px;
+  }
+}
+@media (max-width: 650px) {
+  .sheet-h h2 {
+    font-size: 23px;
+  }
+  .nv-routes {
+    grid-template-columns: 1fr;
+  }
+  .nv-cards {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .nv-cards button {
+    min-height: 99px;
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    text-align: left;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 10px 12px;
+  }
+  .nv-cards .sprite {
+    grid-column: 1;
+    grid-row: 1/3;
+    width: 66px;
+    height: 65px;
+  }
+  .nv-cards .mod-rank {
+    font-size: 12px;
+    grid-row: 3;
+    grid-column: 1;
+    white-space: nowrap;
+  }
+  .nv-cards .key {
+    display: none;
+  }
+  .nv-cards h3 {
+    font-size: 19px;
+  }
+  .nv-cards p,
+  .synergy {
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .nv-cards button > div:not(.synergy) {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+  .synergy {
+    padding-top: 4px;
+    grid-row: 3;
+    grid-column: 2;
+  }
+  .nv-tech article > .sprite,
+  .nv-intel article > .sprite {
+    width: 51px;
+    height: 51px;
+  }
+}
+@media (max-width: 385px) {
+  .nv-header > .with-icon svg {
+    display: none;
+  }
+  .nv-header .crystal {
+    font-size: 18px;
+  }
+  .nv-title-links button {
+    padding: 10px;
+    gap: 6px;
+  }
+  .first-hint p {
+    font-size: 12px;
+  }
+  .nv-hangar-nav button {
+    font-size: 15px;
+  }
+  .nv-hangar-nav button svg {
+    display: none;
+  }
+  .nv-routes article header {
+    padding: 10px 12px;
+  }
+  .nv-left {
+    gap: 10px;
+  }
+  .nv-skill > span {
+    width: 47px;
+  }
+  .n-tools {
+    gap: 10px;
+  }
+  .nv-tech article {
+    gap: 8px;
+  }
+  .nv-cards button {
+    padding: 9px;
+    grid-template-columns: 60px 1fr;
+    gap: 5px 12px;
+  }
+  .nv-cards .sprite {
+    width: 55px;
+    height: 56px;
+  }
+}
+@media (orientation: landscape) and (max-height: 680px) {
+  .nv-title {
+    background:
+      linear-gradient(90deg, #030c1dd9, transparent 69%),
+      url(title.webp) 56% center/cover;
+  }
+  .nv-name {
+    left: 6.5%;
+    top: 47%;
+    height: auto;
+    transform: translateY(-50%);
+  }
+  .nv-name h1 {
+    font-size: 17vh;
+  }
+  .nv-code {
+    font-size: 14px;
+  }
+  .nv-en {
+    font-size: 15px;
+  }
+  .nv-copy {
+    position: static;
+    transform: none;
+    margin: 4vh 0;
+    font-size: 17px;
+  }
+  .nv-name .primary {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none !important;
+    font-size: 21px;
+    padding: 7px 20px;
+    min-width: 205px;
+  }
+  .nv-title-links {
+    left: 6.5%;
+    width: auto;
+    gap: 9px;
+    bottom: var(--b);
+  }
+  .nv-title-links button {
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+  .nv-header {
+    padding: var(--t) var(--r) 5px var(--l);
+  }
+  .nv-aisle {
+    grid-template-columns: 1fr 1.3fr;
+    align-content: start;
+    gap: 8px 12px;
+    padding: 5px 3vw;
+  }
+  .nv-spec {
+    display: none;
+  }
+  .hangar-plane {
+    gap: 5px;
+  }
+  .airframe {
+    width: 42vh;
+  }
+  .select-ship button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    width: auto;
+    min-width: 74px;
+    font-size: 15px;
+    min-height: 42px;
+  }
+  .select-ship button .sprite {
+    width: 29px;
+  }
+  .nv-brief {
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+  }
+  .sector-thumb {
+    min-height: 60px;
+    padding: 8px 15px;
+  }
+  .sector-thumb h3 {
+    font-size: 20px;
+  }
+  .brief-text {
+    padding: 6px 12px;
+    gap: 5px;
+  }
+  .brief-text p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .nv-brief .primary {
+    min-height: 40px;
+    padding: 7px;
+    margin-block: 4px 8px;
+  }
+  .nv-brief .nv-ops button {
+    min-height: 37px;
+  }
+  .nv-hangar-nav {
+    padding: 4px 5vw var(--b);
+  }
+  .nv-hangar-nav button {
+    min-height: 40px;
+    padding: 6px 16px;
+  }
+  .nv-flight {
+    display: grid;
+    grid-template-columns: minmax(102px, 1fr) min(59vw, 107dvh) minmax(110px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .nv-arena {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .nv-left,
+  .nv-right {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+    justify-content: center;
+    padding: var(--t) 2vw var(--b);
+    background: transparent;
+  }
+  .nv-mission {
+    margin-bottom: auto;
+  }
+  .nv-score {
+    padding-bottom: 10px;
+  }
+  .nv-score b {
+    font-size: 26px;
+  }
+  .nv-score span {
+    font-size: 13px;
+    top: 75%;
+  }
+  .nv-health {
+    flex: none;
+    padding-bottom: 6px;
+  }
+  .nv-health > div {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .nv-rank {
+    display: flex;
+    font-size: 13px;
+  }
+  .flight-log,
+  .nv-drops,
+  .flight-obj small,
+  .nv-skill .key {
+    display: none;
+  }
+  #nv-lead {
+    display: block;
+  }
+  .nv-flight h2 {
+    font-size: 20px;
+  }
+  #nv-lead small {
+    font-size: 12px;
+  }
+  .flight-obj {
+    margin: 0;
+  }
+  .flight-obj b {
+    font-size: 16px;
+  }
+  .loadout {
+    min-height: 40px;
+    padding: 5px 0;
+  }
+  #loadout .sprite {
+    width: 27px;
+    height: 27px;
+  }
+  .n-tools {
+    gap: 14px;
+  }
+  .nv-skill {
+    min-width: 45px;
+    font-size: 14px;
+  }
+  .nv-skill > span {
+    width: 48px;
+  }
+  .nv-skill span b {
+    font-size: 15px;
+  }
+  .first-hint {
+    font-size: 12px;
+  }
+  .first-hint b {
+    font-size: 17px;
+  }
+  .in-flight {
+    font-size: 18px;
+  }
+  #boss-track {
+    padding-block: 4px;
+  }
+  #boss-track b {
+    font-size: 15px;
+  }
+}
+@media (orientation: landscape) and (max-height: 425px) {
+  .nv-brief-title {
+    display: none;
+  }
+  .nv-hangar-nav button {
+    font-size: 14px;
+  }
+  .nv-name .nv-code {
+    display: none;
+  }
+  .nv-title-links button {
+    font-size: 15px;
+  }
+  .nv-aisle {
+    padding-top: 2px;
+    align-items: center;
+  }
+  .nv-copy {
+    font-size: 15px;
+    margin: 3.5vh 0;
+  }
+  .nv-spec {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 370px) {
+  .brief-text p {
+    display: none;
+  }
+  .n-tools {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .nv-skill > span {
+    width: 42px;
+  }
+  .nv-left,
+  .nv-right {
+    gap: 9px;
+  }
+}
+.nv-skill {
+  touch-action: none;
+}
+.nv-skill.pressed {
+  transform: scale(0.93);
+  filter: brightness(1.5);
+}
+.nv-stars i {
+  opacity: 0;
+}
+@media (orientation: portrait) and (max-width: 940px) {
+  .nv-aisle {
+    gap: 10px;
+    padding-block: 6px;
+  }
+  .hangar-plane {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+  .airframe {
+    width: min(45vw, 22vh);
+  }
+  .select-ship {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .select-ship button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 31vw;
+    max-width: 174px;
+    min-height: 44px;
+    padding: 3px 9px;
+  }
+  .select-ship button .sprite {
+    width: 34px;
+  }
+  .nv-spec {
+    padding: 12px 14px;
+  }
+  .nv-spec p {
+    line-height: 1.5;
+    font-size: 13px;
+  }
+  .nv-spec h2 {
+    font-size: 26px;
+  }
+  .sector-thumb {
+    min-height: 69px;
+    padding: 9px 16px;
+  }
+  .brief-text {
+    padding: 9px 14px;
+    gap: 5px;
+  }
+  .brief-text p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .nv-brief .primary {
+    margin-bottom: 12px;
+  }
+  .nv-brief .nv-ops button {
+    min-height: 42px;
+  }
+}
+@media (orientation: portrait) and (max-height: 770px) {
+  .nv-spec p,
+  .nv-brief-title {
+    display: none;
+  }
+  .nv-spec {
+    padding: 6px 12px;
+  }
+  .nv-brief .sector-thumb {
+    min-height: 55px;
+    padding: 6px 15px;
+  }
+  .sector-thumb h3 {
+    font-size: 21px;
+  }
+  .nv-aisle {
+    gap: 6px;
+  }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  .brief-text p {
+    display: none;
+  }
+  .nv-spec {
+    display: none;
+  }
+  .nv-brief .primary {
+    min-height: 42px;
+  }
+  .nv-header {
+    padding: var(--t) var(--r) 6px var(--l);
+  }
+}
+.select-ship button > span:last-child {
+  white-space: nowrap;
+}
+@media (max-width: 365px) {
+  .select-ship button {
+    width: 34vw;
+    gap: 5px;
+    padding: 3px 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 680px) {
+  .select-ship {
+    gap: 5px;
+  }
+  .select-ship button {
+    min-width: 83px;
+    gap: 2px;
+  }
+  .select-ship button .sprite {
+    width: 27px;
+  }
+}
+@media (orientation: landscape) and (max-height: 425px) and (max-width: 700px) {
+  .select-ship button {
+    min-width: 56px;
+    font-size: 13px;
+  }
+  .select-ship button .sprite {
+    display: none;
+  }
+}
+.in-flight {
+  top: 10%;
+  font-size: clamp(17px, 1.7vw, 26px);
+  padding: 6px 32px;
+  background: linear-gradient(90deg, transparent, #590c1ce8 16% 84%, transparent);
+}
+.nv-skill > b {
+  font-variant-numeric: tabular-nums;
+}
+#loadout .extra {
+  display: none;
+}
+@media (max-width: 940px), (orientation: portrait), (max-height: 680px) {
+  #loadout .extra {
+    display: inline-flex;
+    color: var(--acc);
+    font: 16px Speed;
+  }
+  #loadout > span:nth-child(n + 6):not(.extra) {
+    display: none;
+  }
+  #loadout {
+    min-height: 28px;
+    gap: 5px;
+  }
+  #loadout b {
+    font-size: 13px;
+  }
+  .first-hint {
+    bottom: 36%;
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  #loadout .sprite {
+    width: 23px;
+    height: 23px;
+  }
+  .nv-skill {
+    min-width: 46px;
+  }
+  .n-tools {
+    gap: 8px;
+  }
+}
+@media (max-height: 440px) and (orientation: landscape) {
+  .in-flight {
+    top: 11%;
+    font-size: 14px;
+    letter-spacing: 0;
+    padding: 4px 20px;
+  }
+}

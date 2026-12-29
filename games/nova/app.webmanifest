@@ -1,0 +1,35 @@
+{
+  "id": "/games/nova/",
+  "name": "星隼·逆轨",
+  "short_name": "星隼·逆轨",
+  "lang": "zh-CN",
+  "description": "驾驶三架星隼战机穿越四片星域，在密集弹幕中救援、改装、挑战旗舰。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#071020",
+  "background_color": "#071020",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

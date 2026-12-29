@@ -1,0 +1,81 @@
+import { browse, visit } from './browser.mjs'
+import assert from 'node:assert/strict'
+await browse(async (browser, host) => {
+  for (const size of (process.argv[2] || 'phone,desk,mini,turn,pad').split(',')) {
+    {
+      const { p, button, click, finish, snap } = await visit(browser, host, 'ember', size)
+      await snap('full-title')
+      await click('commanders')
+      await p.waitForTimeout(180)
+      await snap('commanders')
+      await click('appoint:2')
+      await click('first')
+      await button('power:0').waitFor()
+      assert.match(await button('power:0').innerText(), /箭雨/)
+      await click('pause')
+      await click('commanders')
+      await click('appoint:1')
+      assert.match(await button('power:0').innerText(), /撼地/)
+      await click('guard:1')
+      await click('slot:0')
+      await snap('marshal')
+      await click('start')
+      await click('pause')
+      await click('commanders')
+      await click('appoint:2')
+      await click('cancel')
+      assert.match(await button('power:0').innerText(), /撼地/)
+      await finish()
+    }
+    {
+      const { p, button, click, finish, snap } = await visit(browser, host, 'river', size)
+      const read = () => p.evaluate(() => JSON.parse(localStorage.getItem('sanjing.river.v1')).data.town)
+      await click('enter')
+      await button('end').waitFor()
+      await click('menu')
+      await click('festival')
+      await snap('festival')
+      await click('pledge')
+      await click('cancel')
+      await click('cancel')
+      assert.equal((await read()).pledged[1], 12)
+      await click('undo')
+      assert.equal((await read()).pledged[1], 0)
+      await click('overview')
+      await click('plot:9')
+      await click('construct')
+      await click('overview')
+      await click('plot:14')
+      await click('craft:1')
+      await click('pick:6')
+      await click('construct')
+      for (let n = 0; n < 3; n++) {
+        await click('end')
+        await click('next-day')
+        if (n === 1) await click('choice:1')
+      }
+      await click('menu')
+      await click('festival')
+      await click('pledge')
+      assert.equal((await read()).celebrated, true)
+      await snap('festive-win')
+      await click('cancel')
+      await click('cancel')
+      await snap('spring')
+      await finish()
+    }
+    {
+      const { p, click, finish, snap } = await visit(browser, host, 'nova', size)
+      await click('hangar')
+      await p.waitForFunction(() =>
+        [...document.querySelectorAll('.airframe img')].some((n) => n.complete && n.naturalWidth),
+      )
+      await snap('ship-new')
+      await click('mode:3')
+      await click('hull:2')
+      await snap('ship-new2')
+      await finish()
+    }
+    console.log('chief, festival, hangar', size, 'OK')
+  }
+})

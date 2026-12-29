@@ -1,0 +1,35 @@
+{
+  "id": "/games/ember/",
+  "name": "烬关夜守",
+  "short_name": "烬关夜守",
+  "lang": "zh-CN",
+  "description": "带领三位主将和六路守军迎战妖潮，穿越雾岭、丹枫寺、寒玉川和无明渊。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0d1e20",
+  "background_color": "#0d1e20",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

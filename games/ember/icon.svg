@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
+ <defs>
+  <linearGradient id="ground" x1="0" y1="0" x2="0.3" y2="1"><stop stop-color="#184143"/><stop offset="1" stop-color="#091d28"/></linearGradient>
+  <linearGradient id="gold" x1="0.18" y1="0" x2="0.8" y2="1"><stop stop-color="#fff4b8"/><stop offset="1" stop-color="#e29538"/></linearGradient>
+  <linearGradient id="accent" x1="0.25" y1="0" x2="0.6" y2="1"><stop stop-color="#fa5926"/><stop offset="1" stop-color="#a71d1e"/></linearGradient>
+ </defs>
+ <path fill="url(#ground)" d="M0 0H100V100H0Z"/>
+ <g transform="translate(50 50) scale(0.92) translate(-50 -50)"><path fill="url(#accent)" d="M74 30C83 11 57 3 39 16Q28 25 19 20Q24 27 36 24C29 32 11 32 7 47L15 43Q4 57 17 69C12 57 23 53 31 52Q44 50 50 34Q55 22 68 25L68 30Z"/>
+   <path fill="#ff9d3f" d="M11 51C20 40 38 48 48 29Q42 46 30 48Q16 49 11 58Z"/>
+   <path fill="url(#gold)" d="M62 28H74V34C84 37 89 44 90 54Q78 50 68 58Q57 50 46 54Q47 40 62 34Z"/>
+   <path fill="#8d461a" d="M65 36H71L68 53Z"/>
+   <path fill="url(#gold)" fill-rule="evenodd" d="M44 57Q56 54 68 63Q80 54 92 57L91 66L96 79L83 88L81 70L78 92L68 85L57 92L54 70L52 88L36 80L43 69Z M51 61L65 69Q59 76 51 66Z M85 61L71 69Q77 76 85 66Z"/>
+   <path fill="#fffad2" d="M68 64L71 73L68 82L65 73Z"/></g>
+</svg>

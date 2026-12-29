@@ -3,3 +3,4 @@ exclude:
   - README.md
   - node_modules
   - _jiuzhou
+  - _trilogy

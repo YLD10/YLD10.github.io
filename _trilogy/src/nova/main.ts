@@ -1,0 +1,605 @@
+import { i } from '../common/icons'
+import {
+  boot,
+  app,
+  q,
+  btn,
+  tool,
+  group,
+  primary,
+  modal,
+  hideAll,
+  close,
+  isOpen,
+  txt,
+  mark,
+  settings,
+  help,
+  toast,
+  confirmChoice,
+} from '../common/ui'
+import { clamp, pad, type Point } from '../common/math'
+import { slot } from '../common/storage'
+import { fx, soundtrack } from '../common/audio'
+import {
+  profile,
+  blank,
+  progress,
+  create,
+  FlightSim,
+  idle,
+  type Run,
+  type Captain,
+  invest,
+  resetLab,
+  labCost,
+  tier,
+  enemyTypes,
+  hulls,
+  stages,
+  modes,
+  skies,
+  goals,
+  goalValue,
+  WIDTH,
+  HEIGHT,
+  freq,
+  nextLevel,
+  isBoss,
+  select,
+  reroll,
+  settle,
+} from './engine'
+import { assets, Cockpit, shipImage, item } from './paint'
+import * as pages from './pages'
+const disk = slot(
+  'nova',
+  '星隼·逆轨',
+  profile,
+  blank,
+  (v: Captain) =>
+    `航线 ${progress(v)} / 12　晶核 ${v.parts}${v.saved ? ' · ' + stages[tier(v.saved)].name + ' 续飞' : ''}`,
+)
+const p = disk.state
+let stage = p.saved?.stage ?? Math.min(11, progress(p)),
+  mode = p.saved?.mode ?? 0,
+  hull = p.saved?.hull ?? p.hull
+let sim: FlightSim,
+  screen: 'title' | 'hangar' | 'air' | 'loading' | 'result' = 'title',
+  view: Cockpit | undefined
+let serial = 0,
+  frame = 0,
+  carry = 0,
+  last = 0,
+  checkpoint = 0,
+  message = 0,
+  nextHud = 0
+let input = idle(),
+  finger: number | null = null,
+  origin: Point | null = null,
+  anchor: Point | null = null,
+  moved = false
+const keys = new Set<string>()
+function release() {
+  input = idle()
+  finger = null
+  origin = null
+  anchor = null
+  keys.clear()
+}
+function leave() {
+  ++serial
+  hideAll()
+  release()
+  cancelAnimationFrame(frame)
+  view?.destroy()
+  view = undefined
+}
+function home() {
+  soundtrack(false)
+  leave()
+  screen = 'title'
+  pages.title(p)
+}
+function hangar() {
+  soundtrack(false)
+  leave()
+  screen = 'hangar'
+  pages.hangar(p, stage, hull, mode)
+}
+function launch(confirmed = false) {
+  if (p.saved && !confirmed) {
+    confirmChoice(
+      '中止上一航程',
+      `「${stages[tier(p.saved)].name}」还在进行。重新出发将放弃该局未结算的奖励和改装。`,
+      'confirm-launch',
+      '重新起飞',
+    )
+    return
+  }
+  if (mode !== 3) p.hull = hull
+  p.saved = create(stage, mode, hull, p.lab, Math.floor(Math.random() * 2147483647))
+  disk.write()
+  void fly(true)
+}
+function keyButtons() {
+  return `<div class="n-tools">
+    ${btn('jump', `<span>${i('Wind', 25)}<b data-cool></b></span>相位 <small class="key">Q</small>`, 'nv-skill jump')}
+    ${btn('pulse', `<span>${i('Zap', 24)}<b data-energy></b></span>脉冲 <small class="key">空格</small>`, 'nv-skill pulse')}
+  </div>`
+}
+function interfaceHtml(b: Run) {
+  const stageId = tier(b),
+    s = stages[stageId]
+  return `<section class="nv-flight">
+   <aside class="nv-left">
+    <div class="nv-mission">${tool('pause', 'Pause', '暂停飞行')} <small>${modes[b.mode]} / ${pad(stageId + 1)}</small></div>
+    <div id="nv-lead"><h2>${s.name}</h2><small>${hulls[b.hull].id} · ${hulls[b.hull].name}</small></div>
+    <div class="nv-score"><small>SCORE</small><b id="score">0000000</b><span id="combo"></span></div>
+    <div class="nv-health">
+      <div><span>机体</span><b id="hull-hp"></b> <strong id="armor"></strong></div>
+      <div class="health-rail" id="hp-bars"></div>
+    </div>
+    <div class="nv-rank"><span id="rank">改装 0</span><div><b id="xp"></b></div></div>
+    <section class="flight-log">${pages.radio(s.pilot, s.line)}</section>
+   </aside>
+   <div class="nv-arena">
+    <canvas aria-label="战机飞行区，拖动或方向键移动"></canvas>
+    <div class="route-progress"><i></i></div>
+    <div id="boss-track" hidden><b></b><div><i></i></div></div>
+    <div class="in-flight" id="signal"></div>
+    <div class="first-hint">
+     <b>${i('Crosshair', 18)} 对准敌机，自动开火</b><p>拖动或方向键移动 · 青白光点避开敌弹</p>
+    </div>
+    <div class="screen-link"></div>
+   </div>
+   <aside class="nv-right">
+    <div class="flight-obj"><small>任务目标</small><b id="objective"></b><span id="integrity"></span></div>
+    <div class="nv-drops"><div>${item(14)}<b id="rescue">0</b> 已救援</div><div>${item(15)}<b id="parts">0</b> 晶核</div></div>
+    ${btn('gear', `<small>机载配置 ${i('ChevronRight', 15)}</small><div id="loadout"></div>`, 'loadout')}
+    ${keyButtons()}
+   </aside>
+  </section>`
+}
+async function fly(fresh = false) {
+  const b = p.saved!
+  stage = b.stage
+  mode = b.mode
+  hull = b.hull
+  leave()
+  screen = 'loading'
+  const id = serial
+  app.innerHTML = `<div class="loading"><div class="line-load"></div><p>正在校准航线</p></div>`
+  let art
+  try {
+    art = await assets()
+  } catch (err) {
+    if (!(err instanceof DOMException && err.name === 'EncodingError')) throw err
+    if (serial === id)
+      app.innerHTML = `<section class="loading"><p>航线未载入，请检查网络</p>${primary('resume', '重试', 'RotateCcw')}${btn('title', '返回', 'plain')}</section>`
+    return
+  }
+  if (serial !== id) return
+  app.innerHTML = interfaceHtml(b)
+  sim = new FlightSim(b)
+  view = new Cockpit(q('canvas'), b, art, alert)
+  sim.emit = view.event
+  setZone()
+  soundtrack(b.boss)
+  screen = 'air'
+  last = performance.now()
+  checkpoint = last
+  carry = 0
+  nextHud = 0
+  message = 0
+  q('.first-hint').hidden = !fresh || b.time > 3 || stage > 0
+  wire()
+  hud()
+  view.paint(0)
+  if (b.phase === 'pick') pick()
+  else if (b.phase !== 'flying') {
+    finish()
+    return
+  } else if (!fresh || document.hidden) pause()
+  else fx('wave')
+  frame = requestAnimationFrame(loop)
+}
+function setZone() {
+  const b = sim.b,
+    id = tier(b),
+    s = stages[id]
+  q('.nv-flight').style.setProperty('--zone', `url(${skies[Math.floor(id / 3)]}.webp)`)
+  txt('.nv-mission small', modes[mode] + ' / ' + pad(id + 1))
+  txt('#nv-lead h2', s.name)
+  mark('.flight-log', pages.radio(s.pilot, s.line))
+}
+function alert(text: string) {
+  if (screen !== 'air') return
+  txt('#signal', text)
+  q('#signal').classList.add('visible')
+  message = 1.42
+}
+function hud() {
+  const b = sim.b,
+    pl = b.player,
+    s = stages[tier(b)],
+    boss = b.enemies.find(isBoss)
+  txt('#score', pages.score(b.score))
+  txt('#combo', b.chain > 1 ? b.chain + ' 连击' : '')
+  txt('#hull-hp', pl.hp + ' / ' + pl.max)
+  txt('#armor', pl.shield ? '护盾 ×' + pl.shield : '')
+  const bar = q('#hp-bars')
+  mark(
+    '#hp-bars',
+    Array.from({ length: pl.max }, (_, j) => `<b class="${pl.hp > j ? 'active' : ''}"></b>`).join(''),
+  )
+  bar.classList.toggle('danger', pl.hp <= 2)
+  txt('#rank', '改装 ' + b.level)
+  q('#xp').style.width = Math.min(100, (b.xp / nextLevel(b)) * 100) + '%'
+  txt('#rescue', b.rescued)
+  txt('#parts', b.parts)
+  const distinct = b.loadout.filter(Boolean).length
+  mark(
+    '#loadout',
+    b.loadout.map((n, k) => (n ? `<span>${item(k)}${n > 1 ? `<b>${n}</b>` : ''}</span>` : '')).join('') +
+      (distinct > 5 ? `<span class="extra">+${distinct - 5}</span>` : '') ||
+      `<span>${shipImage(hull)}</span>`,
+  )
+  txt(
+    '#objective',
+    mode === 2 ? '已突破 ' + b.sector + ' 区' : goals[s.goal] + ' ' + goalValue(b) + '/' + s.need,
+  )
+  txt('#integrity', '机体受损 ' + b.taken + ' 次')
+  q('.route-progress i').style.width = Math.min(100, (b.clock / sim.schedule.at) * 100) + '%'
+  q('#boss-track').hidden = !boss
+  if (boss) {
+    txt('#boss-track b', enemyTypes[boss.kind].name)
+    q('#boss-track i').style.width = clamp((boss.hp / boss.max) * 100, 0, 100) + '%'
+  }
+  const jump = q('.jump'),
+    pulse = q('.pulse')
+  jump.style.setProperty('--u', String(1 - pl.cool / freq(b)))
+  pulse.style.setProperty('--u', String(pl.energy / 100))
+  jump.classList.toggle('ready', pl.cool <= 0)
+  pulse.classList.toggle('ready', pl.energy >= 100)
+  txt('[data-cool]', pl.cool > 0 ? Math.ceil(pl.cool) + 's' : '')
+  txt('[data-energy]', pl.energy < 100 ? Math.floor(pl.energy) + '%' : '')
+  q('.first-hint').hidden = b.time > 4.65 || stage > 0
+}
+function loop(now: number) {
+  if (screen !== 'air') return
+  const dt = clamp((now - last) / 1000, 0, 0.09)
+  last = now
+  const b = sim.b
+  if (b.phase === 'flying' && !isOpen()) {
+    carry += dt
+    const prev = b.sector,
+      wasBoss = b.boss
+    while (carry >= 1 / 60 && b.phase === 'flying') {
+      sim.tick(1 / 60, input)
+      carry -= 1 / 60
+    }
+    if (b.sector !== prev) setZone()
+    if (wasBoss !== b.boss) soundtrack(b.boss)
+    if (message > 0) {
+      message -= dt
+      if (message <= 0) q('#signal').classList.remove('visible')
+    }
+    if (now > nextHud) {
+      hud()
+      nextHud = now + 66
+    }
+    view!.paint(dt)
+    if (b.phase !== 'flying') {
+      intermission()
+      if (screen !== 'air') return
+    }
+    if (now > checkpoint + 2100) {
+      disk.write()
+      checkpoint = now
+    }
+  }
+  frame = requestAnimationFrame(loop)
+}
+function intermission() {
+  if (sim.b.phase === 'pick') {
+    disk.write()
+    pick()
+  } else finish()
+}
+function finish() {
+  const b = sim.b
+  leave()
+  screen = 'result'
+  const parts = settle(p, b)
+  disk.write()
+  fx(b.phase === 'victory' ? 'win' : 'lose')
+  pages.result(b, parts, hangar)
+}
+function pick() {
+  release()
+  fx('level')
+  pages.upgrade(sim.b, () => {
+    hideAll()
+    pause()
+  })
+}
+function pause() {
+  if (screen !== 'air' || isOpen()) return
+  release()
+  disk.write()
+  const b = sim.b,
+    s = stages[tier(b)]
+  modal(
+    '暂停飞行',
+    `<div class="pause-sector" style="background-image:linear-gradient(90deg,#0c1c38,#07142b33),url(${skies[Math.floor(tier(b) / 3)]}.webp)">
+  <small>${modes[mode]}　·　${Math.floor(b.clock)} 秒</small><h3>${s.name}</h3>
+  <p>${goals[s.goal]} ${goalValue(b)} / ${s.need} · 机体受损 ${b.taken} 次</p>
+ </div>
+ ${pages.radio(s.pilot, s.line)}
+ <div class="nv-menu">${primary('cancel', '继续飞行', 'Play')}${group('gear', '当前配置', 'Layers')}${group('hangar', '保存并返回机库', 'Rocket')}${group('restart', '重新出击', 'RotateCcw')}</div>
+ <div class="tools">${help()}${settings()}${tool('title', 'House', '返回主界面')}</div>`,
+    'compact',
+    () => {
+      close()
+      if (b.phase === 'pick') pick()
+    },
+  )
+}
+function wire() {
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.nv-skill')) {
+    let pointer: number | null = null
+    button.onpointerdown = (e) => {
+      if (e.pointerType !== 'touch' || pointer !== null) return
+      pointer = e.pointerId
+      button.setPointerCapture(pointer)
+      button.classList.add('pressed')
+    }
+    button.onlostpointercapture = button.onpointercancel = (e) => {
+      if (pointer === e.pointerId) {
+        pointer = null
+        button.classList.remove('pressed')
+      }
+    }
+    button.onpointerup = (e) => {
+      if (pointer !== e.pointerId) return
+      pointer = null
+      button.classList.remove('pressed')
+      if (
+        screen === 'air' &&
+        !isOpen() &&
+        sim.b.phase === 'flying' &&
+        document.elementFromPoint(e.clientX, e.clientY)?.closest('button') === button
+      ) {
+        task(button.dataset.a!, '')
+      }
+    }
+    button.addEventListener('click', (e) => {
+      if (
+        (e as PointerEvent).pointerType === 'touch' ||
+        (e as MouseEvent & { sourceCapabilities?: { firesTouchEvents: boolean } }).sourceCapabilities
+          ?.firesTouchEvents
+      )
+        e.stopPropagation()
+    })
+  }
+  const canvas = q<HTMLCanvasElement>('canvas')
+  const xy = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect()
+    return { x: ((e.clientX - r.left) * WIDTH) / r.width, y: ((e.clientY - r.top) * HEIGHT) / r.height }
+  }
+  canvas.onpointerdown = (e) => {
+    if (finger !== null || e.button !== 0 || isOpen() || sim.b.phase !== 'flying') return
+    finger = e.pointerId
+    canvas.setPointerCapture(finger)
+    origin = xy(e)
+    anchor = { x: sim.b.player.x, y: sim.b.player.y }
+    input.target = null
+    moved = false
+  }
+  canvas.onpointermove = (e) => {
+    if (finger !== e.pointerId) return
+    const p = xy(e),
+      a = origin!,
+      b = anchor!,
+      k = e.pointerType === 'mouse' ? 1 : 1.34
+    if (!moved && Math.hypot(p.x - a.x, p.y - a.y) < 5) return
+    moved = true
+    const x = b.x + (p.x - a.x) * k,
+      y = b.y + (p.y - a.y) * k
+    const target = { x: clamp(x, 27, WIDTH - 27), y: clamp(y, 67, HEIGHT - 46) }
+    if (target.x !== x) {
+      b.x = target.x
+      a.x = p.x
+    }
+    if (target.y !== y) {
+      b.y = target.y
+      a.y = p.y
+    }
+    input.target = target
+  }
+  canvas.onpointerup = (e) => {
+    if (finger !== e.pointerId) return
+    const target = xy(e)
+    if (!moved && target.x >= 0 && target.x <= WIDTH && target.y >= 0 && target.y <= HEIGHT)
+      input.target = target
+    else input.target = null
+    finger = null
+  }
+  canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
+    if (finger === e.pointerId) {
+      finger = null
+      input.target = null
+    }
+  }
+}
+const keyDirection = () => {
+  input.x = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'))
+  input.y = Number(keys.has('ArrowDown')) - Number(keys.has('ArrowUp'))
+  input.precise = keys.has('ShiftRight') || keys.has('ShiftLeft')
+}
+window.addEventListener('keyup', (e) => {
+  keys.delete(e.code)
+  keyDirection()
+})
+window.addEventListener('keydown', (e) => {
+  if (e.repeat || screen !== 'air' || !isOpen()) return
+  if (q('.nv-cards') && ['1', '2', '3'].includes(e.key))
+    q('.nv-cards').querySelectorAll('button')[Number(e.key) - 1].click()
+})
+function task(act: string, value: string) {
+  const n = Number(value)
+  switch (act) {
+    case 'title':
+      home()
+      return
+    case 'hangar':
+      hangar()
+      return
+    case 'missions':
+      pages.map(p, stage, mode)
+      return
+    case 'lab':
+      pages.labPage(p)
+      return
+    case 'train':
+      if (!invest(p, n)) {
+        fx('deny')
+        toast('还差 ' + (labCost(p.lab[n]) - p.parts) + ' 晶核')
+        return
+      }
+      disk.write()
+      fx('level')
+      pages.labPage(p, true)
+      if (screen === 'hangar') pages.hangar(p, stage, hull, mode)
+      return
+    case 'respec':
+      confirmChoice('回收研发', '所有晶核全额返还，可重新选择研发方向。', 'reset-lab', '确认回收')
+      return
+    case 'reset-lab':
+      resetLab(p)
+      disk.write()
+      close()
+      pages.labPage(p, true)
+      if (screen === 'hangar') pages.hangar(p, stage, hull, mode)
+      return
+    case 'intel':
+      pages.book(p, 0)
+      return
+    case 'intel-tab':
+      pages.book(p, n, true)
+      q('.sheet-b').scrollTop = 0
+      return
+    case 'help':
+      pages.helpPage()
+      return
+    case 'achieve':
+      pages.log(p)
+      return
+    case 'stage':
+      stage = n
+      hangar()
+      return
+    case 'hull':
+      hull = n
+      if (progress(p) >= hulls[n].need) {
+        p.hull = n
+        disk.write()
+      }
+      hangar()
+      return
+    case 'mode':
+      mode = n
+      hangar()
+      return
+    case 'launch':
+      if (screen === 'title') {
+        stage = 0
+        mode = 0
+        hull = p.hull
+      }
+      launch()
+      return
+    case 'retry':
+    case 'confirm-launch':
+      launch(true)
+      return
+    case 'resume':
+      void fly()
+      return
+    case 'next':
+      stage++
+      launch()
+      return
+    case 'pause':
+      pause()
+      return
+    case 'gear':
+      release()
+      pages.loadout(sim.b)
+      return
+    case 'restart':
+      confirmChoice('重新出击', '本次未结算的晶核和改装将清空。', 'retry', '重新起飞')
+      return
+    case 'choose':
+      if (select(sim.b, n)) {
+        hideAll()
+        carry = 0
+        disk.write()
+        fx('ready')
+        hud()
+        last = performance.now()
+      }
+      return
+    case 'reroll':
+      if (reroll(sim.b)) {
+        disk.write()
+        pages.upgrade(
+          sim.b,
+          () => {
+            hideAll()
+            pause()
+          },
+          true,
+        )
+      }
+      return
+    case 'pulse':
+      if (!sim.power()) toast('脉冲尚未充能，擦弹或击破敌机可充能', 1250)
+      else hud()
+      return
+    case 'jump':
+      if (!sim.jump()) toast('相位冷却中', 950)
+      else hud()
+      return
+  }
+}
+boot({
+  action: task,
+  saves: disk.manage,
+  interrupt: () => {
+    if (screen === 'air' && !isOpen()) pause()
+    release()
+  },
+  leave() {
+    if (p.saved) disk.write()
+  },
+  esc() {
+    if (screen === 'air') pause()
+    else if (screen === 'hangar' || screen === 'loading') home()
+  },
+  key(e) {
+    if (screen !== 'air') return
+    if (e.key.startsWith('Arrow') || e.key === 'Shift') {
+      e.preventDefault()
+      input.target = null
+      keys.add(e.code)
+      keyDirection()
+    } else if (e.code === 'Space' || e.code === 'KeyQ' || e.code === 'KeyP') {
+      e.preventDefault()
+      if (e.repeat) return
+      task(e.code === 'Space' ? 'pulse' : e.code === 'KeyQ' ? 'jump' : 'pause', '')
+    }
+  },
+})
+home()
