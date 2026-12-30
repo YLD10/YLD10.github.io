@@ -1,3 +1,4 @@
+import { takeView, l, en, count } from '../common/locale'
 import {
   boot,
   app,
@@ -58,10 +59,13 @@ import * as pages from './pages'
 
 const disk = slot(
   'river',
-  '烟雨行商',
+  l('烟雨行商', 'Silk & Sails'),
   saveType,
   () => initial(),
-  (t) => `${date(t.town.day)} · ${t.town.chapter} 章 · ${t.town.bag[0]} 文`,
+  (t) =>
+    en
+      ? `${date(t.town.day)} · ${count(t.town.chapter, 'chapter')} complete · ${count(t.town.bag[0], 'coin')}`
+      : `${date(t.town.day)} · ${t.town.chapter} 章 · ${t.town.bag[0]} 文`,
 )
 const game = disk.state
 let t = game.town
@@ -90,7 +94,7 @@ async function enter() {
   started = true
   disk.write()
   const ticket = ++serial
-  app.innerHTML = `<section class="loading"><div class="line-load"></div><p>小舟将抵春汀</p></section>`
+  app.innerHTML = `<section class="loading"><div class="line-load"></div><p>${l('小舟将抵春汀', 'Sailing into Chunting…')}</p></section>`
   try {
     const assets = await landscape()
     if (ticket !== serial) return
@@ -102,7 +106,7 @@ async function enter() {
   } catch (err) {
     if (!(err instanceof DOMException && err.name === 'EncodingError')) throw err
     if (ticket === serial)
-      app.innerHTML = `<div class="loading"><p>城镇画卷未能载入，请检查网络</p>${primary('enter', '重新进城', 'RefreshCw')}${btn('home', '返回', 'plain')}</div>`
+      app.innerHTML = `<div class="loading"><p>${l('城镇画卷未能载入，请检查网络', 'Couldn’t load the town. Check your connection.')}</p>${primary('enter', l('重新进城', 'Retry'), 'RefreshCw')}${btn('home', l('返回', 'Back'), 'plain')}</div>`
   }
 }
 function update() {
@@ -138,7 +142,7 @@ function picking(which: 'build' | 'move', j: number) {
   const k = which === 'build' ? j : t.land[j]!.kind
   q('.river-town').classList.add('choosing')
   q('.r-mission').innerHTML =
-    `<div class="pick-tip">${townIcon(k)}<div><b>${which === 'move' ? '迁移' : '营造'} · ${buildings[k].name}</b><small>${which === 'move' ? '选空地搬迁，或点建筑对调位置' : '点空地落成，绿色地块可相邻增产'}</small></div>${tool('cancel-place', 'X', '取消选址')}</div>`
+    `<div class="pick-tip">${townIcon(k)}<div><b>${which === 'move' ? l('迁移', 'Move') : l('营造', 'Build')} · ${buildings[k].name}</b><small>${which === 'move' ? l('选空地搬迁，或点建筑对调位置', 'Tap another building to swap, or an empty plot to move.') : l('点空地落成，绿色地块可相邻增产', 'Pick a plot. Green means a production bonus.')}</small></div>${tool('cancel-place', 'X', l('取消选址', 'Cancel placement'))}</div>`
 }
 function visitPlot(j: number) {
   if (j === -2) {
@@ -155,7 +159,7 @@ function visitPlot(j: number) {
       (v) => move(v, from, j),
       () => {
         normal()
-        view!.celebrate(j, '迁移完成')
+        view!.celebrate(j, l('迁移完成', 'Moved'))
         fx('wood')
       },
     )
@@ -163,7 +167,7 @@ function visitPlot(j: number) {
   }
   if (view!.mode === 'build') {
     if (t.land[j]) {
-      toast('这里已有建筑，选一块空地')
+      toast(l('这里已有建筑，选一块空地', 'This spot is taken. Pick an empty plot.'))
       return
     }
     plot = j
@@ -280,9 +284,16 @@ function next() {
     return
   }
   const ships = plan.returns.length
-    ? plan.returns.map((v) => ports[v.port].name).join('、') + '商船归来 · '
+    ? plan.returns.map((v) => ports[v.port].name).join(l('、', ', ')) +
+      l('商船归来 · ', ' shipment arrived · ')
     : ''
-  toast(ships + date(t.day) + '　' + sky[weather(t)] + (chapterGoal(t) ? ' · 章节报酬可领取' : ''))
+  toast(
+    ships +
+      date(t.day) +
+      '　' +
+      sky[weather(t)] +
+      (chapterGoal(t) ? l(' · 章节报酬可领取', ' · Chapter reward ready') : ''),
+  )
 }
 function day() {
   if (t.event !== null) {
@@ -308,7 +319,7 @@ function hint() {
   const b = q('[data-a="turn:' + j + '"]')
   b.classList.add('hint')
   b.focus()
-  toast('转动金框中的河道，使水往出口流')
+  toast(l('转动金框中的河道，使水往出口流', 'Rotate the gold tile to guide water to the exit.'))
 }
 function task(act: string, value: string) {
   const n = Number(value)
@@ -348,11 +359,12 @@ function task(act: string, value: string) {
         normal()
         fx('level')
         modal(
-          '行商卷 · ' + (t.chapter === chapters.length ? '圆满' : chapters[t.chapter][0]),
+          l('行商卷 · ', 'Story · ') +
+            (t.chapter === chapters.length ? l('圆满', 'Complete') : chapters[t.chapter][0]),
           `${seasonArt(t.chapter === chapters.length ? 3 : season(t.day))}
       <div class="r-script">${face(chapters[t.chapter - 1][2])}<p>${letters[t.chapter]}</p></div>
-      <p class="prose">报酬已入账。${chapters[t.chapter]?.[1] || '从此可以自由经营，续写春汀故事。'}</p>
-      <footer class="dialog-actions">${btn('cancel', '回到镇上', 'plain')}${t.chapter < chapters.length ? primary(chapterGoal(t) ? 'chapter' : 'follow', '下一章') : group('annals', '行商卷', 'BookOpen')}</footer>`,
+      <p class="prose">${l('报酬已入账。', 'Reward collected. ')}${chapters[t.chapter]?.[1] || l('从此可以自由经营，续写春汀故事。', 'The town is yours. Keep building, trading and hosting festivals for as many years as you like.')}</p>
+      <footer class="dialog-actions">${btn('cancel', l('回到镇上', 'Back to town'), 'plain')}${t.chapter < chapters.length ? primary(chapterGoal(t) ? 'chapter' : 'follow', l('下一章', 'Next chapter')) : group('annals', l('行商卷', 'Story'), 'BookOpen')}</footer>`,
         )
       })
       return
@@ -379,7 +391,7 @@ function task(act: string, value: string) {
         update()
         disk.write()
         fx('focus')
-        toast('已撤回上一步')
+        toast(l('已撤回上一步', 'Undone'))
       }
       return
     case 'build':
@@ -398,7 +410,7 @@ function task(act: string, value: string) {
         return
       }
       if (!t.land.includes(null)) {
-        toast('没有空地，可在总览中腾出地块')
+        toast(l('没有空地，可在总览中腾出地块', 'All plots are full. Open Plots to make space.'))
         return
       }
       kind = n
@@ -414,7 +426,7 @@ function task(act: string, value: string) {
         (v) => construct(v, plot, kind),
         () => {
           normal()
-          view!.celebrate(plot, buildings[kind].name + '落成')
+          view!.celebrate(plot, buildings[kind].name + l('落成', ' built'))
           fx('wood')
         },
       )
@@ -427,7 +439,7 @@ function task(act: string, value: string) {
         (v) => improve(v, plot),
         () => {
           normal()
-          view!.celebrate(plot, '升阶成功')
+          view!.celebrate(plot, l('升阶成功', 'Upgraded'))
           fx('level')
         },
       )
@@ -440,10 +452,14 @@ function task(act: string, value: string) {
       return
     case 'remove':
       confirmChoice(
-        '拆除' + buildings[t.land[plot]!.kind].name,
-        '拆后收回 ' + pages.salvage(t, plot) + '。今天收市前可以撤回。',
+        en
+          ? 'Remove ' + buildings[t.land[plot]!.kind].name + '?'
+          : '拆除' + buildings[t.land[plot]!.kind].name,
+        l('拆后收回 ', 'You’ll recover ') +
+          pages.salvage(t, plot) +
+          l('。今天收市前可以撤回。', '. You can undo this until the day ends.'),
         'remove-confirm',
-        '拆除',
+        l('拆除', 'Remove'),
       )
       return
     case 'remove-confirm':
@@ -483,7 +499,7 @@ function task(act: string, value: string) {
       doIt(
         (v) => trade(v, id, qty, buy),
         () => {
-          toast((buy ? '买入' : '售出') + goods[id] + ' ×' + qty)
+          toast((buy ? l('买入', 'Bought ') : l('售出', 'Sold ')) + goods[id] + ' ×' + qty)
           qty = 1
           fx('cash')
           redrawShop()
@@ -516,7 +532,11 @@ function task(act: string, value: string) {
           fx('wave')
           view!.focus(20)
           const r = t.trips.at(-1)!
-          toast('前往' + ports[port].name + ' · ' + date(r.due) + ' 返航')
+          toast(
+            en
+              ? `Bound for ${ports[port].name} · Returns ${date(r.due)}`
+              : '前往' + ports[port].name + ' · ' + date(r.due) + ' 返航',
+          )
         },
       )
       return
@@ -527,7 +547,11 @@ function task(act: string, value: string) {
       doIt(pledge, () => {
         fx(t.celebrated ? 'win' : 'cash')
         pages.festival(t, true)
-        toast(t.celebrated ? '庆典开幕 · 声望 +6' : '已送交本批物资')
+        toast(
+          t.celebrated
+            ? l('庆典开幕 · 声望 +6', 'Festival underway · +6 renown')
+            : l('已送交本批物资', 'Supplies delivered'),
+        )
       })
       return
     case 'jobs':
@@ -539,7 +563,7 @@ function task(act: string, value: string) {
         () => {
           fx('cash')
           pages.contracts(t, true)
-          toast('委托已交付 · 情谊 +1')
+          toast(l('委托已交付 · 情谊 +1', 'Order filled · +1 friendship'))
         },
       )
       return
@@ -578,6 +602,7 @@ function task(act: string, value: string) {
 boot({
   action: task,
   saves: disk.manage,
+  languageView: () => (view ? (disk.write() ? 'town' : false) : 'title'),
   interrupt() {},
   leave() {
     if (started) disk.write()
@@ -601,4 +626,5 @@ boot({
     if (e.key === 'm' || e.key === 'M') pages.overview(t)
   },
 })
-home()
+if (takeView() === 'town') void enter()
+else home()

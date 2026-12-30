@@ -12,6 +12,7 @@ const types = {
   '.js': 'application/javascript',
   '.html': 'text/html; charset=utf-8',
   '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
   '.svg': 'image/svg+xml',
@@ -110,7 +111,7 @@ export async function visit(browser, host, game, size = 'desk', options = {}) {
     mobile = ['phone', 'mini', 'turn', 'pad'].includes(size)
   const ctx = await browser.newContext({
     viewport: { width, height },
-    locale: 'zh-CN',
+    locale: process.env.TEST_LANG || 'zh-CN',
     hasTouch: mobile,
     isMobile: mobile,
     deviceScaleFactor: 1,

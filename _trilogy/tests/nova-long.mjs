@@ -91,6 +91,6 @@ await browse(async (browser, host) => {
   await click('next')
   await click('pause')
   await click('hangar')
-  assert.match(await p.locator('.sector-thumb').innerText(), /折翼编队/)
+  assert.match(await p.locator('.sector-thumb').innerText(), /折翼编队|Splitwing Run/)
   await finish()
 })

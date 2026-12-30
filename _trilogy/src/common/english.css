@@ -1,0 +1,132 @@
+@font-face {
+  font-family: Sans;
+  src: url(../common/arcade-sans.woff2);
+  font-display: swap;
+  font-weight: 200 900;
+}
+@font-face {
+  font-family: Display;
+  src: url(../common/cinzel.woff2);
+  font-display: swap;
+  font-weight: 400 900;
+}
+@font-face {
+  font-family: Harbor;
+  src: url(../common/fraunces.woff2);
+  font-display: swap;
+  font-weight: 100 900;
+}
+#screen {
+  display: contents;
+}
+.lang-choice {
+  height: 44px;
+  padding-inline: 13px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--base) 86%, transparent);
+  border-radius: var(--radius);
+  font:
+    650 16px Sans,
+    system-ui;
+  box-shadow: 0 2px 5px #0002;
+}
+.lang-choice:hover {
+  border-color: var(--acc);
+}
+.lang-choice:focus-visible {
+  outline: 2px solid var(--acc);
+}
+[lang='zh-CN'] .lang-choice {
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+html[lang='en'] {
+  --body: Sans, system-ui, -apple-system, sans-serif;
+  --heading: Sans, system-ui, sans-serif;
+  --title: Display, Georgia, serif;
+  font-family: var(--body);
+}
+html[lang='en'] h2,
+html[lang='en'] h3,
+html[lang='en'] h4 {
+  letter-spacing: 0;
+}
+html[lang='en'] .primary,
+html[lang='en'] .plain,
+html[lang='en'] .with-icon {
+  letter-spacing: 0;
+  line-height: 1.12;
+}
+html[lang='en'] .primary {
+  font-family: var(--body);
+  font-weight: 700;
+}
+html[lang='en'] .return-link {
+  font-family: var(--body);
+  letter-spacing: 0;
+  font-weight: 650;
+}
+html[lang='en'] .prose {
+  font-size: 16px;
+  line-height: 1.55;
+}
+html[lang='en'] .prose h3 {
+  font-weight: 700;
+  font-size: 19px;
+}
+html[lang='en'] .sheet-h h2 {
+  font: 700 clamp(20px, 2.3vw, 25px)/1.14 var(--heading);
+  letter-spacing: -0.017em;
+}
+html[lang='en'] .sheet-h .icon-btn {
+  flex: none;
+}
+html[lang='en'] .sheet-b {
+  overflow-x: hidden;
+}
+html[lang='en'] .dialog-actions {
+  row-gap: 9px;
+}
+html[lang='en'] .pref {
+  letter-spacing: 0;
+  font-weight: 550;
+}
+html[lang='en'] .pref [lang='zh-CN'] {
+  font:
+    500 15px system-ui,
+    sans-serif;
+}
+html[lang='en'] .loading p {
+  font-family: var(--body);
+}
+html[lang='en'] small {
+  letter-spacing: 0;
+}
+html[lang='en'] .lang-choice {
+  font:
+    500 15px system-ui,
+    sans-serif;
+}
+@media (max-width: 380px) {
+  .lang-choice {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .title-nav {
+    left: var(--l);
+    right: var(--r);
+  }
+  html[lang='en'] .dialog-actions .plain,
+  html[lang='en'] .dialog-actions .with-icon {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  html[lang='en'] .dialog-actions .primary {
+    min-width: 0;
+    gap: 7px;
+    padding-inline: 15px;
+  }
+}

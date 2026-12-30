@@ -3,16 +3,43 @@ const base = new URL(self.registration.scope)
 const absolute = (path) => new URL(path, base).href
 const pending = new Map()
 
-// Worker-only changes can take over without replacing a running game's asset set.
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.has(storageName).then((known) => (known ? self.skipWaiting() : undefined)))
-})
+const previousCopies = async () =>
+  (await caches.keys()).filter((name) => name.startsWith('sanjing-') && name !== storageName)
+
+async function upgrade() {
+  const previous = await previousCopies()
+  if (previous.length) {
+    const next = await caches.open(storageName)
+    const visited = new Set(['hub'])
+    for (const name of previous) {
+      const old = await caches.open(name)
+      for (const request of await old.keys()) {
+        const file = new URL(request.url).pathname.slice(base.pathname.length)
+        if (!Object.hasOwn(files, file)) continue
+        const known = /^(ember|river|nova)\/(?:main\.js|(?:en\/)?index\.html)$/.exec(file)
+        if (known) visited.add(known[1])
+        if (await next.match(key(file))) continue
+        const cached = await old.match(request)
+        if (!cached || cached.status !== 200) continue
+        // Keep unchanged art and music without re-downloading it.
+        const digest = await crypto.subtle.digest('SHA-256', await cached.clone().arrayBuffer())
+        const fingerprint = Array.from(new Uint8Array(digest, 0, 6), (n) =>
+          n.toString(16).padStart(2, '0'),
+        ).join('')
+        if (fingerprint === files[file]) await next.put(key(file), cached)
+      }
+    }
+    for (const game of visited) {
+      if (!(await precache(game))) throw new Error('Update incomplete for ' + game)
+    }
+  }
+  await self.skipWaiting()
+}
+self.addEventListener('install', (e) => e.waitUntil(upgrade()))
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
-      for (const name of await caches.keys()) {
-        if (name.startsWith('sanjing-') && name !== storageName) await caches.delete(name)
-      }
+      for (const name of await previousCopies()) await caches.delete(name)
       await self.clients.claim()
     })(),
   ),
@@ -20,14 +47,26 @@ self.addEventListener('activate', (e) =>
 function key(file) {
   return absolute(file) + (/\.(css|js)$/.test(file) ? '?v=' + files[file] : '')
 }
-async function precache(game) {
-  const c = await caches.open(storageName)
-  const list = Object.keys(files).filter(
+function libraryFiles(game) {
+  return Object.keys(files).filter(
     (f) =>
       f.startsWith('common/') ||
+      f === 'en/index.html' ||
       !f.includes('/') ||
-      (game === 'hub' ? f.endsWith('/title.webp') : f.startsWith(game + '/')),
+      f.endsWith('/title.webp') ||
+      f.startsWith(game + '/'),
   )
+}
+async function installedGames() {
+  const cache = await caches.open(storageName)
+  const stored = new Set((await cache.keys()).map((r) => r.url))
+  return ['ember', 'river', 'nova'].filter((game) =>
+    libraryFiles(game).every((file) => stored.has(key(file))),
+  )
+}
+async function precache(game) {
+  const c = await caches.open(storageName)
+  const list = libraryFiles(game)
   const missing = []
   for (const f of list) if (!(await c.match(key(f)))) missing.push(f)
   const failed = []
@@ -51,6 +90,18 @@ async function precache(game) {
 }
 self.addEventListener('message', (e) => {
   const game = e.data
+  if (game === 'library') {
+    e.waitUntil(
+      installedGames().then(
+        (installed) => e.source?.postMessage({ installed }),
+        (error) => {
+          console.warn('Unable to read offline games', error)
+          e.source?.postMessage({ installed: [] })
+        },
+      ),
+    )
+    return
+  }
   if (!['hub', 'ember', 'river', 'nova'].includes(game)) return
   if (!pending.has(game)) {
     pending.set(
@@ -63,7 +114,7 @@ self.addEventListener('message', (e) => {
         .finally(() => pending.delete(game)),
     )
   }
-  e.waitUntil(pending.get(game).then((ok) => e.source?.postMessage({ game, ok })))
+  e.waitUntil(pending.get(game).then((ok) => e.source?.postMessage({ game, ok, bilingual: true })))
 })
 async function serve(request, file) {
   let cache, hit

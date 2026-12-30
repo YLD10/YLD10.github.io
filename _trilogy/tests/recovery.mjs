@@ -99,7 +99,10 @@ await browse(async (browser, host) => {
     await Promise.all([p.waitForEvent('load'), click('restore-now')])
     assert.deepEqual(await data(), second)
     await click('options')
-    await p.locator('#offline').filter({ hasText: '可离线游玩' }).waitFor({ timeout: 75000 })
+    await p
+      .locator('#offline')
+      .filter({ hasText: /可离线游玩|Ready to play offline/ })
+      .waitFor({ timeout: 75000 })
     await click('cancel')
     await cacheReady(p, 'title.webp')
     await cacheReady(p, 'theme.mp3')

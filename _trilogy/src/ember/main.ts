@@ -1,3 +1,4 @@
+import { takeView, l, en } from '../common/locale'
 import '../common/ui'
 import {
   boot,
@@ -65,13 +66,10 @@ import {
   showDraft,
 } from './pages'
 
-const disk = slot(
-  'ember',
-  '烬关夜守',
-  profileType,
-  blank,
-  (p) =>
-    `远征 ${progress(p)} / 16 · ${p.run ? levels[p.run.stage][0] + ' 第 ' + (p.run.wave + 1) + ' 波' : '驻营待命'}`,
+const disk = slot('ember', l('烬关夜守', 'Emberwatch'), profileType, blank, (p) =>
+  en
+    ? `Campaign ${progress(p)}/16 · ${p.run ? levels[p.run.stage][0] + ' · Wave ' + (p.run.wave + 1) : 'At camp'}`
+    : `远征 ${progress(p)} / 16 · ${p.run ? levels[p.run.stage][0] + ' 第 ' + (p.run.wave + 1) + ' 波' : '驻营待命'}`,
 )
 const p = disk.state
 let stage = Math.min(15, progress(p)),
@@ -122,10 +120,12 @@ function begin(replace = false) {
       return
     }
     confirmChoice(
-      '另开战局',
-      `将放弃「${levels[p.run.stage][0]}」未结束的战局，已获得的星印会保留。`,
+      l('另开战局', 'Start a new battle?'),
+      en
+        ? `Your battle at ${levels[p.run.stage][0]} will end. You’ll keep the stars you’ve earned.`
+        : `将放弃「${levels[p.run.stage][0]}」未结束的战局，已获得的星印会保留。`,
       'replace',
-      '开始新战局',
+      l('开始新战局', 'Start battle'),
     )
     return
   }
@@ -140,14 +140,14 @@ async function resume() {
   exit()
   page = 'loading'
   const ticket = serial
-  app.innerHTML = `<div class="loading"><div class="line-load"></div><p>${levels[stage][0]} · 守军集结</p></div>`
+  app.innerHTML = `<div class="loading"><div class="line-load"></div><p>${levels[stage][0]} · ${l('守军集结', 'Rallying the watch…')}</p></div>`
   let art
   try {
     art = await assets(stage)
   } catch (e) {
     if (!(e instanceof DOMException && e.name === 'EncodingError')) throw e
     if (ticket === serial)
-      app.innerHTML = `<div class="loading"><p>战场未载入，请检查网络</p>${primary('resume', '重试', 'RefreshCw')}${btn('title', '返回', 'plain')}</div>`
+      app.innerHTML = `<div class="loading"><p>${l('战场未载入，请检查网络', 'Couldn’t load the battlefield. Check your connection.')}</p>${primary('resume', l('重试', 'Retry'), 'RefreshCw')}${btn('title', l('返回', 'Back'), 'plain')}</div>`
     return
   }
   if (ticket !== serial) return
@@ -159,26 +159,26 @@ async function resume() {
   const modeMark = modes[mode]
   app.innerHTML = `<section class="battle">
     <header class="e-bar">
-      ${tool('pause', 'Menu', '战局菜单')}
+      ${tool('pause', 'Menu', l('战局菜单', 'Battle menu'))}
       <div class="eb-title"><small>${modeMark}　${pad(stage + 1)}</small><h3>${levels[stage][0]}</h3></div>
-      <div class="fort-hp stat" title="城防">${i('Castle')}<span id="life"></span></div>
-      <div class="eb-money stat" title="军资">${i('Coins')}<span id="money"></span></div>
+      <div class="fort-hp stat" title="${l('城防', 'Gate HP')}">${i('Castle')}<span id="life"></span></div>
+      <div class="eb-money stat" title="${l('军资', 'Gold')}">${i('Coins')}<span id="money"></span></div>
       ${btn('wave', `${i('Flag', 18)}<span id="wave"></span>${i('ChevronDown', 16)}`, 'wave')}
       <div class="spacer"></div>
-      ${tool('undo', 'Undo2', '撤回上一步')}
-      ${btn('speed', '1×', 'plain rate', 'aria-label="切换倍速"')}
-      ${tool('guide', 'BookOpen', '战场图鉴')}
+      ${tool('undo', 'Undo2', l('撤回上一步', 'Undo last action'))}
+      ${btn('speed', '1×', 'plain rate', l('aria-label="切换倍速"', 'aria-label="Change game speed"'))}
+      ${tool('guide', 'BookOpen', l('战场图鉴', 'Field guide'))}
     </header>
     <div class="field-box">
-      <canvas aria-label="防守战场"></canvas><div class="slots"></div>
+      <canvas aria-label="${l('防守战场', 'Battlefield. Defend the gate.')}"></canvas><div class="slots"></div>
       <div id="boss"></div><div id="drag-ghost" hidden></div>
     </div>
     <footer class="e-deck">
-      <div class="e-hint"><span id="message" aria-live="polite"></span>${btn('wave', i('Eye', 16) + ' 敌情', 'scout')}</div>
+      <div class="e-hint"><span id="message" aria-live="polite"></span>${btn('wave', i('Eye', 16) + l(' 敌情', ' Scout'), 'scout')}</div>
       <div class="deck-inner">
-        <div class="roster">${guards.map((g, j) => btn('guard:' + j, `<small class="shortcut">${j + 1}</small>${unitIcon(j)}<span>${g.job}</span><b>${i('Coins', 13)}${g.price}</b>`, 'guard', `aria-label="${g.name} ${g.job} ${g.price} 军资" style="--glow:${g.color}"`)).join('')}</div>
+        <div class="roster">${guards.map((g, j) => btn('guard:' + j, `<small class="shortcut">${j + 1}</small>${unitIcon(j)}<span>${g.job}</span><b>${i('Coins', 13)}${g.price}</b>`, 'guard', `aria-label="${g.name} ${g.job} ${g.price} ${l('军资', 'gold')}" style="--glow:${g.color}"`)).join('')}</div>
         <div class="powers">${powers.map((name, j) => btn('power:' + j, `<em>${i(j ? powerIcons[j] : (['Flame', 'Hammer', 'BowArrow'] as Icon[])[b.commander], 25)}<b></b></em><span>${j === 0 ? commanders[b.commander].skill : name}</span><small class="shortcut">${'QWE'[j]}</small>`, 'power p' + j)).join('')}</div>
-        ${btn('start', '迎战', 'primary fire-now')}
+        ${btn('start', l('迎战', 'Next wave'), 'primary fire-now')}
       </div>
     </footer>
    </section>`
@@ -222,7 +222,7 @@ function wire(b: Battle) {
       const kind = beasts[monster.kind]
       modal(
         kind.name,
-        `<div class="inspect">${monsterIcon(monster.kind)}<div class="prose"><b>生命 ${Math.ceil(monster.hp)} / ${monster.max}</b><p>${kind.desc}</p></div></div>`,
+        `<div class="inspect">${monsterIcon(monster.kind)}<div class="prose"><b>${l('生命', 'HP')} ${Math.ceil(monster.hp)} / ${monster.max}</b><p>${kind.desc}</p></div></div>`,
         'compact',
       )
       return
@@ -337,38 +337,54 @@ function hud() {
     .forEach((v, j) => {
       const t = b.towers.find((t) => t.slot === j)
       v.classList.toggle('occupied', !!t)
-      v.setAttribute('aria-label', `阵台 ${j + 1} ${t ? guards[t.kind].name + ' ' + t.rank + ' 阶' : '空位'}`)
+      v.setAttribute(
+        'aria-label',
+        en
+          ? `Post ${j + 1} · ${t ? guards[t.kind].name + ' · Rank ' + t.rank : 'Empty'}`
+          : `阵台 ${j + 1} ${t ? guards[t.kind].name + ' ' + t.rank + ' 阶' : '空位'}`,
+      )
     })
   mark(
     '.fire-now',
     b.phase === 'choose'
-      ? '选择军策'
+      ? l('选择军策', 'Tactics')
       : fight
-        ? `${i('Pause', 18)} 暂停`
-        : `${i('Swords', 19)} ${b.wave ? '迎战' : '开战'}`,
+        ? `${i('Pause', 18)} ${l('暂停', 'Pause')}`
+        : `${i('Swords', 19)} ${b.wave ? l('迎战', 'Next wave') : l('开战', 'Start')}`,
   )
   txt('.rate', speed + '×')
   const { power, kind, slot } = cursor
   const text =
     b.phase === 'choose'
-      ? '先选军策，再准备下一波'
+      ? l('先选军策，再准备下一波', 'Choose a tactic before the next wave.')
       : power === 2
-        ? '点道路调动主将 · ' + commanders[b.commander].trait
+        ? l('点道路调动主将 · ', 'Tap a road to move. ') + commanders[b.commander].trait
         : power === 0
-          ? '点战场施放' + commanders[b.commander].skill + '，再点技能取消'
+          ? l('点战场施放', 'Tap the field to cast ') +
+            commanders[b.commander].skill +
+            l('，再点技能取消', '. Tap the skill again to cancel.')
           : kind >= 0
-            ? `${guards[kind].name} · ${guards[kind].desc} 点＋布阵`
+            ? en
+              ? `Tap + to deploy. ${guards[kind].desc}`
+              : `${guards[kind].name} · ${guards[kind].desc} 点＋布阵`
             : slot >= 0
-              ? '已选阵台，点下方守军派驻'
+              ? l('已选阵台，点下方守军派驻', 'Post selected. Choose a hero below.')
               : fight
-                ? '点守军升阶或改目标，点敌人查看弱点'
+                ? l(
+                    '点守军升阶或改目标，点敌人查看弱点',
+                    'Tap a hero to upgrade, or a foe to see its weakness.',
+                  )
                 : !b.towers.length
-                  ? '选下方守军，再点路边的＋布阵'
+                  ? l('选下方守军，再点路边的＋布阵', 'Pick an Archer, then tap + on a bend.')
                   : b.wave === 0 && b.towers.length === 1
-                    ? '再派一位守军，或点开战迎敌'
+                    ? stage === 0 && b.towers[0].kind === 0 && !progress(p) && b.gold >= guards[1].price
+                      ? l('焰师可群攻，布好阵再开战', 'Add Flame to hit a whole pack, then tap Start.')
+                      : l('再派一位守军，或点开战迎敌', 'Add another hero or tap Start.')
                     : b.wave
-                      ? `下一波 · ${Array.from(new Set(sim.queue.map((m) => beasts[m.kind].name))).join('、')}`
-                      : '点开战迎敌，留意弯道交叉火力'
+                      ? `${l('下一波', 'Next')} · ${Array.from(new Set(sim.queue.map((m) => beasts[m.kind].name))).join(l('、', ', '))}`
+                      : l('点开战迎敌，留意弯道交叉火力', 'Tap Start to send in the first wave.')
+  const coaching = b.stage === 0 && b.wave === 0 && !fight && !b.towers.length && !progress(p)
+  q('[data-a="guard:0"]').classList.toggle('suggested', coaching && kind < 0 && power < 0)
   txt('#message', text)
 }
 function loop(now: number) {
@@ -408,7 +424,7 @@ function afterTick() {
   view!.paint(0)
   fx('level')
   if (b.phase === 'choose') draft()
-  else toast('守住这一波 · 军资 +' + (stage === 12 ? 63 : 48))
+  else toast(l('守住这一波 · 军资 +', 'Wave cleared · Gold +') + (stage === 12 ? 63 : 48))
 }
 function draft() {
   showDraft(sim.b)
@@ -430,16 +446,16 @@ function paused() {
   const b = sim.b
   disk.write()
   modal(
-    '暂停守关',
-    `<div class="pause-head">${commanderIcon(b.commander)}<div><h3>${levels[b.stage][0]}</h3><p>${modes[b.mode]} · 第 ${b.wave + 1} 波</p></div></div>
-  <div class="e-pause">${primary('cancel', '继续守关', 'Play')}${group('commanders', '主将 · ' + commanders[b.commander].name, 'Crown')}${group('map', '保存并返回山河图', 'Map')}${group('restart', '重新布阵', 'RotateCcw')}
-  <div class="tools">${help()}${settings()}${tool('title', 'House', '返回主界面')}</div></div>`,
+    l('暂停守关', 'Battle paused'),
+    `<div class="pause-head">${commanderIcon(b.commander)}<div><h3>${levels[b.stage][0]}</h3><p>${modes[b.mode]} · ${en ? 'Wave ' + (b.wave + 1) : '第 ' + (b.wave + 1) + ' 波'}</p></div></div>
+  <div class="e-pause">${primary('cancel', l('继续守关', 'Resume'), 'Play')}${group('commanders', l('主将 · ', 'Commander · ') + commanders[b.commander].name, 'Crown')}${group('map', l('保存并返回山河图', 'Save & return to map'), 'Map')}${group('restart', l('重新布阵', 'Restart stage'), 'RotateCcw')}
+  <div class="tools">${help()}${settings()}${tool('title', 'House', l('返回主界面', 'Title screen'))}</div></div>`,
     'compact',
   )
 }
 function insufficient(need: number) {
   fx('deny')
-  toast(`还差 ${need} 军资，击退妖兽可获得`)
+  toast(en ? `You need ${need} more gold. Defeat enemies to earn it.` : `还差 ${need} 军资，击退妖兽可获得`)
 }
 function place(slot: number, kind: number) {
   const b = sim.b
@@ -475,10 +491,10 @@ function inspect(slot: number, replace = false) {
     )
   modal(
     g.name + ' · ' + g.job,
-    `<div class="inspect">${portrait(t.kind)}<div><h3>第 ${t.rank} 阶　${t.branch ? g.branches[t.branch - 1][0] : ''}</h3><p>击退 ${t.kills}　射程 ${Math.round(attackRange(b, t.kind, t.rank))}</p><small>${g.desc}</small></div></div>
-  <div class="ep-tabs">${priorities.map((n, j) => btn('order:' + j, '优先' + n, t.order === j ? 'active' : '')).join('')}</div>
-  <div class="upgrades">${t.rank === 1 ? up(0, '升至二阶', '伤害提高 84%，增加射程与攻速') : t.rank === 2 ? g.branches.map(([name, desc], j) => up(j + 1, name, desc)).join('') : `<p class="prose"><b>终阶 · ${g.branches[t.branch - 1][0]}</b><br>${g.branches[t.branch - 1][1]}</p>`}</div>
-  <small>军资余额 ${b.gold}</small><footer class="dialog-actions">${btn('sell', '撤军 +' + refund(b, t), 'plain')}${primary('cancel', '完成', 'Check')}</footer>`,
+    `<div class="inspect">${portrait(t.kind)}<div><h3>${en ? 'Rank ' + t.rank : '第 ' + t.rank + ' 阶'}　${t.branch ? g.branches[t.branch - 1][0] : ''}</h3><p>${l('击退', 'Kills')} ${t.kills}　${l('射程', 'Range')} ${Math.round(attackRange(b, t.kind, t.rank))}</p><small>${g.desc}</small></div></div>
+  <div class="ep-tabs">${priorities.map((n, j) => btn('order:' + j, l('优先', '') + n, t.order === j ? 'active' : '')).join('')}</div>
+  <div class="upgrades">${t.rank === 1 ? up(0, l('升至二阶', 'Upgrade to II'), l('伤害提高 84%，增加射程与攻速', '+84% damage, more range and faster attacks.')) : t.rank === 2 ? g.branches.map(([name, desc], j) => up(j + 1, name, desc)).join('') : `<p class="prose"><b>${l('终阶', 'Max rank')} · ${g.branches[t.branch - 1][0]}</b><br>${g.branches[t.branch - 1][1]}</p>`}</div>
+  <small>${l('军资余额', 'Gold on hand')} ${b.gold}</small><footer class="dialog-actions">${btn('sell', l('撤军 +', 'Sell · +') + refund(b, t), 'plain')}${primary('cancel', l('完成', 'Done'), 'Check')}</footer>`,
     'compact',
     () => {
       close()
@@ -494,7 +510,7 @@ function cast(aim: Point) {
     deselect()
     disk.write()
     hud()
-  } else toast('等妖兽现身后再出手')
+  } else toast(l('等妖兽现身后再出手', 'Wait for an enemy to enter the field.'))
 }
 function action(act: string, value: string) {
   const n = Number(value)
@@ -562,7 +578,9 @@ function action(act: string, value: string) {
       disk.write()
       fx('level')
       toast(
-        commanders[n].name + '领兵' + (run && (run.wave > 0 || run.phase !== 'plan') ? ' · 下场生效' : ''),
+        commanders[n].name +
+          l('领兵', ' takes command') +
+          (run && (run.wave > 0 || run.phase !== 'plan') ? l(' · 下场生效', ' next battle') : ''),
       )
       return
     }
@@ -578,17 +596,25 @@ function action(act: string, value: string) {
       disk.write()
       fx('level')
       talentPage(p, true)
-      if (page === 'map') txt('.medals span', '军略 ' + points(p))
+      if (page === 'map') txt('.medals span', l('军略 ', 'Talents ') + points(p))
       return
     case 'reset-talents':
-      confirmChoice('重修军略', '所有星印将全额返还，可以重新分配。', 'reset-confirm', '重修')
+      confirmChoice(
+        l('重修军略', 'Reset talents?'),
+        l(
+          '所有星印将全额返还，可以重新分配。',
+          'Get all your stars back and spend them on different talents.',
+        ),
+        'reset-confirm',
+        l('重修', 'Reset'),
+      )
       return
     case 'reset-confirm':
       p.talents.fill(0)
       disk.write()
       close()
       talentPage(p, true)
-      if (page === 'map') txt('.medals span', '军略 ' + points(p))
+      if (page === 'map') txt('.medals span', l('军略 ', 'Talents ') + points(p))
       return
     case 'help':
       helpPage()
@@ -600,7 +626,15 @@ function action(act: string, value: string) {
       paused()
       return
     case 'restart':
-      confirmChoice('重整防线', '将放弃本场的布阵和军策，从第一波重新开始。', 'retry', '重新开始')
+      confirmChoice(
+        l('重整防线', 'Restart this stage?'),
+        l(
+          '将放弃本场的布阵和军策，从第一波重新开始。',
+          'Your posts and tactics will reset. You’ll start again at wave 1.',
+        ),
+        'retry',
+        l('重新开始', 'Restart'),
+      )
       return
     case 'start':
       if (b.phase === 'choose') {
@@ -612,7 +646,7 @@ function action(act: string, value: string) {
         return
       }
       if (!start(b)) {
-        toast('先在阵台派驻一位守军')
+        toast(l('先在阵台派驻一位守军', 'Deploy a hero on a + post first.'))
         return
       }
       deselect()
@@ -682,13 +716,15 @@ function action(act: string, value: string) {
     case 'sell': {
       const t = b.towers.find((t) => t.slot === cursor.slot)!
       confirmChoice(
-        '撤下' + guards[t.kind].name,
-        '可收回 ' +
+        l('撤下', 'Sell ') + guards[t.kind].name,
+        l('可收回 ', 'You’ll get ') +
           refund(b, t) +
-          ' 军资。' +
-          (b.phase === 'fight' ? '本波交战中撤军无法撤回。' : '布阵期间可以撤回。'),
+          l(' 军资。', ' gold back. ') +
+          (b.phase === 'fight'
+            ? l('本波交战中撤军无法撤回。', 'You can’t undo a sale during a wave.')
+            : l('布阵期间可以撤回。', 'You can undo this while planning.')),
         'sell-now',
-        '撤军',
+        l('撤军', 'Sell'),
       )
       return
     }
@@ -704,18 +740,18 @@ function action(act: string, value: string) {
     case 'draft':
       if (choose(b, n)) {
         hideAll()
-        toast('已获军策 · ' + plans[n][0])
+        toast(l('已获军策 · ', 'Tactic learned · ') + plans[n][0])
         disk.write()
         fx('ready')
       }
       break
     case 'power':
       if (n < 2 && b.phase !== 'fight') {
-        toast('开战后可使用')
+        toast(l('开战后可使用', 'Available during a wave.'))
         return
       }
       if (b.spells[n] > 0) {
-        toast('还需 ' + Math.ceil(b.spells[n]) + ' 秒')
+        toast(l('还需 ', 'Ready in ') + Math.ceil(b.spells[n]) + l(' 秒', 's'))
         return
       }
       if (n === 1) {
@@ -737,6 +773,8 @@ function action(act: string, value: string) {
 boot({
   action,
   saves: disk.manage,
+  languageView: () =>
+    page === 'field' ? (disk.write() ? 'field' : false) : page === 'map' ? `map/${stage}/${mode}` : 'title',
   interrupt() {
     if (page === 'field' && sim.b.phase === 'fight' && !isOpen()) paused()
   },
@@ -793,4 +831,11 @@ boot({
     }
   },
 })
-home()
+const lastView = takeView()
+const mapView = /^map\/(1[0-5]|[0-9])\/([012])$/.exec(lastView)
+if (lastView === 'field' && p.run) void resume()
+else if (mapView) {
+  stage = Number(mapView[1])
+  mode = Number(mapView[2])
+  map()
+} else home()

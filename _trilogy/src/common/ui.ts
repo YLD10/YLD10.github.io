@@ -1,3 +1,4 @@
+import { l, en, hubLink, switchLanguage, count } from './locale'
 import { i, type Icon } from './icons'
 import { audible, changeSound, fx, loadPreferences, quiet, unlock } from './audio'
 
@@ -11,13 +12,13 @@ export const tool = (act: string, icon: Icon, label: string, cls = '') =>
   btn(act, i(icon), 'icon-btn ' + cls, `aria-label="${label}" title="${label}"`)
 export const group = (a: string, label: string, icon: Icon, cls = '') =>
   btn(a, `${i(icon)}<span>${label}</span>`, 'with-icon ' + cls)
-export const back = (a = 'back') => tool(a, 'ArrowLeft', '返回')
-export const settings = () => tool('options', 'Settings', '设置')
-export const help = () => tool('help', 'BookOpen', '玩法说明')
+export const back = (a = 'back') => tool(a, 'ArrowLeft', l('返回', 'Back'))
+export const settings = () => tool('options', 'Settings', l('设置', 'Settings'))
+export const help = () => tool('help', 'BookOpen', l('玩法说明', 'How to play'))
 export const primary = (a: string, label: string, icon: Icon = 'ArrowRight') =>
   btn(a, `<span>${label}</span>${i(icon)}`, 'primary')
 export function rating(n: number) {
-  return `<span class="rating" aria-label="${n} 星">${[1, 2, 3].map((v) => `<b class="${v <= n ? 'lit' : ''}">${i('Star', 16)}</b>`).join('')}</span>`
+  return `<span class="rating" aria-label="${en ? count(n, 'star') : n + ' 星'}">${[1, 2, 3].map((v) => `<b class="${v <= n ? 'lit' : ''}">${i('Star', 16)}</b>`).join('')}</span>`
 }
 export function txt(sel: string, value: string | number) {
   const node = q(sel),
@@ -76,7 +77,7 @@ export function cancel() {
 function renderSheet() {
   const p = stack.at(-1)!
   sheet.className = 'sheet ' + p.cls
-  sheet.innerHTML = `<header class="sheet-h"><h2 id="sheet-title">${p.title}</h2>${p.cancel ? tool('cancel', stack.length > 1 ? 'ArrowLeft' : 'X', stack.length > 1 ? '返回' : '关闭') : ''}</header><div class="sheet-b">${p.body}</div>`
+  sheet.innerHTML = `<header class="sheet-h"><h2 id="sheet-title">${p.title}</h2>${p.cancel ? tool('cancel', stack.length > 1 ? 'ArrowLeft' : 'X', stack.length > 1 ? l('返回', 'Back') : l('关闭', 'Close')) : ''}</header><div class="sheet-b">${p.body}</div>`
   if (sheet.querySelector('#offline') && navigator.serviceWorker?.controller) cacheState(cacheStatus)
   if (!dialog.open) dialog.showModal()
   q('.sheet-b').scrollTop = p.top
@@ -113,7 +114,7 @@ export function modal(
 export function confirmChoice(title: string, message: string, action: string, label: string) {
   modal(
     title,
-    `<p class="prose">${message}</p><footer class="dialog-actions">${btn('cancel', '再想想', 'plain')}${primary(action, label, 'Check')}</footer>`,
+    `<p class="prose">${message}</p><footer class="dialog-actions">${btn('cancel', l('再想想', 'Cancel'), 'plain')}${primary(action, label, 'Check')}</footer>`,
     'compact',
   )
 }
@@ -176,10 +177,17 @@ export function swipePages(el: HTMLElement, next: (d: number) => void) {
     { passive: true },
   )
 }
-export const returnLink = (name = '三境') =>
-  `<a class="return-link" href="../">${i('ChevronLeft', 17)}${name}</a>`
+export const returnLink = (name = l('三境', 'Arcade')) =>
+  `<a class="return-link" href="${hubLink()}">${i('ChevronLeft', 17)}${name}</a>`
+const languageButton = () =>
+  btn(
+    'language',
+    `${i('Languages', 19)}<span lang="${en ? 'zh-CN' : 'en'}">${en ? '中文' : 'English'}</span>`,
+    'lang-choice',
+    'aria-label="' + (en ? 'Switch to Chinese' : 'Switch to English') + '"',
+  )
 export const stageTop = () =>
-  `<div class="title-nav">${returnLink()}<div class="tools">${help()}${settings()}</div></div>`
+  `<div class="title-nav">${returnLink()}<div class="tools">${languageButton()}${help()}${settings()}</div></div>`
 
 const currentGame = document.documentElement.dataset.game!
 let cacheStatus = 'pending'
@@ -190,15 +198,16 @@ function cacheState(state: string) {
   el.hidden = false
   el.textContent =
     state === 'ready'
-      ? '画面和声音已备齐，可离线游玩'
+      ? l('画面和声音已备齐，可离线游玩', 'Ready to play offline')
       : state === 'failed'
-        ? '离线内容未备齐 · 点击重试'
-        : '正在准备离线内容'
+        ? l('离线内容未备齐 · 点击重试', 'Offline download incomplete. Tap to retry.')
+        : l('正在准备离线内容', 'Preparing offline play…')
   el.toggleAttribute('disabled', state !== 'failed')
 }
 if ('serviceWorker' in navigator) {
+  document.addEventListener('offline-incomplete', () => cacheState('failed'))
   navigator.serviceWorker.addEventListener('message', (e) => {
-    if (e.data?.game === currentGame) cacheState(e.data.ok ? 'ready' : 'failed')
+    if (e.data?.bilingual && e.data.game === currentGame) cacheState(e.data.ok ? 'ready' : 'failed')
   })
 }
 function options(replace = false) {
@@ -211,13 +220,13 @@ function options(replace = false) {
       `role="switch" aria-checked="${on}"`,
     )
   modal(
-    '设置',
-    `<section class="prefs">
-    ${toggle('music', '背景音乐', 'Music', music)}${toggle('sound', '游戏音效', 'Volume2', sfx)}
-    ${document.fullscreenEnabled ? group('full', document.fullscreenElement ? '退出全屏' : '全屏游玩', document.fullscreenElement ? 'Minimize' : 'Maximize', 'pref') : ''}
-    ${group('saves', '管理存档', 'Save', 'pref')}
-    ${group('help', '玩法说明', 'BookOpen', 'pref')}
-    <a class="pref" href="../">${i('Gamepad2')}<span>返回三境</span>${i('ChevronRight', 18)}</a>
+    l('设置', 'Settings'),
+    `<section class="prefs"><button type="button" class="pref" data-a="language">${i('Languages')}<span>${l('语言', 'Language')}</span><b lang="${en ? 'zh-CN' : 'en'}">${en ? '中文' : 'English'}</b>${i('ChevronRight', 18)}</button>
+    ${toggle('music', l('背景音乐', 'Music'), 'Music', music)}${toggle('sound', l('游戏音效', 'Sound effects'), 'Volume2', sfx)}
+    ${document.fullscreenEnabled ? group('full', document.fullscreenElement ? l('退出全屏', 'Exit fullscreen') : l('全屏游玩', 'Fullscreen'), document.fullscreenElement ? 'Minimize' : 'Maximize', 'pref') : ''}
+    ${group('saves', l('管理存档', 'Game saves'), 'Save', 'pref')}
+    ${group('help', l('玩法说明', 'How to play'), 'BookOpen', 'pref')}
+    <a class="pref" href="${hubLink()}">${i('Gamepad2')}<span>${l('返回三境', 'Back to Three Worlds')}</span>${i('ChevronRight', 18)}</a>
   </section><button data-a="offline" id="offline" hidden></button>`,
     'compact',
     close,
@@ -227,6 +236,7 @@ function options(replace = false) {
 type Hooks = {
   action: (act: string, value: string, button: HTMLElement) => void
   saves: (act: string) => void
+  languageView: () => string | false
   interrupt: () => void
   leave: () => void
   esc: () => void
@@ -234,7 +244,11 @@ type Hooks = {
 }
 export function boot(h: Hooks) {
   loadPreferences()
-  document.addEventListener('soundblocked', () => toast('背景音乐暂未载入，可在设置中重新开启'))
+  document.addEventListener('soundblocked', () =>
+    toast(
+      l('背景音乐暂未载入，可在设置中重新开启', 'Music didn’t load. Try turning it on again in Settings.'),
+    ),
+  )
   document.addEventListener('click', async (e) => {
     const target = (e.target as HTMLElement).closest<HTMLElement>('[data-a]')
     if (
@@ -245,6 +259,13 @@ export function boot(h: Hooks) {
     )
       return
     const [act, val = ''] = target.dataset.a!.split(':')
+    if (act === 'language') {
+      const view = h.languageView()
+      if (view === false)
+        toast(l('进度无法写入，请先从设置导出存档', 'Can’t save progress. Export a copy in Settings first.'))
+      else switchLanguage(view)
+      return
+    }
     if (act !== 'music') unlock()
     fx('tap')
     switch (act) {
@@ -259,7 +280,7 @@ export function boot(h: Hooks) {
         break
       case 'offline':
         cacheState('pending')
-        navigator.serviceWorker.controller!.postMessage(currentGame)
+        document.dispatchEvent(new Event('offline-retry'))
         break
       case 'music':
       case 'sound':
@@ -273,7 +294,8 @@ export function boot(h: Hooks) {
           else await document.documentElement.requestFullscreen()
           if (isOpen()) options(true)
         } catch (e) {
-          if (e instanceof TypeError) toast('此窗口不支持全屏')
+          if (e instanceof TypeError)
+            toast(l('此窗口不支持全屏', 'Fullscreen isn’t available in this window.'))
           else throw e
         }
         break

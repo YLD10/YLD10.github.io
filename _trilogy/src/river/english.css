@@ -1,0 +1,760 @@
+html[lang='en'] {
+  --title: Harbor, Georgia, serif;
+  .lang-choice {
+    background: #fff9e2f5;
+    border-color: #eed8ad;
+  }
+  .r-name h1 {
+    font: 670 clamp(69px, 8.3vw, 199px)/1.1 var(--title);
+    font-variation-settings: 'opsz' 72;
+    transform: none;
+    letter-spacing: -0.045em;
+    margin: 0.13em 0 0.04em -0.03em;
+  }
+  .r-name h1 em {
+    color: #b44a2e;
+    font: inherit;
+    font-size: 0.74em;
+  }
+  .r-name .r-label {
+    font: 650 clamp(16px, 1.17vw, 29px) var(--body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transform: none;
+    gap: 10px;
+  }
+  .r-name .r-label span {
+    font: inherit;
+    padding: 3px 9px;
+  }
+  .r-name p {
+    font: 520 clamp(18px, 1.6vw, 31px) var(--title);
+    letter-spacing: 0;
+    margin: 0.85em 0 2em;
+    color: #214d41;
+  }
+  .r-name .primary {
+    font: 700 clamp(21px, 1.7vw, 35px) var(--body);
+    padding: 13px 42px;
+    letter-spacing: 0.015em;
+  }
+  .r-title-nav button {
+    font: 650 clamp(16px, 1.2vw, 24px) var(--body);
+  }
+  .r-goal b,
+  .pick-tip b,
+  .calendar b {
+    font-family: var(--title);
+    letter-spacing: -0.025em;
+  }
+  .calendar span {
+    font-size: 16px;
+  }
+  .r-goal small,
+  .pick-tip small {
+    font-size: 15px;
+    line-height: 1.15;
+  }
+  .r-goal small {
+    max-width: min(365px, 34vw);
+    padding-right: 5px;
+  }
+  .r-dock > .with-icon {
+    font-family: var(--body);
+    letter-spacing: 0;
+    font-weight: 630;
+  }
+  .r-dock {
+    gap: clamp(9px, 1.25vw, 28px);
+  }
+  .r-stats {
+    font-size: 17px;
+  }
+  .r-script p,
+  .r-objective p,
+  .r-chapters p,
+  .r-townsfolk article p,
+  .r-orders article p,
+  .r-blueprint p,
+  .r-choices p {
+    font-size: 16px;
+    line-height: 1.36;
+  }
+  .r-wallet,
+  .r-quantity,
+  .r-note,
+  .r-route-line,
+  .r-lines > div {
+    font-size: 15px;
+  }
+  .r-lines > div > span {
+    max-width: 68%;
+  }
+  .r-lines > div > b {
+    text-align: right;
+  }
+  .r-items h3,
+  .r-blueprint h3,
+  .r-choices h3,
+  .r-townsfolk h3,
+  .r-orders h3 {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .r-items h3 {
+    align-items: flex-start;
+  }
+  .r-items h3 small {
+    font: 550 13px/1.3 var(--body);
+    white-space: nowrap;
+  }
+  .r-items p {
+    font-size: 15px;
+    line-height: 1.23;
+  }
+  .r-price {
+    font-size: 14px;
+  }
+  .r-price em,
+  .r-lines em {
+    font-size: 14px;
+  }
+  .r-quantity .counter .most {
+    font-size: 15px;
+  }
+  .r-cart .r-quantity small {
+    font-size: 14px;
+  }
+  .r-totals span {
+    font-size: 15px;
+    display: flex;
+    flex-flow: row wrap;
+    gap: 6px;
+  }
+  .r-seals span {
+    font: 600 clamp(12px, 1.1vw, 15px) var(--body);
+    letter-spacing: -0.01em;
+  }
+  .r-map button,
+  .r-map .origin {
+    font: 650 15px var(--body);
+    min-height: 38px;
+    padding: 6px 8px;
+    gap: 3px;
+  }
+  .r-map .origin {
+    top: 83%;
+    min-height: 32px;
+  }
+  .r-sail-detail .r-wallet {
+    gap: 4px 8px;
+    line-height: 1.15;
+  }
+  .r-sail-detail .r-tabs button {
+    font-size: 15px;
+  }
+  .r-sail-detail p,
+  .r-sail-detail .r-route-line {
+    font-size: 15px;
+    line-height: 1.29;
+  }
+  .r-sail-detail .r-quantity {
+    gap: 8px;
+  }
+  .r-sail-detail .dialog-actions {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .r-sail-detail .dialog-actions > .danger {
+    flex: 1;
+  }
+  .r-sail-detail .primary {
+    min-width: 0;
+    gap: 7px;
+    padding-inline: 15px;
+  }
+  .r-trips > div {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .r-trips > div > * {
+    white-space: nowrap;
+  }
+  .r-orders article > div > div {
+    font-size: 15px;
+  }
+  .r-orders article > .plain,
+  .r-orders article > .primary {
+    min-width: 106px;
+  }
+  .r-fairs small {
+    color: #52482c;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.13;
+  }
+  .r-fairs b {
+    margin-top: auto;
+  }
+  .channels > b {
+    font-family: var(--body);
+    font-size: 13px;
+    letter-spacing: -0.035em;
+  }
+  .r-overview button {
+    font-size: 14px;
+    line-height: 1.12;
+  }
+  .r-overview button span:last-child {
+    min-height: 2.2em;
+    align-content: center;
+  }
+  .r-overview button small {
+    font-weight: 640;
+  }
+}
+@media (max-width: 1160px) {
+  html[lang='en'] {
+    .r-dock {
+      gap: 8px;
+    }
+    .r-dock > .with-icon {
+      padding-inline: 9px;
+      gap: 7px;
+      font-size: 16px;
+    }
+    .calendar {
+      gap: 5px;
+    }
+    .calendar b {
+      font-size: 18px;
+    }
+    .calendar span {
+      font-size: 14px;
+    }
+    .r-stats {
+      font-size: 15px;
+      gap: 10px;
+    }
+  }
+}
+@media (orientation: portrait) {
+  html[lang='en'] {
+    .r-name .r-label {
+      top: max(81px, 12%);
+      font-size: clamp(10px, 2.8vw, 17px);
+      letter-spacing: 0.07em;
+      gap: 5px;
+      left: 5vw;
+    }
+    .r-name .r-label span {
+      padding: 3px 6px;
+    }
+    .r-name h1 {
+      position: absolute;
+      writing-mode: horizontal-tb;
+      top: max(110px, 16%);
+      left: 5vw;
+      max-width: 45%;
+      font: 660 min(15vw, 11.25vh)/0.95 var(--title);
+      letter-spacing: -0.06em;
+      text-wrap: balance;
+      transform: rotate(-3deg);
+      margin: 0;
+    }
+    .r-name h1 em {
+      font-size: 0.79em;
+    }
+    .r-name:before {
+      inset: -5% 44% 43% -33%;
+      background: radial-gradient(ellipse, #fff8e4 12%, #fff6dfcf 47%, transparent 72%);
+    }
+    .r-name p {
+      font: 550 clamp(17px, 4.85vw, 29px) var(--title);
+      text-align: center;
+      bottom: max(24vh, 162px);
+      color: #fff7dc;
+      margin: 0;
+      letter-spacing: 0;
+    }
+    .r-name .primary {
+      padding: 11px 32px;
+      min-width: 238px;
+    }
+    .r-title-nav {
+      gap: 11px;
+    }
+  }
+}
+@media (max-width: 960px) {
+  html[lang='en'] {
+    .calendar {
+      display: grid;
+      justify-items: start;
+      gap: 1px;
+    }
+    .calendar span {
+      font-size: 13px;
+    }
+    .r-dock > .with-icon {
+      flex: 1;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding: 4px;
+      font-size: 15px;
+    }
+    .r-dock {
+      gap: 6px;
+    }
+    .r-items button > .sprite {
+      width: 68px;
+      height: 68px;
+    }
+    .r-dock .primary {
+      min-width: 110px;
+    }
+  }
+}
+@media (max-width: 730px) {
+  html[lang='en'] {
+    .river-head .calendar {
+      display: flex;
+      gap: 8px;
+    }
+    .r-goal small,
+    .pick-tip small {
+      max-width: none;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+    .pick-tip b,
+    .r-goal b {
+      font-size: 15px;
+      line-height: 1.1;
+    }
+    .r-people {
+      gap: 4px;
+    }
+    .r-stats {
+      gap: 5px;
+    }
+    .r-dock {
+      gap: 2px;
+    }
+    .r-dock > .with-icon {
+      font-size: 13px;
+      gap: 4px;
+      padding: 1px;
+      min-width: 0;
+    }
+    .r-dock .primary {
+      font-size: 15px;
+      min-width: 70px;
+      padding: 8px 11px;
+    }
+    .r-dock .new:after {
+      right: 10%;
+    }
+    .r-mission .r-new {
+      font-size: 13px;
+    }
+    .r-tabs button {
+      font-size: 16px;
+    }
+    .r-items p {
+      font-size: 14px;
+    }
+    .r-items h3 {
+      font-size: 17px;
+    }
+    .r-lines > div {
+      font-size: 15px;
+      flex-wrap: wrap;
+      align-content: center;
+      gap: 3px 6px;
+    }
+    .r-orders article > button,
+    .r-orders article > span:not(.face) {
+      position: static;
+      grid-column: 2;
+      grid-row: 2;
+      padding: 9px 14px;
+    }
+    .r-orders article {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 7px 0;
+      padding-bottom: 12px;
+    }
+    .r-orders article > div {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .r-orders article > div > div {
+      margin: 1px 0;
+    }
+    .r-orders article > div > h3 {
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+    .r-orders p {
+      margin: 0;
+    }
+    .r-fairs small {
+      font-size: 13px;
+    }
+    .r-fairs b {
+      font-size: 12px;
+    }
+    .r-wallet,
+    .r-note,
+    .r-totals span {
+      font-size: 14px;
+      gap: 5px 10px;
+    }
+    .r-totals span {
+      display: grid;
+    }
+    .r-market {
+      gap: 4px;
+    }
+    .r-market button {
+      font-size: 14px;
+      line-height: 1.03;
+    }
+    .r-market button b {
+      min-height: 2em;
+      display: grid;
+      align-content: center;
+    }
+    .r-market .sprite {
+      width: 34px;
+      height: 34px;
+    }
+    .r-sail-detail .r-wallet {
+      font-size: 14px;
+    }
+    .r-sail-detail .r-route-line {
+      font-size: 14px;
+    }
+    .r-map button,
+    .r-map .origin {
+      padding: 4px 6px;
+      min-height: 34px;
+      font: 670 14px var(--body);
+    }
+    .r-map .origin {
+      top: 86%;
+      min-height: 29px;
+    }
+    .r-sail-detail .r-quantity,
+    .r-cart .r-quantity {
+      flex-wrap: wrap;
+    }
+    .r-quantity .counter {
+      margin-left: auto;
+    }
+    .r-sail-detail .r-shipment button {
+      font-size: 14px;
+    }
+    .r-sail-detail .r-shipment .goods {
+      white-space: normal;
+    }
+    .r-trips > div {
+      font-size: 13px;
+    }
+  }
+}
+@media (max-width: 380px) {
+  html[lang='en'] {
+    .river-head .calendar {
+      gap: 4px;
+      justify-self: start;
+    }
+    .river-head .calendar b {
+      font-size: 16px;
+    }
+    .river-head .calendar span {
+      font-size: 12px;
+    }
+    .river-head {
+      padding-inline: 5px;
+      gap: 1px 3px;
+    }
+    .river-head .icon-btn {
+      min-width: 40px;
+    }
+    .r-dock .with-icon {
+      font-size: 12px;
+    }
+    .r-dock .primary {
+      font-size: 14px;
+      min-width: 61px;
+      padding-inline: 6px;
+    }
+    .pick-tip > .sprite {
+      width: 46px;
+      height: 44px;
+    }
+    .r-goal b,
+    .pick-tip b {
+      font-size: 14px;
+    }
+    .r-goal small,
+    .pick-tip small {
+      font-size: 13px;
+    }
+    .r-seals span {
+      font-size: 11px;
+    }
+    .r-map {
+      aspect-ratio: 1.37;
+    }
+    .r-map button,
+    .r-map .origin {
+      font-size: 12px;
+      min-height: 31px;
+    }
+    .r-sail-detail .r-quantity small,
+    .r-cart .r-quantity small {
+      display: block;
+    }
+    .r-cart .r-quantity small {
+      font-size: 12px;
+    }
+    .counter button {
+      min-width: 38px;
+    }
+    .r-sail-detail .r-quantity b {
+      font-size: 14px;
+    }
+    .r-sail-detail .r-wallet {
+      font-size: 13px;
+    }
+    .r-sail-detail .r-route-line {
+      font-size: 13px;
+    }
+    .r-fairs {
+      gap: 4px;
+    }
+    .r-fairs small {
+      font-size: 12px;
+    }
+    .r-fairs b {
+      font-size: 11px;
+    }
+    .r-forecast {
+      grid-template-columns: 1fr 1fr;
+    }
+    .r-forecast > div {
+      gap: 3px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .r-manage .with-icon {
+      gap: 4px;
+    }
+    .r-choices button {
+      padding: 10px;
+    }
+    .r-title-nav button {
+      min-width: 104px;
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  html[lang='en'] {
+    .r-name h1 {
+      font-size: min(10vw, 17vh);
+      margin: 2vh 0;
+    }
+    .r-name .r-label {
+      font-size: 13px;
+    }
+    .r-name p {
+      font-size: 15px;
+      margin: 0 0 4vh;
+    }
+    .r-name .primary {
+      font-size: 18px;
+      padding: 8px 21px;
+      min-width: 160px;
+    }
+    .r-title-nav {
+      gap: 8px;
+    }
+    .r-title-nav button {
+      padding: 7px 12px;
+      font-size: 15px;
+      min-width: 0;
+    }
+    .calendar,
+    .river-head .calendar {
+      display: flex;
+      gap: 5px;
+    }
+    .calendar span {
+      font-size: 13px;
+    }
+    .r-dock {
+      gap: 8px 3px;
+      padding-inline: 4px;
+    }
+    .r-dock > .with-icon {
+      font-size: 13px;
+      padding-inline: 0;
+    }
+    .r-dock .primary {
+      min-width: 0;
+    }
+    .r-goal b {
+      font-size: 14px;
+    }
+    .r-goal small {
+      display: none;
+    }
+    .pick-tip small {
+      font-size: 12px;
+      max-width: 226px;
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) and (max-width: 700px) {
+  html[lang='en'] {
+    .river-head {
+      gap: 7px;
+    }
+    .r-stats .goods,
+    .r-stats .stat {
+      font-size: 13px;
+    }
+    .r-dock .with-icon {
+      font-size: 12px;
+    }
+  }
+}
+.plot-short {
+  display: none;
+}
+@media (max-width: 730px) {
+  html[lang='en'] .r-overview {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+  html[lang='en'] .r-overview button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    padding: 6px 1px;
+    min-height: 78px;
+    font-size: 12px;
+  }
+  html[lang='en'] .r-overview button > .sprite,
+  html[lang='en'] .r-overview button > svg {
+    width: 31px;
+    height: 31px;
+    margin: 0;
+  }
+  html[lang='en'] .r-overview .plot-full {
+    display: none;
+  }
+  html[lang='en'] .r-overview .plot-short {
+    display: block;
+    overflow-wrap: normal;
+    min-height: 0;
+  }
+  html[lang='en'] .r-overview button span:last-child {
+    min-height: 0;
+  }
+  html[lang='en'] .r-weather {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+  html[lang='en'] .r-weather b,
+  html[lang='en'] .r-weather small {
+    font-size: 12px;
+    text-align: center;
+  }
+  html[lang='en'] .r-people {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  html[lang='en'] .r-overview {
+    gap: 2px;
+  }
+  html[lang='en'] .r-overview button {
+    font-size: 11px;
+  }
+  html[lang='en'] .r-wallet {
+    gap: 7px;
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  html[lang='en'] .sheet-b:has(.r-objective) .season-art {
+    aspect-ratio: 3.7;
+  }
+  html[lang='en'] .r-script {
+    padding-block: 10px;
+    gap: 10px;
+  }
+  html[lang='en'] .r-script p,
+  html[lang='en'] .r-objective p {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  html[lang='en'] .r-objective {
+    padding-block: 8px;
+  }
+  html[lang='en'] .r-objective > div {
+    gap: 5px 10px;
+  }
+  html[lang='en'] .sheet-b:has(.r-objective) .dialog-actions {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  html[lang='en'] .r-market {
+    gap: 4px 3px;
+    margin-block: 8px;
+  }
+  html[lang='en'] .r-market button {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    padding: 4px 0;
+    gap: 1px;
+  }
+  html[lang='en'] .r-market em {
+    font-size: 12px;
+  }
+  html[lang='en'] .r-market button b {
+    font-weight: 650;
+  }
+  html[lang='en'] .r-market .sprite {
+    width: 29px;
+    height: 29px;
+    margin-bottom: 3px;
+  }
+  html[lang='en'] .r-market button small {
+    font-size: 12px;
+  }
+  html[lang='en'] .r-cart .r-quantity > .counter {
+    gap: 3px;
+  }
+  html[lang='en'] .r-cart .r-quantity .counter button {
+    min-width: 35px;
+    min-height: 42px;
+  }
+  html[lang='en'] .r-cart .counter .most {
+    padding-inline: 5px;
+  }
+  html[lang='en'] .r-cart .dialog-actions {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+}

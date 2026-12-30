@@ -1,3 +1,4 @@
+import { l, en } from '../common/locale'
 import { bitmap, sheet, draw, ellipse, glow, iconFrame, resolution, type Pen } from '../common/art'
 import { clamp, dist, type Point, rng, lerp, TAU } from '../common/math'
 import { reduced } from '../common/ui'
@@ -31,18 +32,19 @@ export const face = (id: number) =>
 export const seasonArt = (s: number) =>
   `<figure class="season-art" style="background-position:${(s % 2) * 100}% ${Math.floor(s / 2) * 100}%"></figure>`
 export const unit = (id: number, n: number, show = true) =>
-  `<span class="goods">${commodity(id)}${show ? goods[id] : ''} <b>${n.toLocaleString('zh-CN')}</b></span>`
+  `<span class="goods">${commodity(id)}${show ? goods[id] : ''} <b>${n.toLocaleString(l('zh-CN', 'en-US'))}</b></span>`
 export const pack = (list: Bundle) =>
   entries(list)
     .map(([id, n]) => unit(id, n))
     .join(' ')
 export const reward = (money: number, rep: number) =>
-  `${unit(0, money)} <span class="goods">${i('Flower2', 18)}声望 +${rep}</span>`
+  `${unit(0, money)} <span class="goods">${i('Flower2', 18)}${l('声望', 'Renown')} +${rep}</span>`
 export const plotPos = (j: number) => ({
   x: 136 + (j % 6) * 242 + (Math.floor(j / 6) % 2) * 53,
   y: 226 + Math.floor(j / 6) * 152,
 })
-export const placeName = (j: number) => '甲乙丙丁'[Math.floor(j / 6)] + '一二三四五六'[j % 6]
+export const placeName = (j: number) =>
+  en ? 'ABCD'[Math.floor(j / 6)] + ((j % 6) + 1) : '甲乙丙丁'[Math.floor(j / 6)] + '一二三四五六'[j % 6]
 export async function landscape() {
   const [background, shops, homes, props, wares, garden, festive] = await Promise.all([
     bitmap('quay.webp'),
@@ -87,8 +89,10 @@ function road(c: Pen, line: Point[]) {
 function sign(c: Pen, x: number, y: number, label: string, color: string, fg: string, size: number) {
   c.save()
   c.translate(x, y)
-  c.font = `bold ${size}px "PingFang SC",system-ui,sans-serif`
-  const w = c.measureText(label).width
+  c.font = en
+    ? `650 ${size}px Sans,system-ui,sans-serif`
+    : `bold ${size}px "PingFang SC",system-ui,sans-serif`
+  const w = Math.min(207, c.measureText(label).width)
   c.shadowColor = '#10252250'
   c.shadowBlur = 3
   c.shadowOffsetY = 3
@@ -103,7 +107,7 @@ function sign(c: Pen, x: number, y: number, label: string, color: string, fg: st
   c.fillStyle = fg
   c.textAlign = 'center'
   c.textBaseline = 'middle'
-  c.fillText(label, 0, 0)
+  c.fillText(label, 0, 0, w)
   c.restore()
 }
 export class TownView {
@@ -496,7 +500,7 @@ export class TownView {
       }
       if (b) {
         if (this.names || this.mode === 'move') {
-          const pause = !b.active ? '歇 · ' : this.blocked.includes(j) ? '缺 · ' : ''
+          const pause = !b.active ? l('歇 · ', 'Paused · ') : this.blocked.includes(j) ? l('缺 · ', '! ') : ''
           const label = pause + buildings[b.kind].name + ['', '', ' Ⅱ', ' Ⅲ'][b.rank]
           sign(
             c,
@@ -548,8 +552,9 @@ export class TownView {
         c.lineWidth = 4.2
         c.strokeStyle = near ? '#fffcd9' : '#724921'
         c.stroke()
-        if (near) sign(c, 0, r + 12, '相邻增产', '#205344', '#fff', scale)
-        else if (show && this.mode === 'normal') sign(c, 0, r + 8, '建茶园', '#8a422b', '#fff5bf', scale)
+        if (near) sign(c, 0, r + 12, l('相邻增产', 'Bonus'), '#205344', '#fff', scale)
+        else if (show && this.mode === 'normal')
+          sign(c, 0, r + 8, l('建茶园', 'Tea Garden'), '#8a422b', '#fff5bf', scale)
         c.restore()
       }
     }

@@ -93,6 +93,22 @@ a {
   --dark: 7, 19, 19;
   min-height: 520px;
 }
+.portals .portal[aria-disabled='true'] {
+  cursor: default;
+  pointer-events: none;
+}
+.portals .portal[aria-disabled='true'] img {
+  filter: saturate(0.3) brightness(0.7);
+}
+.portals .portal[aria-disabled='true'] .step {
+  color: #ebedef;
+  background: rgba(var(--dark), 0.65);
+  border-color: #ffffff52;
+}
+.portals .portal[aria-disabled='true'] .step:after,
+.hub-actions a[hidden] {
+  display: none;
+}
 .portal img,
 .portal:after {
   width: 100%;

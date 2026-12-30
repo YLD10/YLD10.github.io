@@ -1,3 +1,4 @@
+import { l } from '../common/locale'
 import * as z from 'zod'
 import { dist, rng, sample, type Point } from '../common/math'
 import { makeMap, type Field, guards, beasts, pos, plans, commanders } from './world'
@@ -359,7 +360,7 @@ export class BattleSim {
       m.reborn = true
       m.haste = 1.4
       this.emit({ type: 'fire', from: m, r: 120, color: '#ff9b38' })
-      this.emit({ type: 'text', from: m, text: '涅槃', color: '#ffbb66' })
+      this.emit({ type: 'text', from: m, text: l('涅槃', 'Reborn'), color: '#ffbb66' })
       return
     }
     const gold = m.minion ? 2 : beasts[m.kind].value

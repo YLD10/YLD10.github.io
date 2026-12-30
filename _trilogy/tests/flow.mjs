@@ -11,7 +11,7 @@ await browse(async (browser, host) => {
     const storage = (key) =>
       p.evaluate((k) => JSON.parse(localStorage.getItem('sanjing.' + k + '.v1')).data, key)
     const go = async (key) => {
-      await p.locator(`a[href="${key}/"]`).click()
+      await p.locator(`.portal[href^="${key}/"]`).click()
       await p.locator('#app h1').waitFor()
       assert.equal(await p.locator('html').getAttribute('data-game'), key)
       await p.evaluate(() => document.fonts.ready)

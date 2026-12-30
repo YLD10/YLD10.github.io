@@ -32,7 +32,9 @@ await browse(async (browser, host) => {
       await snap('draft')
       await p.locator('.ep-draft button').first().tap()
     } else if (w < 3) {
-      await button('start').filter({ hasText: '迎战' }).waitFor({ timeout: 26000 })
+      await button('start')
+        .filter({ hasText: /迎战|Next wave/ })
+        .waitFor({ timeout: 26000 })
     } else {
       await p.locator('.ep-result').waitFor({ timeout: 26000 })
       await snap('won')

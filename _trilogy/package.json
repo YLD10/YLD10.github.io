@@ -8,7 +8,8 @@
     "dev": "node build.mjs --dev",
     "smoke": "node tests/flow.mjs",
     "check": "npm run build && npm test && npm run smoke",
-    "format": "prettier --write src tests build.mjs icons.mjs"
+    "previews": "node previews.mjs",
+    "format": "prettier --write src tests build.mjs icons.mjs previews.mjs"
   },
   "type": "module",
   "devDependencies": {

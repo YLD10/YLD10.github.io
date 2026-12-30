@@ -1,3 +1,4 @@
+import { l } from '../common/locale'
 import {
   type Pen,
   type Atlas,
@@ -111,7 +112,7 @@ export class FieldView {
       .map((p, n) => {
         const a = this.tr(p),
           sz = Math.max(44, 76 * this.s)
-        return `<button data-a="slot:${n}" aria-label="阵台 ${n + 1}" class="${this.sim.b.towers.some((t) => t.slot === n) ? 'occupied' : ''}" style="top:${a.y}px;left:${a.x}px;width:${sz}px;height:${sz}px"></button>`
+        return `<button data-a="slot:${n}" aria-label="${l('阵台', 'Post')} ${n + 1}" class="${this.sim.b.towers.some((t) => t.slot === n) ? 'occupied' : ''}" style="top:${a.y}px;left:${a.x}px;width:${sz}px;height:${sz}px"></button>`
       })
       .join('')
     this.paint(0)
@@ -222,7 +223,7 @@ export class FieldView {
     else if (f.type === 'kill') fx('cash')
     else if (f.type === 'text' && f.text?.startsWith('−')) fx('danger')
     if (this.reduced && ['text', 'arc'].includes(f.type) && !f.text?.startsWith('−')) return
-    if (f.type === 'text' && !f.text?.startsWith('−') && f.text !== '涅槃') {
+    if (f.type === 'text' && !f.text?.startsWith('−') && f.text !== l('涅槃', 'Reborn')) {
       const crowded = this.sparks.some((e) => e.text && e.age < 0.28 && dist(e.from, f.from) * this.s < 35)
       if (crowded) return
     }
@@ -302,7 +303,7 @@ export class FieldView {
         1,
       )
       c.restore()
-      if (t.stun > 0) this.label(c, '封', 0, -57, 22, '#ff9170')
+      if (t.stun > 0) this.label(c, l('封', 'Stun'), 0, -57, 20, '#ff9170')
       for (let j = 0; j < t.rank; j++) {
         const x = (j - (t.rank - 1) * 0.5) * 12
         c.save()
@@ -407,7 +408,7 @@ export class FieldView {
     c.save()
     c.translate(p.x, p.y)
     c.scale(s, s)
-    if (h.down > 0) this.label(c, `${Math.ceil(h.down)} 秒`, 0, 0, 18, '#ffdf99')
+    if (h.down > 0) this.label(c, `${Math.ceil(h.down)}${l(' 秒', 's')}`, 0, 0, 18, '#ffdf99')
     else {
       ellipse(c, 0, 4, 37, 14, '#26312b88')
       c.strokeStyle = '#ffda78'

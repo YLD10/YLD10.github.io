@@ -1,3 +1,4 @@
+import { takeView, l, en, count } from '../common/locale'
 import { i } from '../common/icons'
 import {
   boot,
@@ -52,13 +53,10 @@ import {
 } from './engine'
 import { assets, Cockpit, shipImage, item } from './paint'
 import * as pages from './pages'
-const disk = slot(
-  'nova',
-  '星隼·逆轨',
-  profile,
-  blank,
-  (v: Captain) =>
-    `航线 ${progress(v)} / 12　晶核 ${v.parts}${v.saved ? ' · ' + stages[tier(v.saved)].name + ' 续飞' : ''}`,
+const disk = slot('nova', l('星隼·逆轨', 'Starfalcon'), profile, blank, (v: Captain) =>
+  en
+    ? `Campaign ${progress(v)}/12 · ${count(v.parts, 'crystal')}${v.saved ? ' · Resume ' + stages[tier(v.saved)].name : ''}`
+    : `航线 ${progress(v)} / 12　晶核 ${v.parts}${v.saved ? ' · ' + stages[tier(v.saved)].name + ' 续飞' : ''}`,
 )
 const p = disk.state
 let stage = p.saved?.stage ?? Math.min(11, progress(p)),
@@ -110,10 +108,12 @@ function hangar() {
 function launch(confirmed = false) {
   if (p.saved && !confirmed) {
     confirmChoice(
-      '中止上一航程',
-      `「${stages[tier(p.saved)].name}」还在进行。重新出发将放弃该局未结算的奖励和改装。`,
+      l('中止上一航程', 'Abandon this flight?'),
+      en
+        ? `Launching now ends your run in ${stages[tier(p.saved)].name}. You’ll lose its unclaimed rewards and mods.`
+        : `「${stages[tier(p.saved)].name}」还在进行。重新出发将放弃该局未结算的奖励和改装。`,
       'confirm-launch',
-      '重新起飞',
+      l('重新起飞', 'Launch'),
     )
     return
   }
@@ -124,8 +124,8 @@ function launch(confirmed = false) {
 }
 function keyButtons() {
   return `<div class="n-tools">
-    ${btn('jump', `<span>${i('Wind', 25)}<b data-cool></b></span>相位 <small class="key">Q</small>`, 'nv-skill jump')}
-    ${btn('pulse', `<span>${i('Zap', 24)}<b data-energy></b></span>脉冲 <small class="key">空格</small>`, 'nv-skill pulse')}
+    ${btn('jump', `<span>${i('Wind', 25)}<b data-cool></b></span>${l('相位', 'Phase')} <small class="key">Q</small>`, 'nv-skill jump')}
+    ${btn('pulse', `<span>${i('Zap', 24)}<b data-energy></b></span>${l('脉冲', 'Pulse')} <small class="key">${l('空格', 'Space')}</small>`, 'nv-skill pulse')}
   </div>`
 }
 function interfaceHtml(b: Run) {
@@ -133,30 +133,30 @@ function interfaceHtml(b: Run) {
     s = stages[stageId]
   return `<section class="nv-flight">
    <aside class="nv-left">
-    <div class="nv-mission">${tool('pause', 'Pause', '暂停飞行')} <small>${modes[b.mode]} / ${pad(stageId + 1)}</small></div>
+    <div class="nv-mission">${tool('pause', 'Pause', l('暂停飞行', 'Pause'))} <small>${modes[b.mode]} / ${pad(stageId + 1)}</small></div>
     <div id="nv-lead"><h2>${s.name}</h2><small>${hulls[b.hull].id} · ${hulls[b.hull].name}</small></div>
     <div class="nv-score"><small>SCORE</small><b id="score">0000000</b><span id="combo"></span></div>
     <div class="nv-health">
-      <div><span>机体</span><b id="hull-hp"></b> <strong id="armor"></strong></div>
+      <div><span>${l('机体', 'Hull')}</span><b id="hull-hp"></b> <strong id="armor"></strong></div>
       <div class="health-rail" id="hp-bars"></div>
     </div>
-    <div class="nv-rank"><span id="rank">改装 0</span><div><b id="xp"></b></div></div>
+    <div class="nv-rank"><span id="rank">${l('改装', 'Mods')} 0</span><div><b id="xp"></b></div></div>
     <section class="flight-log">${pages.radio(s.pilot, s.line)}</section>
    </aside>
    <div class="nv-arena">
-    <canvas aria-label="战机飞行区，拖动或方向键移动"></canvas>
+    <canvas aria-label="${l('战机飞行区，拖动或方向键移动', 'Flight zone. Drag or use arrow keys to move.')}"></canvas>
     <div class="route-progress"><i></i></div>
     <div id="boss-track" hidden><b></b><div><i></i></div></div>
     <div class="in-flight" id="signal"></div>
     <div class="first-hint">
-     <b>${i('Crosshair', 18)} 对准敌机，自动开火</b><p>拖动或方向键移动 · 青白光点避开敌弹</p>
+     <b>${i('Crosshair', 18)} ${l('对准敌机，自动开火', 'Guns fire automatically')}</b><p>${l('拖动或方向键移动 · 青白光点避开敌弹', matchMedia('(pointer:coarse)').matches ? 'Drag to move. Keep the cyan dot clear.' : 'Move with arrows or WASD. Protect the cyan dot.')}</p>
     </div>
     <div class="screen-link"></div>
    </div>
    <aside class="nv-right">
-    <div class="flight-obj"><small>任务目标</small><b id="objective"></b><span id="integrity"></span></div>
-    <div class="nv-drops"><div>${item(14)}<b id="rescue">0</b> 已救援</div><div>${item(15)}<b id="parts">0</b> 晶核</div></div>
-    ${btn('gear', `<small>机载配置 ${i('ChevronRight', 15)}</small><div id="loadout"></div>`, 'loadout')}
+    <div class="flight-obj"><small>${l('任务目标', 'Objective')}</small><b id="objective"></b><span id="integrity"></span></div>
+    <div class="nv-drops"><div>${item(14)}<b id="rescue">0</b> ${l('已救援', 'rescued')}</div><div>${item(15)}<b id="parts">0</b> ${l('晶核', 'crystals')}</div></div>
+    ${btn('gear', `<small>${l('机载配置', 'Loadout')} ${i('ChevronRight', 15)}</small><div id="loadout"></div>`, 'loadout')}
     ${keyButtons()}
    </aside>
   </section>`
@@ -169,14 +169,14 @@ async function fly(fresh = false) {
   leave()
   screen = 'loading'
   const id = serial
-  app.innerHTML = `<div class="loading"><div class="line-load"></div><p>正在校准航线</p></div>`
+  app.innerHTML = `<div class="loading"><div class="line-load"></div><p>${l('正在校准航线', 'Plotting course…')}</p></div>`
   let art
   try {
     art = await assets()
   } catch (err) {
     if (!(err instanceof DOMException && err.name === 'EncodingError')) throw err
     if (serial === id)
-      app.innerHTML = `<section class="loading"><p>航线未载入，请检查网络</p>${primary('resume', '重试', 'RotateCcw')}${btn('title', '返回', 'plain')}</section>`
+      app.innerHTML = `<section class="loading"><p>${l('航线未载入，请检查网络', 'Couldn’t load the sector. Check your connection.')}</p>${primary('resume', l('重试', 'Retry'), 'RotateCcw')}${btn('title', l('返回', 'Back'), 'plain')}</section>`
     return
   }
   if (serial !== id) return
@@ -225,16 +225,16 @@ function hud() {
     s = stages[tier(b)],
     boss = b.enemies.find(isBoss)
   txt('#score', pages.score(b.score))
-  txt('#combo', b.chain > 1 ? b.chain + ' 连击' : '')
+  txt('#combo', b.chain > 1 ? b.chain + l(' 连击', '× combo') : '')
   txt('#hull-hp', pl.hp + ' / ' + pl.max)
-  txt('#armor', pl.shield ? '护盾 ×' + pl.shield : '')
+  txt('#armor', pl.shield ? l('护盾 ×', 'Shield ×') + pl.shield : '')
   const bar = q('#hp-bars')
   mark(
     '#hp-bars',
     Array.from({ length: pl.max }, (_, j) => `<b class="${pl.hp > j ? 'active' : ''}"></b>`).join(''),
   )
   bar.classList.toggle('danger', pl.hp <= 2)
-  txt('#rank', '改装 ' + b.level)
+  txt('#rank', l('改装 ', 'Mods ') + b.level)
   q('#xp').style.width = Math.min(100, (b.xp / nextLevel(b)) * 100) + '%'
   txt('#rescue', b.rescued)
   txt('#parts', b.parts)
@@ -247,9 +247,15 @@ function hud() {
   )
   txt(
     '#objective',
-    mode === 2 ? '已突破 ' + b.sector + ' 区' : goals[s.goal] + ' ' + goalValue(b) + '/' + s.need,
+    b.mode === 0 && b.stage === 0 && !b.rescued && b.loot.some((v) => v.kind === 2)
+      ? l('靠近绿圈救生舱', 'Fly into the green ring')
+      : mode === 2
+        ? en
+          ? count(b.sector, 'sector') + ' cleared'
+          : '已突破 ' + b.sector + ' 区'
+        : goals[s.goal] + ' ' + goalValue(b) + '/' + s.need,
   )
-  txt('#integrity', '机体受损 ' + b.taken + ' 次')
+  txt('#integrity', en ? count(b.taken, 'hit') + ' taken' : '机体受损 ' + b.taken + ' 次')
   q('.route-progress i').style.width = Math.min(100, (b.clock / sim.schedule.at) * 100) + '%'
   q('#boss-track').hidden = !boss
   if (boss) {
@@ -331,14 +337,14 @@ function pause() {
   const b = sim.b,
     s = stages[tier(b)]
   modal(
-    '暂停飞行',
+    l('暂停飞行', 'Pause'),
     `<div class="pause-sector" style="background-image:linear-gradient(90deg,#0c1c38,#07142b33),url(${skies[Math.floor(tier(b) / 3)]}.webp)">
-  <small>${modes[mode]}　·　${Math.floor(b.clock)} 秒</small><h3>${s.name}</h3>
-  <p>${goals[s.goal]} ${goalValue(b)} / ${s.need} · 机体受损 ${b.taken} 次</p>
+  <small>${modes[mode]}　·　${Math.floor(b.clock)}${l(' 秒', 's')}</small><h3>${s.name}</h3>
+  <p>${goals[s.goal]} ${goalValue(b)} / ${s.need} · ${en ? count(b.taken, 'hit') + ' taken' : '机体受损 ' + b.taken + ' 次'}</p>
  </div>
  ${pages.radio(s.pilot, s.line)}
- <div class="nv-menu">${primary('cancel', '继续飞行', 'Play')}${group('gear', '当前配置', 'Layers')}${group('hangar', '保存并返回机库', 'Rocket')}${group('restart', '重新出击', 'RotateCcw')}</div>
- <div class="tools">${help()}${settings()}${tool('title', 'House', '返回主界面')}</div>`,
+ <div class="nv-menu">${primary('cancel', l('继续飞行', 'Resume'), 'Play')}${group('gear', l('当前配置', 'Loadout'), 'Layers')}${group('hangar', l('保存并返回机库', 'Save & return to hangar'), 'Rocket')}${group('restart', l('重新出击', 'Restart flight'), 'RotateCcw')}</div>
+ <div class="tools">${help()}${settings()}${tool('title', 'House', l('返回主界面', 'Title screen'))}</div>`,
     'compact',
     () => {
       close()
@@ -434,8 +440,10 @@ function wire() {
   }
 }
 const keyDirection = () => {
-  input.x = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'))
-  input.y = Number(keys.has('ArrowDown')) - Number(keys.has('ArrowUp'))
+  input.x =
+    Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA'))
+  input.y =
+    Number(keys.has('ArrowDown') || keys.has('KeyS')) - Number(keys.has('ArrowUp') || keys.has('KeyW'))
   input.precise = keys.has('ShiftRight') || keys.has('ShiftLeft')
 }
 window.addEventListener('keyup', (e) => {
@@ -465,7 +473,11 @@ function task(act: string, value: string) {
     case 'train':
       if (!invest(p, n)) {
         fx('deny')
-        toast('还差 ' + (labCost(p.lab[n]) - p.parts) + ' 晶核')
+        toast(
+          en
+            ? 'You need ' + count(labCost(p.lab[n]) - p.parts, 'more crystal') + '.'
+            : '还差 ' + (labCost(p.lab[n]) - p.parts) + ' 晶核',
+        )
         return
       }
       disk.write()
@@ -474,7 +486,12 @@ function task(act: string, value: string) {
       if (screen === 'hangar') pages.hangar(p, stage, hull, mode)
       return
     case 'respec':
-      confirmChoice('回收研发', '所有晶核全额返还，可重新选择研发方向。', 'reset-lab', '确认回收')
+      confirmChoice(
+        l('回收研发', 'Reset upgrades?'),
+        l('所有晶核全额返还，可重新选择研发方向。', 'Get all your crystals back and choose new upgrades.'),
+        'reset-lab',
+        l('确认回收', 'Reset'),
+      )
       return
     case 'reset-lab':
       resetLab(p)
@@ -539,7 +556,12 @@ function task(act: string, value: string) {
       pages.loadout(sim.b)
       return
     case 'restart':
-      confirmChoice('重新出击', '本次未结算的晶核和改装将清空。', 'retry', '重新起飞')
+      confirmChoice(
+        l('重新出击', 'Restart flight'),
+        l('本次未结算的晶核和改装将清空。', 'You’ll lose the crystals and mods from this flight.'),
+        'retry',
+        l('重新起飞', 'Launch'),
+      )
       return
     case 'choose':
       if (select(sim.b, n)) {
@@ -565,11 +587,15 @@ function task(act: string, value: string) {
       }
       return
     case 'pulse':
-      if (!sim.power()) toast('脉冲尚未充能，擦弹或击破敌机可充能', 1250)
+      if (!sim.power())
+        toast(
+          l('脉冲尚未充能，擦弹或击破敌机可充能', 'Graze bullets or destroy enemies to charge Pulse.'),
+          1250,
+        )
       else hud()
       return
     case 'jump':
-      if (!sim.jump()) toast('相位冷却中', 950)
+      if (!sim.jump()) toast(l('相位冷却中', 'Phase is recharging'), 950)
       else hud()
       return
   }
@@ -577,6 +603,14 @@ function task(act: string, value: string) {
 boot({
   action: task,
   saves: disk.manage,
+  languageView: () =>
+    screen === 'air'
+      ? disk.write()
+        ? 'air'
+        : false
+      : screen === 'hangar'
+        ? `hangar/${stage}/${mode}/${hull}`
+        : 'title',
   interrupt: () => {
     if (screen === 'air' && !isOpen()) pause()
     release()
@@ -590,7 +624,7 @@ boot({
   },
   key(e) {
     if (screen !== 'air') return
-    if (e.key.startsWith('Arrow') || e.key === 'Shift') {
+    if (e.key.startsWith('Arrow') || /^Key[WASD]$/.test(e.code) || e.key === 'Shift') {
       e.preventDefault()
       input.target = null
       keys.add(e.code)
@@ -602,4 +636,12 @@ boot({
     }
   },
 })
-home()
+const lastView = takeView()
+const hangarView = /^hangar\/(1[01]|[0-9])\/([0-3])\/([012])$/.exec(lastView)
+if (lastView === 'air' && p.saved) void fly()
+else if (hangarView) {
+  stage = Number(hangarView[1])
+  mode = Number(hangarView[2])
+  hull = Number(hangarView[3])
+  hangar()
+} else home()

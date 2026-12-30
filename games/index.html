@@ -3,26 +3,56 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10171b">
 <title>三境 · 游戏合集</title>
-<meta name="description" content="三款原创中文网页游戏，登城布阵、开铺行商、驾驶战机。电脑和手机都可以直接游玩。">
+<meta name="description" content="三款原创网页游戏，登城布阵、开铺行商、驾驶战机。电脑和手机都可以直接游玩。">
 <meta property="og:title" content="三境 · 游戏合集">
-<meta property="og:description" content="三款原创中文网页游戏，登城布阵、开铺行商、驾驶战机。电脑和手机都可以直接游玩。">
+<meta property="og:description" content="三款原创网页游戏，登城布阵、开铺行商、驾驶战机。电脑和手机都可以直接游玩。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yld10.github.io/games/">
-<meta property="og:image" content="https://yld10.github.io/games/ember/title.webp">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://yld10.github.io/games/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="烬关夜守、烟雨行商、星隼·逆轨">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://yld10.github.io/games/">
+<link rel="alternate" hreflang="en" href="https://yld10.github.io/games/en/">
+<link rel="alternate" hreflang="zh" href="https://yld10.github.io/games/?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://yld10.github.io/games/">
+<script>document.documentElement.lang=(function language() {
+  const explicit = new URLSearchParams(location.search).get('lang')
+  let saved
+  try {
+    saved = localStorage.getItem('sanjing.language')
+  } catch (e) {
+    if (!(e instanceof DOMException)) throw e
+  }
+  const prefs = [explicit, document.documentElement.lang === 'en' ? 'en' : null, saved]
+  const lang =
+    prefs.find((v) => v === 'en' || v === 'zh') ?? (/^zh\b/i.test(navigator.language) ? 'zh' : 'en')
+  return lang === 'en' ? 'en' : 'zh-CN'
+})();if(document.documentElement.lang!=='zh-CN'){
+document.title="Three Worlds · Arcade";
+document.querySelector('meta[name="description"]').content="Three games. Defend a mountain pass, grow a riverside town or fly a starfighter. Play free in your browser, on desktop or mobile."
+}</script>
 
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="style.css?v=cf12bb08b8c7">
-</head><body><header class="mast">
+<link rel="stylesheet" href="style.css?v=03106a7b4567">
+</head><body><div id="screen"><header class="mast">
   <div class="signature">
     <h1>三境</h1>
     <span class="seal">游</span><span class="volume">游 戏 合 集</span>
   </div>
-  <a class="old" href="../jiuzhou/?lang=zh"
-    >云阙剑歌 · 九州行
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-      <path d="M5 19 19 5M6 5h13v13" /></svg
-  ></a>
+  <div class="hub-actions">
+    <a class="old" href="../jiuzhou/?lang=zh"
+      >云阙剑歌 · 九州行
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M5 19 19 5M6 5h13v13" /></svg
+    ></a>
+    <a class="language" href="en/" lang="en" aria-label="Switch to English">English</a>
+  </div>
 </header>
 <nav class="portals" aria-label="选择游戏">
   <a class="portal flame" href="ember/"
@@ -53,7 +83,76 @@
     </div>
   </a>
 </nav>
+</div>
+<script>if(document.documentElement.lang!=='zh-CN')document.getElementById('screen').innerHTML="<header class=\"mast\">\n  <div class=\"signature\">\n    <h1>Three Worlds</h1>\n    <span class=\"volume\">ARCADE</span>\n  </div>\n  <div class=\"hub-actions\">\n    <a class=\"old\" href=\"../jiuzhou/?lang=en\" aria-label=\"Play Cloudspire · Nine Realms\"\n      >Cloudspire\n      <svg\n        aria-hidden=\"true\"\n        width=\"18\"\n        height=\"18\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.6\"\n      >\n        <path d=\"M5 19 19 5M6 5h13v13\" />\n      </svg>\n    </a>\n    <a class=\"language\" href=\"./?lang=zh\" lang=\"zh-CN\" aria-label=\"Switch to Chinese\">中文</a>\n  </div>\n</header>\n<nav class=\"portals\" aria-label=\"Choose a game\">\n  <a class=\"portal flame\" href=\"ember/en/\">\n    <img src=\"ember/title.webp\" alt=\"\" fetchpriority=\"high\" />\n    <div class=\"summary\">\n      <div class=\"tag\">01<span></span>Tower defense</div>\n      <h2>Emberwatch</h2>\n      <p>Six heroes. One last gate. Hold the pass until dawn.</p>\n      <div class=\"step\">Take command</div>\n    </div>\n  </a>\n  <a class=\"portal spring\" href=\"river/en/\">\n    <img src=\"river/title.webp\" alt=\"\" fetchpriority=\"high\" />\n    <div class=\"summary\">\n      <div class=\"tag\">02<span></span>Cozy town builder</div>\n      <h2>Silk &amp; Sails</h2>\n      <p>Grow tea, trade silk and bring a river town to life.</p>\n      <div class=\"step\">Open shop</div>\n    </div>\n  </a>\n  <a class=\"portal blue\" href=\"nova/en/\">\n    <img src=\"nova/title.webp\" alt=\"\" fetchpriority=\"high\" />\n    <div class=\"summary\">\n      <div class=\"tag\">03<span></span>Arcade shooter</div>\n      <h2>Starfalcon</h2>\n      <p>Weave through enemy fire. Bring the lost crews home.</p>\n      <div class=\"step\">Suit up</div>\n    </div>\n  </a>\n</nav>\n";
+{
+  const english = document.documentElement.lang === 'en'
+  const forceChinese = new URLSearchParams(location.search).get('lang') === 'zh'
+  const portals = Array.from(document.querySelectorAll('.portal'), (link) => {
+    const href = link.getAttribute('href') + (forceChinese ? '?lang=zh' : '')
+    const action = link.querySelector('.step')
+    return { link, href, game: href.split('/')[0], action, original: action.textContent }
+  })
+  document.querySelector('.language').addEventListener('click', () => {
+    try {
+      localStorage.setItem('sanjing.language', english ? 'zh' : 'en')
+    } catch (e) {
+      if (!(e instanceof DOMException)) throw e
+    }
+  })
+  const worker = navigator.serviceWorker
+  function renderLibrary(games) {
+    const online = navigator.onLine
+    document.querySelector('.old').hidden = !online
+    for (const { link, href, game, action, original } of portals) {
+      if (online || games.includes(game)) {
+        link.setAttribute('href', href)
+        link.removeAttribute('aria-disabled')
+        action.textContent = online ? original : english ? 'Play offline' : '离线游玩'
+      } else {
+        link.removeAttribute('href')
+        link.setAttribute('aria-disabled', 'true')
+        action.textContent = english ? 'Connect to play' : '联网后可玩'
+      }
+    }
+  }
+  function refreshLibrary() {
+    renderLibrary([])
+    if (!navigator.onLine) worker?.controller?.postMessage('library')
+  }
+  worker?.addEventListener('message', (e) => {
+    if (e.source === worker.controller && Array.isArray(e.data?.installed)) renderLibrary(e.data.installed)
+  })
+  worker?.addEventListener('controllerchange', refreshLibrary)
+  window.addEventListener('online', refreshLibrary)
+  window.addEventListener('offline', refreshLibrary)
+  window.addEventListener('pageshow', refreshLibrary)
+  refreshLibrary()
+}
 
+</script>
 <noscript>请在浏览器中启用 JavaScript 以游玩。</noscript>
-<script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async()=>{const reg=await navigator.serviceWorker.ready;reg.active.postMessage('hub')}).catch(e=>console.warn('Offline cache',e)))</script>
+<script>if('serviceWorker' in navigator)(function prepareOffline() {
+  const worker = navigator.serviceWorker
+  const game = document.documentElement.dataset.game
+  const url = new URL((game === 'hub' ? '' : '../') + 'sw.js', document.baseURI)
+  const request = () => worker.controller?.postMessage(game)
+  async function start() {
+    try {
+      const reg = await worker.register(url, { updateViaCache: 'none' })
+      const next = reg.installing || reg.waiting
+      if (next) {
+        next.addEventListener('statechange', () => {
+          if (next.state === 'redundant') document.dispatchEvent(new Event('offline-incomplete'))
+        })
+      } else request()
+    } catch (error) {
+      if (worker.controller) request()
+      else console.warn('Offline copy unavailable', error)
+    }
+  }
+  worker.addEventListener('controllerchange', request)
+  document.addEventListener('offline-retry', start)
+  window.addEventListener('load', start)
+})()</script>
 </body></html>

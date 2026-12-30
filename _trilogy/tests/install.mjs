@@ -13,7 +13,7 @@ await browse(async (browser, host) => {
     assert.deepEqual(result.errors, [])
     const raw = JSON.parse(result.data)
     const id = new URL(raw.id, result.url).href
-    assert.equal(new URL(raw.start_url, result.url).href, host + game + '/')
+    assert.equal(new URL(raw.start_url, result.url).href, host + game + (raw.lang === 'en' ? '/en/' : '/'))
     assert.equal(new URL(raw.scope, result.url).href, id)
     ids.add(id)
     const sizes = await p.evaluate(
@@ -36,10 +36,13 @@ await browse(async (browser, host) => {
     ])
     const install = await client.send('Page.getInstallabilityErrors')
     await click('options')
-    await p.locator('#offline').filter({ hasText: '可离线游玩' }).waitFor({ timeout: 90000 })
+    await p
+      .locator('#offline')
+      .filter({ hasText: /可离线游玩|Ready to play offline/ })
+      .waitFor({ timeout: 90000 })
     await click('help')
     await click('cancel')
-    assert.match(await button('offline').innerText(), /离线游玩/)
+    assert.match(await button('offline').innerText(), /离线游玩|Ready to play offline/)
     console.log(game, 'manifest, icons, offline copy complete', JSON.stringify(install))
     await client.detach()
     await finish()

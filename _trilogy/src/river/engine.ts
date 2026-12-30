@@ -1,6 +1,18 @@
+import { l, en } from '../common/locale'
 import * as z from 'zod'
 import { clamp, rng, sample } from '../common/math'
-import { festivals, buildings, chapters, goods, ports, tales, seasons, value, type Bundle } from './world'
+import {
+  original,
+  festivals,
+  buildings,
+  chapters,
+  goods,
+  ports,
+  tales,
+  seasons,
+  value,
+  type Bundle,
+} from './world'
 export * from './world'
 const int = z.int().nonnegative()
 const building = z.object({ kind: int.max(17), rank: int.min(1).max(3), active: z.boolean() })
@@ -63,7 +75,10 @@ export type Trip = z.infer<typeof voyage>
 export type Building = z.infer<typeof building>
 export const year = (day: number) => Math.floor((day - 1) / 40) + 1
 export const season = (day: number) => Math.floor((day - 1) / 10) % 4
-export const date = (day: number) => `${year(day)} 年 · ${seasons[season(day)]} ${((day - 1) % 10) + 1} 日`
+export const date = (day: number) =>
+  en ? `Y${year(day)} · ${seasons[season(day)]} ${((day - 1) % 10) + 1}` : savedDate(day)
+const savedDate = (day: number) =>
+  `${year(day)} 年 · ${original.seasons[season(day)]} ${((day - 1) % 10) + 1} 日`
 export const weather = (t: Town, d = t.day) => (d === 1 ? 0 : Math.floor(rng(t.seed + 443 * d)() * 5))
 export const entries = (bag: Bundle) =>
   Object.entries(bag)
@@ -84,11 +99,13 @@ export const hands = (t: Town) => population(t) - employed(t)
 export const missing = (bag: number[], cost: Bundle) =>
   entries(cost)
     .filter(([id, n]) => n > bag[id])
-    .map(([id, n]) => `${goods[id]}少 ${n - bag[id]}`)
-    .join('、')
-export const cash = (n: number) => n.toLocaleString('zh-CN')
+    .map(([id, n]) =>
+      en ? `Need ${n - bag[id]} more ${goods[id].toLowerCase()}` : `${goods[id]}少 ${n - bag[id]}`,
+    )
+    .join(l('、', ', '))
+export const cash = (n: number) => n.toLocaleString(l('zh-CN', 'en-US'))
 export function record(t: Town, line: string) {
-  t.records.unshift(date(t.day) + '　' + line)
+  t.records.unshift(savedDate(t.day) + '　' + line)
   t.records.splice(24)
 }
 function transfer(bag: number[], items: Bundle, sign = 1) {
@@ -144,38 +161,42 @@ export function initial(seed = Math.floor(Math.random() * 100000)): Game {
     history: [],
   }
 }
-export const bodyText = (c: Bundle) =>
+const bodyText = (c: Bundle) =>
   entries(c)
-    .map(([id, n]) => goods[id] + ' ×' + n)
+    .map(([id, n]) => original.goods[id] + ' ×' + n)
     .join('、')
 export function buildIssue(t: Town, kind: number) {
   const def = buildings[kind]
-  if (def.unique && has(t, kind)) return '镇上已有' + def.name
-  if (t.rep < def.rep) return '还需 ' + (def.rep - t.rep) + ' 声望'
-  if (hands(t) < def.workers) return '人手不足，可增建民居或暂停其他工坊'
+  if (def.unique && has(t, kind)) return l('镇上已有', 'Already built · ') + def.name
+  if (t.rep < def.rep) return l('还需 ', 'Need ') + (def.rep - t.rep) + l(' 声望', ' more renown')
+  if (hands(t) < def.workers)
+    return l(
+      '人手不足，可增建民居或暂停其他工坊',
+      'Need more workers. Build a Cottage or pause another workshop.',
+    )
   return missing(t.bag, paid(kind))
 }
 export function construct(t: Town, plot: number, kind: number) {
-  if (t.land[plot]) return '这片地上已有建筑'
+  if (t.land[plot]) return l('这片地上已有建筑', 'This plot is occupied.')
   const issue = buildIssue(t, kind)
   if (issue) return issue
   transfer(t.bag, paid(kind), -1)
   t.land[plot] = { kind, rank: 1, active: true }
-  record(t, '建成' + buildings[kind].name)
+  record(t, '建成' + original.buildings[kind].name)
 }
 export function improve(t: Town, j: number) {
   const b = t.land[j]!
-  if (b.rank >= 3) return '已升至最高阶'
+  if (b.rank >= 3) return l('已升至最高阶', 'Already at max level.')
   const cost = paid(b.kind, b.rank + 1),
     issue = missing(t.bag, cost)
   if (issue) return issue
   transfer(t.bag, cost, -1)
   b.rank++
   t.rep += b.rank
-  record(t, buildings[b.kind].name + '升至 ' + b.rank + ' 阶')
+  record(t, original.buildings[b.kind].name + '升至 ' + b.rank + ' 阶')
 }
 export function move(t: Town, from: number, to: number) {
-  if (from === to) return '请选择另一块地'
+  if (from === to) return l('请选择另一块地', 'Choose a different plot.')
   ;[t.land[from], t.land[to]] = [t.land[to], t.land[from]]
 }
 export function recover(b: Building) {
@@ -189,18 +210,22 @@ export function recover(b: Building) {
 }
 export function remove(t: Town, j: number) {
   const b = t.land[j]!
-  if (b.kind === 0) return '行会不可拆除'
-  if (b.kind === 7 && t.trips.length > 0) return '商船还在外，请等返航再拆船坞'
-  if (b.kind === 9 && hands(t) < b.rank * 4) return '住户仍在当值，请先安排足够空房'
+  if (b.kind === 0) return l('行会不可拆除', 'The Guildhall must stay.')
+  if (b.kind === 7 && t.trips.length > 0)
+    return l('商船还在外，请等返航再拆船坞', 'Wait for all ships to return before removing the Shipyard.')
+  if (b.kind === 9 && hands(t) < b.rank * 4)
+    return l('住户仍在当值，请先安排足够空房', 'These residents are working. Make room for them first.')
   transfer(t.bag, recover(b))
   t.land[j] = null
-  record(t, '拆除' + buildings[b.kind].name)
+  record(t, '拆除' + original.buildings[b.kind].name)
 }
 export function toggle(t: Town, j: number) {
   const b = t.land[j]!,
     workers = buildings[b.kind].workers
-  if (!workers || [7, 15].includes(b.kind)) return '这处建筑常年开放'
-  if (!b.active && hands(t) < workers) return '人手不足，先增建民居'
+  if (!workers || [7, 15].includes(b.kind))
+    return l('这处建筑常年开放', 'This building stays open year-round.')
+  if (!b.active && hands(t) < workers)
+    return l('人手不足，先增建民居', 'Build a Cottage to attract more workers.')
   b.active = !b.active
 }
 export function prices(t: Town, id: number, day = t.day) {
@@ -222,7 +247,7 @@ export function trade(t: Town, id: number, n: number, buy: boolean) {
   record(
     t,
     (buy ? '购入' : '售出') +
-      goods[id] +
+      original.goods[id] +
       ' ×' +
       n +
       '，' +
@@ -248,16 +273,20 @@ export function quote(t: Town, port: number, item: number, n: number, fast: bool
 }
 export function sail(t: Town, port: number, item: number, n: number, fast: boolean) {
   const p = ports[port]
-  if (t.rep < p.rep) return '声望还差 ' + (p.rep - t.rep)
-  if (t.trips.length >= fleet(t)) return '商船已出港，等待返航或扩建船坞'
-  if (n > capacity(t)) return '货物超过了船舱容量'
+  if (t.rep < p.rep) return l('声望还差 ', 'More renown needed · ') + (p.rep - t.rep)
+  if (t.trips.length >= fleet(t))
+    return l(
+      '商船已出港，等待返航或扩建船坞',
+      'All ships are at sea. Wait for a return or expand the Shipyard.',
+    )
+  if (n > capacity(t)) return l('货物超过了船舱容量', 'That cargo won’t fit on one ship.')
   const { fee, unit: _, ...trip } = quote(t, port, item, n, fast)
   const cost = { 0: fee, [item]: n },
     issue = missing(t.bag, cost)
   if (issue) return issue
   transfer(t.bag, cost, -1)
   t.trips.push({ ...trip, id: t.boatId++ })
-  record(t, '启航前往' + p.name + '，载' + goods[item] + ' ×' + n)
+  record(t, '启航前往' + original.ports[port].name + '，载' + original.goods[item] + ' ×' + n)
 }
 export function requests(t: Town) {
   const r = rng(t.seed + 83481 * t.day)
@@ -279,7 +308,7 @@ export function requests(t: Town) {
   })
 }
 export function fulfill(t: Town, j: number) {
-  if (t.jobs[j]) return '今天这份委托已交付'
+  if (t.jobs[j]) return l('今天这份委托已交付', 'You’ve already filled this order.')
   const r = requests(t)[j],
     issue = missing(t.bag, r.cost)
   if (issue) return issue
@@ -293,7 +322,7 @@ export function fulfill(t: Town, j: number) {
   record(t, '交付' + bodyText(r.cost) + '，得 ' + r.reward + ' 文')
 }
 export function eventChoice(t: Town, j: number) {
-  const event = tales[t.event!],
+  const event = original.tales[t.event!],
     choice = event.choices[j]
   const issue = missing(t.bag, choice[1])
   if (issue) return issue
@@ -371,8 +400,8 @@ export function chapterGoal(t: Town) {
   return !!achieved[t.chapter]
 }
 export function claim(t: Town) {
-  if (!chapterGoal(t)) return '尚未达成本章目标'
-  const [name, , , gold, wood] = chapters[t.chapter++]
+  if (!chapterGoal(t)) return l('尚未达成本章目标', 'Finish this chapter’s goal first.')
+  const [name, , , gold, wood] = original.chapters[t.chapter++]
   t.bag[0] += gold
   t.bag[1] += wood
   t.rep += 2
@@ -390,20 +419,20 @@ export function rating(t: Town) {
     points,
     title:
       points >= 6500
-        ? '烟雨名家'
+        ? l('烟雨名家', 'Merchant Legend')
         : points >= 3500
-          ? '六埠巨擘'
+          ? l('六埠巨擘', 'Master of Six Ports')
           : points >= 1600
-            ? '四方商贾'
+            ? l('四方商贾', 'River Trader')
             : points >= 650
-              ? '春汀掌柜'
-              : '街头小贩',
+              ? l('春汀掌柜', 'Shopkeeper')
+              : l('街头小贩', 'Market Vendor'),
   }
 }
 export function advance(g: Game) {
   const t = g.town,
     plan = forecast(t)
-  if (t.event !== null) return '请先处理今日见闻'
+  if (t.event !== null) return l('请先处理今日见闻', 'Resolve today’s story first.')
   for (const j of plan.jobs) if (!j.issue) t.made[t.land[j.index]!.kind]++
   for (const v of plan.returns) {
     t.visits[v.port]++
@@ -415,7 +444,7 @@ export function advance(g: Game) {
   t.rep += plan.reputation
   record(
     t,
-    `收市 · 钱 ${plan.diff[0] >= 0 ? '+' : ''}${plan.diff[0]} 文，声望 +${plan.reputation}${plan.returns.length ? '，' + plan.returns.map((v) => ports[v.port].name).join('、') + '归船' : ''}`,
+    `收市 · 钱 ${plan.diff[0] >= 0 ? '+' : ''}${plan.diff[0]} 文，声望 +${plan.reputation}${plan.returns.length ? '，' + plan.returns.map((v) => original.ports[v.port].name).join('、') + '归船' : ''}`,
   )
   t.trips = t.trips.filter((v) => v.due > t.day + 1)
   if (t.day % 40 === 0) t.best = Math.max(t.best, rating(t).points)
@@ -511,12 +540,13 @@ export function contribution(t: Town) {
   return { need, cost, goal }
 }
 export function pledge(t: Town) {
-  if (t.celebrated) return '今年这场庆典已经办过了'
+  if (t.celebrated) return l('今年这场庆典已经办过了', 'You’ve held this festival for the year.')
   const { need, cost, goal } = contribution(t)
-  if (!entries(cost).length) return '仓中暂无可送交的货物'
+  if (!entries(cost).length)
+    return l('仓中暂无可送交的货物', 'You don’t have any of the supplies we still need.')
   transfer(t.bag, cost, -1)
   transfer(t.pledged, cost)
-  record(t, goal.name + ' · 送交 ' + bodyText(cost))
+  record(t, original.festivals[season(t.day)].name + ' · 送交 ' + bodyText(cost))
   if (!missing(t.pledged, need)) {
     const k = season(t.day)
     t.celebrated = true
@@ -525,6 +555,6 @@ export function pledge(t: Town) {
     t.turnover += goal.gold
     t.rep += 6
     t.friends[goal.npc] += 2
-    record(t, '举办' + goal.name + '，获赠' + goal.landmark)
+    record(t, '举办' + original.festivals[k].name + '，获赠' + original.festivals[k].landmark)
   }
 }

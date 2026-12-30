@@ -21,7 +21,7 @@ await browse(async (browser, host) => {
   await click('options')
   await click('saves')
   assert.equal(await p.locator('[data-a="import"]').count(), 0)
-  assert.match(await p.locator('dialog').innerText(), /其他页面/)
+  assert.match(await p.locator('dialog').innerText(), /其他页面|newer save exists in another tab/)
   assert.deepEqual(await original(), v2)
   console.log('second tab made progress, older tab still has export but cannot overwrite')
   await newTab.close()

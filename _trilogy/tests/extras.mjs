@@ -11,11 +11,11 @@ await browse(async (browser, host) => {
       await click('appoint:2')
       await click('first')
       await button('power:0').waitFor()
-      assert.match(await button('power:0').innerText(), /箭雨/)
+      assert.match(await button('power:0').innerText(), /箭雨|Volley/)
       await click('pause')
       await click('commanders')
       await click('appoint:1')
-      assert.match(await button('power:0').innerText(), /撼地/)
+      assert.match(await button('power:0').innerText(), /撼地|Quake/)
       await click('guard:1')
       await click('slot:0')
       await snap('marshal')
@@ -24,7 +24,7 @@ await browse(async (browser, host) => {
       await click('commanders')
       await click('appoint:2')
       await click('cancel')
-      assert.match(await button('power:0').innerText(), /撼地/)
+      assert.match(await button('power:0').innerText(), /撼地|Quake/)
       await finish()
     }
     {

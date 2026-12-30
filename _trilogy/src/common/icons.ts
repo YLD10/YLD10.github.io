@@ -1,5 +1,6 @@
 import {
   X,
+  Languages,
   ArrowLeft,
   ArrowRight,
   ChevronRight,
@@ -83,6 +84,7 @@ import {
 } from 'lucide'
 const icons = {
   X,
+  Languages,
   ArrowLeft,
   ArrowRight,
   ChevronRight,

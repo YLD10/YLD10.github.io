@@ -38,7 +38,7 @@ await browse(async (browser, host) => {
     await touch('touchEnd')
     await p.locator('.jump:not(.ready)').waitFor()
     assert.ok(!(await ready()))
-    assert.ok(!(await p.locator('#note').innerText()).includes('冷却'))
+    assert.doesNotMatch(await p.locator('#note').innerText(), /冷却|recharging/)
     console.log('touch', size, 'move-away, cancel, two-finger activation OK')
     await cd.detach()
     await finish()

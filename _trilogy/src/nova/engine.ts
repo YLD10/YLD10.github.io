@@ -1,3 +1,4 @@
+import { l } from '../common/locale'
 import * as z from 'zod'
 import { clamp, dist, TAU, sample, rng, type Point } from '../common/math'
 import { HEIGHT, WIDTH, hulls, stages, chart, links, enemyTypes, type Flight } from './world'
@@ -420,7 +421,11 @@ export class FlightSim {
     p.inv = 1.72
     b.bullets = b.bullets.filter((a) => dist(a, p) > 113)
     this.charge(9)
-    this.emit({ type: 'hit', pos: p, text: p.hp === 1 ? '机体危急' : '防线受损' })
+    this.emit({
+      type: 'hit',
+      pos: p,
+      text: p.hp === 1 ? l('机体危急', 'Hull critical') : l('防线受损', 'Hit'),
+    })
     if (p.hp <= 0) b.phase = 'crash'
   }
   private fan(
@@ -455,7 +460,7 @@ export class FlightSim {
   }
   private beam(x: number, y = 0, width = 50) {
     this.b.rays.push({ x, y, width, age: 0, duration: this.b.mode === 1 ? 0.98 : 1.32 })
-    this.emit({ type: 'warning', pos: { x, y }, text: '轨道炮锁定' })
+    this.emit({ type: 'warning', pos: { x, y }, text: l('轨道炮锁定', 'Railgun locked') })
   }
   private strike(v: Enemy) {
     const b = this.b,
@@ -531,7 +536,7 @@ export class FlightSim {
       if (v.hp <= v.max * 0.5 && !v.phase) {
         v.phase = 1
         v.fire = 0.69
-        this.emit({ type: 'boss', pos: v, text: '敌舰核心过载' })
+        this.emit({ type: 'boss', pos: v, text: l('敌舰核心过载', 'Core overload') })
       }
     } else {
       if (v.path !== 2 || age < 3.05 || age > 7.25) v.y += v.vy * motion
@@ -661,7 +666,7 @@ export class FlightSim {
       if (p.repair <= 0) {
         p.shield++
         p.repair = 14
-        this.emit({ type: 'heal', pos: p, text: '护盾重构' })
+        this.emit({ type: 'heal', pos: p, text: l('护盾重构', 'Shield restored') })
       }
     }
     if (p.cannon <= 0) this.shoot()
@@ -748,7 +753,13 @@ export class FlightSim {
         p.boost = 3
         this.charge(6)
       }
-      this.emit({ type: 'loot', pos: v, text: ['', '维修补给', '救援成功', '火力超频'][v.kind] })
+      this.emit({
+        type: 'loot',
+        pos: v,
+        text: ['', l('维修补给', 'Repair'), l('救援成功', 'Crew rescued'), l('火力超频', 'Overdrive')][
+          v.kind
+        ],
+      })
       v.y = 2000
     }
     b.loot = b.loot.filter((v) => v.y < HEIGHT + 50)
@@ -787,7 +798,11 @@ export class FlightSim {
         b.boss = true
         const boss = stages[stage].boss
         this.spawn({ x: WIDTH / 2, time: 0, kind: boss, path: 0, offset: 0 })
-        this.emit({ type: 'boss', pos: center, text: '首领接近 · ' + enemyTypes[boss].name })
+        this.emit({
+          type: 'boss',
+          pos: center,
+          text: l('首领接近 · ', 'Incoming · ') + enemyTypes[boss].name,
+        })
       }
     }
     this.pilot(dt, input)
@@ -819,7 +834,7 @@ export class FlightSim {
       b.rays = []
       b.player.hp = Math.min(b.player.max, b.player.hp + 2)
       this.schedule = chart(tier(b), b.sector, b.mode, b.seed)
-      this.emit({ type: 'radio', pos: center, text: '进入下一段航区' })
+      this.emit({ type: 'radio', pos: center, text: l('进入下一段航区', 'New sector') })
     }
     b.xp += dt * 1.28
     if (b.xp >= nextLevel(b) && b.level < (b.mode === 2 ? 36 : 5)) {
