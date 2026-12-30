@@ -39,7 +39,8 @@ await browse(async (browser, host) => {
       await p.locator('.ep-result').waitFor({ timeout: 26000 })
       await snap('won')
     }
-    console.log('wave', w + 1, (await read()).run?.life)
+    const profile = await read()
+    console.log('wave', w + 1, profile.run ? 'gate HP ' + profile.run.life : 'stars ' + profile.stars[0])
   }
   const save = await read()
   assert.equal(save.stars[0], 3)

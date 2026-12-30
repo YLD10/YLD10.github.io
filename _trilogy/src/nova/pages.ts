@@ -267,9 +267,9 @@ export function result(b: Run, parts: number, end: () => void) {
         : l('信号中断', 'Signal lost'),
     `<div class="nv-tally"><div class="galaxy">${medals}<h3>${score(b.score)}</h3><small>${modes[b.mode]}　/　${s.name}${b.mode === 2 ? (en ? ' · ' + count(b.sector, 'sector') + ' cleared' : ' · 通过 ' + b.sector + ' 区') : ''}</small></div>
   <div class="nv-counts">${[
-    [l('击破', 'Kills'), b.kills],
-    [l('救援', 'Rescues'), b.rescued],
-    [l('擦弹', 'Grazes'), b.grazes],
+    [l('击破', b.kills === 1 ? 'Kill' : 'Kills'), b.kills],
+    [l('救援', b.rescued === 1 ? 'Rescue' : 'Rescues'), b.rescued],
+    [l('擦弹', b.grazes === 1 ? 'Graze' : 'Grazes'), b.grazes],
     [l('最高连击', 'Best combo'), b.peak],
   ]
     .map(([str, n]) => `<div>${n}<small>${str}</small></div>`)

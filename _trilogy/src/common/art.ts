@@ -17,6 +17,42 @@ export function bitmap(url: string) {
   }
   return sources.get(url)!
 }
+// CSS can request a decoded image again when a service worker takes control mid-load.
+// Keep one local URL for each panel background for the lifetime of the document.
+const backgrounds = new Map<string, Promise<void>>()
+export function panelArt(name: string) {
+  const file = name + '.webp'
+  if (location.protocol === 'file:') return bitmap(file)
+  if (!backgrounds.has(name)) {
+    backgrounds.set(
+      name,
+      loadPanel(name, file).catch((error) => {
+        backgrounds.delete(name)
+        throw error
+      }),
+    )
+  }
+  return backgrounds.get(name)!
+}
+async function loadPanel(name: string, file: string) {
+  let blob: Blob
+  try {
+    const response = await fetch(file)
+    if (!response.ok) throw new DOMException(file + ' HTTP ' + response.status, 'EncodingError')
+    blob = await response.blob()
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error
+    throw new DOMException(file + ': ' + error.message, 'EncodingError')
+  }
+  const url = URL.createObjectURL(blob)
+  try {
+    await bitmap(url)
+    document.documentElement.style.setProperty('--art-' + name, `url("${url}")`)
+  } catch (error) {
+    URL.revokeObjectURL(url)
+    throw error
+  }
+}
 export async function sheet(name: string, frames: number[][]): Promise<Atlas> {
   return { image: await bitmap(name + '.webp'), frames }
 }

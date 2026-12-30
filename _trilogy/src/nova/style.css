@@ -356,7 +356,7 @@ h4 {
 .pilot {
   width: 61px;
   aspect-ratio: 1;
-  background: url(pilots.webp) 0 0/300% 200%;
+  background: var(--art-pilots, url(pilots.webp)) 0 0/300% 200%;
   clip-path: var(--cut);
   flex-shrink: 0;
   border: 1px solid #b9eefe91;

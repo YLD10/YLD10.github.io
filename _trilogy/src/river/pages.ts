@@ -335,7 +335,7 @@ export function manage(t: Town, j: number, replace = false) {
  ${b.rank < 3 ? `<div>${l('升阶', 'Upgrade')}<span>${pack(cost)}<br><small>${problem || l('升阶不增加用工，声望 +', 'No extra workers. Renown +') + (b.rank + 1)}</small></span></div>` : ''}
  </div>
  <div class="r-manage">${group('move', l('迁移', 'Move'), 'Move')}${d.workers && ![7, 15].includes(k) ? group('halt', b.active ? l('歇业', 'Pause') : l('复工', 'Resume'), b.active ? 'Pause' : 'Play') : ''}${k ? group('remove', l('拆除', 'Remove'), 'Trash2') : ''}</div>
- <footer class="dialog-actions">${btn('market', l('市集', 'Market'), 'plain')}${b.rank < 3 ? primary('improve', l('升阶', 'Upgrade'), 'ChevronsUp') : primary('cancel', l('完成', 'Done'), 'Check')}</footer>`,
+ <footer class="dialog-actions">${btn('market', l('市集', 'Market'), 'plain')}${b.rank < 3 ? primary('improve', l('升阶', 'Upgrade'), 'ChevronsUp', !!problem) : primary('cancel', l('完成', 'Done'), 'Check')}</footer>`,
     'compact',
     close,
     replace,
@@ -350,11 +350,11 @@ export function market(t: Town, id: number, n: number, buy: boolean, replace = f
   const delta = price.trend
   modal(
     l('春汀市集', 'Market'),
-    `<div class="r-wallet">${unit(0, t.bag[0])} <small>${l('今日卖价随行就市', 'Daily sell prices')}</small></div>
+    `<div class="r-wallet">${unit(0, t.bag[0])} <small>${l('今日卖价随行就市', 'Today’s sell prices')}</small></div>
   <div class="r-market">${goods.map((name, j) => (j ? btn('item:' + j, `${commodity(j)}<b>${name}</b><small>${en ? '×' + briefNumber(t.bag[j]) : '存 ' + t.bag[j]}</small><em>${en ? count(prices(t, j).sale, 'coin') : prices(t, j).sale + ' 文'}</em>`, id === j ? 'selected' : '') : '')).join('')}</div>
   <div class="r-cart">${tabs('trade-mode', [l('售出', 'Sell'), l('买入', 'Buy')], +buy)}
    <div class="r-quantity"><div><b>${goods[id]} · ${en ? count(rate, 'coin') : rate + ' 文'}</b>${en ? `<small>In stock · ${cash(t.bag[id])}</small>` : ''}<small>${en ? (delta === 0 ? 'At the usual price' : `${count(Math.abs(delta), 'coin')} ${delta > 0 ? 'above' : 'below'} usual`) : '卖价较平日 ' + (delta === 0 ? '持平' : gain(delta) + ' 文')}</small></div>${stepper(n, limit)}</div>
-   <footer class="dialog-actions">${issue ? `<span class="danger">${issue}</span>` : `<span>${buy ? l('支出', 'Pay') : l('入账', 'Receive')} <strong>${cash(rate * n)}</strong> ${l('文', rate * n === 1 ? 'coin' : 'coins')}</span>`}${primary('trade', buy ? l('买入', 'Buy') : l('售出', 'Sell'), 'Coins')}</footer>
+   <footer class="dialog-actions">${issue ? `<span class="danger">${issue}</span>` : `<span>${buy ? l('支出', 'Pay') : l('入账', 'Receive')} <strong>${cash(rate * n)}</strong> ${l('文', rate * n === 1 ? 'coin' : 'coins')}</span>`}${primary('trade', buy ? l('买入', 'Buy') : l('售出', 'Sell'), 'Coins', !!issue)}</footer>
   </div>`,
     'wide market',
     close,
@@ -365,13 +365,13 @@ export function market(t: Town, id: number, n: number, buy: boolean, replace = f
 export function contracts(t: Town, replace = false) {
   modal(
     l('街坊委托', 'Local orders'),
-    `<p class="prose">${l('每次收市换一批订单。交付还可增加 1 点情谊。', 'New orders arrive each morning. Each delivery also earns one heart.')}</p><div class="r-orders">${requests(
+    `<p class="prose">${l('每次收市换一批订单。交付还可增加 1 点情谊。', 'New orders arrive each morning. Earn one heart with every delivery.')}</p><div class="r-orders">${requests(
       t,
     )
       .map(({ npc, id, line, cost, reward: amount, rep }, j) => {
         const problem = missing(t.bag, cost)
         return `<article>${face(npc)}<div><h3>${names[npc]} <small>${jobs[npc]}</small></h3><p>${orders[npc][line]}</p>
-    <div>${pack(cost)} ${t.jobs[j] ? '' : `<small>${l('持有', 'In stock')} ${t.bag[id]}</small>`}</div><div>${reward(amount, rep)}</div></div>
+    <div>${pack(cost)} ${t.jobs[j] ? '' : `<small>${l('持有', 'In stock')} ${cash(t.bag[id])}</small>`}</div><div>${reward(amount, rep)}</div></div>
     ${t.jobs[j] ? `<span class="positive">${i('Check')} ${l('已交付', 'Delivered')}</span>` : problem ? btn('shop-for:' + id, l('去采购', 'Get supplies'), 'plain') : primary('deliver:' + j, l('交付', 'Deliver'), 'Check')}</article>`
       })
       .join('')}</div>`,
@@ -390,7 +390,7 @@ export function news(t: Town) {
      const error = missing(t.bag, take)
      return btn(
        'choice:' + j,
-       `<h3>${name} ${i('ChevronRight', 17)}</h3><p>${entries(take).length ? l('花费 ', 'Cost · ') + pack(take) : l('无需花费', 'Free')}</p><p>${l('得到', 'Gain')} ${pack(give)} ${rep ? l('声望 +', 'Renown +') + rep : ''}</p>${error ? `<small class="danger">${error}</small>` : ''}`,
+       `<h3>${name} ${i('ChevronRight', 17)}</h3><p>${entries(take).length ? l('花费 ', 'Cost · ') + pack(take) : l('无需花费', 'No cost')}</p><p>${l('得到', 'Earn')} ${pack(give)} ${rep ? (en ? (entries(give).length ? 'and ' : '') + `<b>${rep}</b> renown` : '声望 +' + rep) : ''}</p>${error ? `<small class="danger">${error}</small>` : ''}`,
        '',
        error ? 'disabled' : '',
      )
@@ -407,7 +407,7 @@ export function closeMarket(t: Town) {
  ${f.reputation ? `<div>${i('Flower2', 19)} ${l('声望', 'Renown')} <b class="positive">+${f.reputation}</b></div>` : ''}</div>
  <div class="prose">
  ${blocked.map((v) => `<p class="danger">${buildings[t.land[v.index]!.kind].name} · ${v.issue}${l('，今日停产', '. No production today.')}</p>`).join('')}
- ${f.returns.map((v) => `<p>${en ? `Ship back from ${ports[v.port].name}. The total includes ${count(v.earning, 'coin')} from the voyage.` : `${ports[v.port].name}返航，货款 ${v.earning} 文已计入上方合计`}</p>`).join('')}
+ ${f.returns.map((v) => `<p>${en ? `Your ship returns from ${ports[v.port].name}. The total includes ${count(v.earning, 'coin')} from the voyage.` : `${ports[v.port].name}返航，货款 ${v.earning} 文已计入上方合计`}</p>`).join('')}
  <p><b>${l('明日', 'Tomorrow')} · ${sky[weather(t, t.day + 1)]}</b>　${weatherNotes[weather(t, t.day + 1)]}</p>
  ${t.day % 10 === 0 && !t.celebrated && t.pledged.some(Boolean) ? l('<p class="danger">今天是本季最后一天，庆典尚未办成。收市后已送交的材料无法退回。</p>', '<p class="danger">The season ends today. Supplies already contributed to the unfinished festival won’t carry over.</p>') : ''}<p>${l('今日委托将更新。收市后无法撤回今天的操作。', 'Today’s orders will expire. Once the day ends, you can’t undo today’s actions.')}</p></div>
  <footer class="dialog-actions">${btn('cancel', l('再逛逛', 'Keep trading'), 'plain')}${primary('next-day', l('确认收市', 'End day'), 'Moon')}</footer>`,
@@ -433,7 +433,9 @@ export function portsPage(t: Town, k: number, item: number, n: number, fast: boo
     max = Math.min(t.bag[item], capacity(t))
   const error =
     t.rep < target.rep
-      ? l('声望还差 ', 'More renown needed · ') + (target.rep - t.rep)
+      ? en
+        ? `Need ${target.rep - t.rep} more renown`
+        : '声望还差 ' + (target.rep - t.rep)
       : t.trips.length === fleet(t)
         ? l('所有商船都在途中', 'All ships are at sea')
         : missing(t.bag, { 0: route.fee, [item]: n })
@@ -453,13 +455,13 @@ export function portsPage(t: Town, k: number, item: number, n: number, fast: boo
      .join('')}
  </div>
  <div class="r-sail-detail">
- <div class="r-wallet"><b>${target.name}</b><span>${i('Ship', 17)} ${l('空船', 'Ships')} ${fleet(t) - t.trips.length} / ${fleet(t)}</span><span>${i('Package', 17)} ${l('舱容', 'Hold')} ${capacity(t)}</span></div>
+ <div class="r-wallet"><b>${target.name}</b><span>${i('Ship', 17)} ${l('空船', 'Idle')} ${fleet(t) - t.trips.length} / ${fleet(t)}</span><span>${i('Package', 17)} ${l('舱容', 'Hold')} ${capacity(t)}</span></div>
  <p class="muted">${target.line}</p>
  <div class="r-shipment">${target.items.map((id) => btn('cargo:' + id, `${unit(id, t.bag[id])} <small>${en ? count(quote(t, k, id, 1, fast).unit, 'coin') + ' each' : `每件 ${quote(t, k, id, 1, fast).unit} 文`}</small>`, id === item ? 'active' : '')).join('')}</div>
- <div class="r-quantity"><div><b>${l('装船', 'Load')} ${goods[item]}</b><small>${en ? 'Back in ' + count(current, 'day') : current + ' 天后返港'}</small></div>${stepper(n, max)}</div>
+ <div class="r-quantity"><div><b>${l('装船', 'Load')} ${en ? goods[item].toLowerCase() : goods[item]}</b><small>${en ? 'Back in ' + count(current, 'day') : current + ' 天后返港'}</small></div>${stepper(n, max)}</div>
  ${tabs('passage', [l('直航', 'Direct'), l('沿途摆摊 · 多一天', 'Trade stops · +1 day')], fast ? 0 : 1)}
  <div class="r-route-line">${en ? `Fee ${route.fee} · Sales ${cash(route.earning)} · Renown +${route.rep}` : `运费 ${route.fee} 文 · 回款 ${route.earning} 文 · 声望 +${route.rep}`}</div>
- <footer class="dialog-actions">${error ? `<small class="danger">${error}</small>` : `<b>${en ? 'Net ' + count(route.earning - route.fee, 'coin') : '到手 ' + (route.earning - route.fee) + ' 文'}</b>`}${primary('send', l('启航', 'Set sail'), 'Navigation')}</footer></div>
+ <footer class="dialog-actions">${error ? `<small class="danger">${error}</small>` : `<b>${en ? 'Net ' + count(route.earning - route.fee, 'coin') : '到手 ' + (route.earning - route.fee) + ' 文'}</b>`}${primary('send', l('启航', 'Set sail'), 'Navigation', !!error)}</footer></div>
  ${t.trips.length ? `<div class="r-trips">${t.trips.map((v) => `<div>${boatIcon(1)} <b>${ports[v.port].name}</b> <span>${goods[v.item]} ×${v.qty} · ${en ? count(v.due - t.day, 'day') + ' left' : '余 ' + (v.due - t.day) + ' 天'}</span><strong>${en ? count(v.earning, 'coin') : v.earning + ' 文'}</strong></div>`).join('')}</div>` : ''}
  `,
     'wide voyage',

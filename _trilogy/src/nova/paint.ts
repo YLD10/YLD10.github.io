@@ -1,4 +1,4 @@
-import { bitmap, sheet, draw, iconFrame, ellipse, glow, resolution, type Pen } from '../common/art'
+import { bitmap, panelArt, sheet, draw, iconFrame, ellipse, glow, resolution, type Pen } from '../common/art'
 import { clamp, TAU, rng, type Point } from '../common/math'
 import { reduced } from '../common/ui'
 import { fx } from '../common/audio'
@@ -26,11 +26,11 @@ export const item = (j: number) => iconFrame('modules', items, j)
 export const pilot = (j: number) =>
   `<span class="pilot" style="background-position:${(j % 3) * 50}% ${Math.floor(j / 3) * 100}%"></span>`
 export async function assets() {
-  const [ships, parts, ...sky] = await Promise.all([
+  const [ships, parts, sky] = await Promise.all([
     sheet('starships', atlas),
     sheet('modules', items),
-    ...skies.map((s) => bitmap(s + '.webp')),
-    bitmap('pilots.webp'),
+    Promise.all(skies.map((s) => bitmap(s + '.webp'))),
+    panelArt('pilots'),
   ])
   return { ships, parts, sky }
 }

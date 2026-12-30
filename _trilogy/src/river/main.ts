@@ -23,6 +23,8 @@ import {
   date,
   buildings,
   goods,
+  goodName,
+  cash,
   ports,
   chapters,
   letters,
@@ -499,7 +501,11 @@ function task(act: string, value: string) {
       doIt(
         (v) => trade(v, id, qty, buy),
         () => {
-          toast((buy ? l('买入', 'Bought ') : l('售出', 'Sold ')) + goods[id] + ' ×' + qty)
+          toast(
+            en
+              ? `${buy ? 'Bought' : 'Sold'} ${cash(qty)} ${goodName(id, qty)}`
+              : (buy ? '买入' : '售出') + goods[id] + ' ×' + qty,
+          )
           qty = 1
           fx('cash')
           redrawShop()

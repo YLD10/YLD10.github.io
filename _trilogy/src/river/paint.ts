@@ -1,5 +1,5 @@
 import { l, en } from '../common/locale'
-import { bitmap, sheet, draw, ellipse, glow, iconFrame, resolution, type Pen } from '../common/art'
+import { bitmap, panelArt, sheet, draw, ellipse, glow, iconFrame, resolution, type Pen } from '../common/art'
 import { clamp, dist, type Point, rng, lerp, TAU } from '../common/math'
 import { reduced } from '../common/ui'
 import {
@@ -8,6 +8,7 @@ import {
   weather,
   buildings,
   goods,
+  goodName,
   chapters,
   type Bundle,
   entries,
@@ -31,14 +32,16 @@ export const face = (id: number) =>
   `<span class="face" style="background-position:${(id % 3) * 50}% ${Math.floor(id / 3) * 100}%"></span>`
 export const seasonArt = (s: number) =>
   `<figure class="season-art" style="background-position:${(s % 2) * 100}% ${Math.floor(s / 2) * 100}%"></figure>`
-export const unit = (id: number, n: number, show = true) =>
-  `<span class="goods">${commodity(id)}${show ? goods[id] : ''} <b>${n.toLocaleString(l('zh-CN', 'en-US'))}</b></span>`
+export function unit(id: number, n: number, show = true) {
+  const qty = `<b>${n.toLocaleString(l('zh-CN', 'en-US'))}</b>`
+  return `<span class="goods">${commodity(id)}${!show ? qty : en ? qty + ' ' + goodName(id, n) : goods[id] + ' ' + qty}</span>`
+}
 export const pack = (list: Bundle) =>
   entries(list)
     .map(([id, n]) => unit(id, n))
     .join(' ')
 export const reward = (money: number, rep: number) =>
-  `${unit(0, money)} <span class="goods">${i('Flower2', 18)}${l('声望', 'Renown')} +${rep}</span>`
+  `${unit(0, money)} <span class="goods">${i('Flower2', 18)}${en ? '+' + rep + ' renown' : '声望 +' + rep}</span>`
 export const plotPos = (j: number) => ({
   x: 136 + (j % 6) * 242 + (Math.floor(j / 6) % 2) * 53,
   y: 226 + Math.floor(j / 6) * 152,
@@ -54,9 +57,9 @@ export async function landscape() {
     sheet('commodities', commodities),
     sheet('village', village),
     sheet('festive', fixtures),
-    bitmap('trade.webp'),
-    bitmap('citizens.webp'),
-    bitmap('seasons.webp'),
+    panelArt('trade'),
+    panelArt('citizens'),
+    panelArt('seasons'),
   ])
   return { background, shops, homes, props, wares, garden, festive }
 }

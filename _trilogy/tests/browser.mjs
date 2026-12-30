@@ -98,7 +98,7 @@ export async function browse(fn) {
   try {
     process.env.CHROME_BIN = resolve(homedir(), '.codex/bin/chrome-headless-shell')
     browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_BIN })
-    await fn(browser, host)
+    await fn(browser, host, server)
   } finally {
     await shutdown()
     process.off('SIGINT', cancel)

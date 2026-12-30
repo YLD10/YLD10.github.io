@@ -96,11 +96,18 @@ export const employed = (t: Town) =>
   t.land.reduce((n, v) => n + (v && v.active ? buildings[v.kind].workers : 0), 0)
 export const population = (t: Town) => 5 + level(t, 0) * 2 + level(t, 9) * 4
 export const hands = (t: Town) => population(t) - employed(t)
+const singular = new Map([
+  [0, 'coin'],
+  [8, 'pastry'],
+  [10, 'tea brick'],
+])
+export const goodName = (id: number, quantity: number) =>
+  (quantity === 1 ? singular.get(id) : undefined) ?? goods[id].toLowerCase()
 export const missing = (bag: number[], cost: Bundle) =>
   entries(cost)
     .filter(([id, n]) => n > bag[id])
     .map(([id, n]) =>
-      en ? `Need ${n - bag[id]} more ${goods[id].toLowerCase()}` : `${goods[id]}少 ${n - bag[id]}`,
+      en ? `Need ${n - bag[id]} more ${goodName(id, n - bag[id])}` : `${goods[id]}少 ${n - bag[id]}`,
     )
     .join(l('、', ', '))
 export const cash = (n: number) => n.toLocaleString(l('zh-CN', 'en-US'))
@@ -273,7 +280,7 @@ export function quote(t: Town, port: number, item: number, n: number, fast: bool
 }
 export function sail(t: Town, port: number, item: number, n: number, fast: boolean) {
   const p = ports[port]
-  if (t.rep < p.rep) return l('声望还差 ', 'More renown needed · ') + (p.rep - t.rep)
+  if (t.rep < p.rep) return en ? `Need ${p.rep - t.rep} more renown` : '声望还差 ' + (p.rep - t.rep)
   if (t.trips.length >= fleet(t))
     return l(
       '商船已出港，等待返航或扩建船坞',

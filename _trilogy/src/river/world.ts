@@ -45,10 +45,10 @@ function world(l: (zh: string, english: string) => string) {
   ]
   const weatherNotes = [
     l('天朗气清，百业如常。', 'Clear skies. Business as usual.'),
-    l('茶园、桑园每天多产 1 份原料。', 'Tea gardens and mulberry groves each produce 1 extra unit today.'),
-    l('今天出发的船少走一天，最少一天。', 'Ships leaving today save a day, with a minimum trip of one day.'),
+    l('茶园、桑园每天多产 1 份原料。', 'Tea gardens and mulberry groves yield 1 extra unit each.'),
+    l('新航程缩短一天，最少一天。', 'New voyages take one day less, with a minimum of one day.'),
     l('新航程多需一天，本地市价略涨。', 'New voyages take an extra day. Local prices are a little higher.'),
-    l('田庄和伐木场每天多产 2 份。', 'Rice paddies and sawmills each produce 2 extra units today.'),
+    l('田庄和伐木场每天多产 2 份。', 'Rice paddies and sawmills yield 2 extra units each.'),
   ]
   const names = [
     l('沈知微', 'Shen Zhiwei'),

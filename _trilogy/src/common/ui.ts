@@ -15,8 +15,8 @@ export const group = (a: string, label: string, icon: Icon, cls = '') =>
 export const back = (a = 'back') => tool(a, 'ArrowLeft', l('返回', 'Back'))
 export const settings = () => tool('options', 'Settings', l('设置', 'Settings'))
 export const help = () => tool('help', 'BookOpen', l('玩法说明', 'How to play'))
-export const primary = (a: string, label: string, icon: Icon = 'ArrowRight') =>
-  btn(a, `<span>${label}</span>${i(icon)}`, 'primary')
+export const primary = (a: string, label: string, icon: Icon = 'ArrowRight', disabled = false) =>
+  btn(a, `<span>${label}</span>${i(icon)}`, 'primary', disabled ? 'disabled' : '')
 export function rating(n: number) {
   return `<span class="rating" aria-label="${en ? count(n, 'star') : n + ' 星'}">${[1, 2, 3].map((v) => `<b class="${v <= n ? 'lit' : ''}">${i('Star', 16)}</b>`).join('')}</span>`
 }
