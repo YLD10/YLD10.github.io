@@ -11,6 +11,7 @@ import {
   toast,
   close,
   primary,
+  loadScene,
   confirmChoice,
   txt,
   isOpen,
@@ -140,7 +141,7 @@ async function resume() {
   exit()
   page = 'loading'
   const ticket = serial
-  app.innerHTML = `<div class="loading"><div class="line-load"></div><p>${levels[stage][0]} · ${l('守军集结', 'Rallying the watch…')}</p></div>`
+  loadScene(`${levels[stage][0]} · ${l('守军集结', 'Rallying the watch…')}`, 'title')
   let art
   try {
     art = await assets(stage)

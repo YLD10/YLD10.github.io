@@ -10,6 +10,7 @@ import {
   isOpen,
   confirmChoice,
   primary,
+  loadScene,
   group,
   tool,
 } from '../common/ui'
@@ -96,7 +97,7 @@ async function enter() {
   started = true
   disk.write()
   const ticket = ++serial
-  app.innerHTML = `<section class="loading"><div class="line-load"></div><p>${l('小舟将抵春汀', 'Sailing into Chunting…')}</p></section>`
+  loadScene(l('小舟将抵春汀', 'Sailing into Chunting…'), 'home')
   try {
     const assets = await landscape()
     if (ticket !== serial) return
@@ -614,7 +615,10 @@ boot({
     if (started) disk.write()
   },
   esc() {
-    if (!view) return
+    if (!view) {
+      if (app.querySelector('.loading')) home()
+      return
+    }
     if (view.mode === 'normal') pages.menu(t)
     else normal()
   },

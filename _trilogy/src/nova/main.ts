@@ -8,6 +8,7 @@ import {
   tool,
   group,
   primary,
+  loadScene,
   modal,
   hideAll,
   close,
@@ -169,7 +170,7 @@ async function fly(fresh = false) {
   leave()
   screen = 'loading'
   const id = serial
-  app.innerHTML = `<div class="loading"><div class="line-load"></div><p>${l('正在校准航线', 'Plotting course…')}</p></div>`
+  loadScene(l('正在校准航线', 'Plotting course…'), 'title')
   let art
   try {
     art = await assets()

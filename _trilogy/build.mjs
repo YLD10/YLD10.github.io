@@ -224,6 +224,14 @@ if (!dev) {
       }
     }
   }
+  const worker = await build({
+    entryPoints: ['src/sw.js'],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    target: ['safari16', 'chrome108', 'firefox114'],
+    legalComments: 'none',
+  })
   emit(
     'sw.js',
     'const version=' +
@@ -231,6 +239,6 @@ if (!dev) {
       ', files=' +
       JSON.stringify(manifest) +
       ';\n' +
-      source('sw.js'),
+      worker.outputFiles[0].text,
   )
 }

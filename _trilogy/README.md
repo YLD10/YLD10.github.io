@@ -46,6 +46,7 @@ node tests/english.mjs
 | 检查 | 覆盖 |
 | --- | --- |
 | `node tests/languages.mjs` | 首选语言、手动切换、断网续玩、账目与原存档对照 |
+| `node tests/loading.mjs` | 模拟图片请求无响应、临时服务异常、加载中返回和保留进度重试 |
 | `node tests/panels.mjs` | 首次接管离线服务时延迟重复图片请求，验证插画与航线图首帧 |
 | `node tests/library.mjs` | 单款直达、离线返回合集、双语封面、联网后增量下载与再次断网 |
 | `node tests/links.mjs` | 关闭脚本核对中英链接卡、语言标记、预览图、跳转和页面标题 |

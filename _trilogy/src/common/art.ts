@@ -1,57 +1,41 @@
+import { pictureBytes } from './pictures'
 import { type Point, TAU } from './math'
 export type Pen = CanvasRenderingContext2D
 export type Atlas = { image: HTMLImageElement; frames: number[][] }
 const sources = new Map<string, Promise<HTMLImageElement>>()
-export function bitmap(url: string) {
-  if (!sources.has(url)) {
-    const image = new Image()
-    image.src = url
-    const result = image.decode().then(
-      () => image,
-      (err) => {
-        sources.delete(url)
-        throw err
-      },
-    )
-    sources.set(url, result)
+const localUrls = new Map<string, string>()
+async function loadImage(file: string) {
+  const image = new Image()
+  const local = location.protocol === 'file:'
+  const url = local
+    ? file
+    : URL.createObjectURL(await pictureBytes(file, !!navigator.serviceWorker?.controller))
+  image.src = url
+  try {
+    await image.decode()
+  } catch (error) {
+    if (!local) URL.revokeObjectURL(url)
+    throw error
   }
-  return sources.get(url)!
+  localUrls.set(file, url)
+  return image
 }
-// CSS can request a decoded image again when a service worker takes control mid-load.
-// Keep one local URL for each panel background for the lifetime of the document.
-const backgrounds = new Map<string, Promise<void>>()
-export function panelArt(name: string) {
-  const file = name + '.webp'
-  if (location.protocol === 'file:') return bitmap(file)
-  if (!backgrounds.has(name)) {
-    backgrounds.set(
-      name,
-      loadPanel(name, file).catch((error) => {
-        backgrounds.delete(name)
+export function bitmap(file: string) {
+  if (!sources.has(file)) {
+    sources.set(
+      file,
+      loadImage(file).catch((error) => {
+        sources.delete(file)
         throw error
       }),
     )
   }
-  return backgrounds.get(name)!
+  return sources.get(file)!
 }
-async function loadPanel(name: string, file: string) {
-  let blob: Blob
-  try {
-    const response = await fetch(file)
-    if (!response.ok) throw new DOMException(file + ' HTTP ' + response.status, 'EncodingError')
-    blob = await response.blob()
-  } catch (error) {
-    if (!(error instanceof TypeError)) throw error
-    throw new DOMException(file + ': ' + error.message, 'EncodingError')
-  }
-  const url = URL.createObjectURL(blob)
-  try {
-    await bitmap(url)
-    document.documentElement.style.setProperty('--art-' + name, `url("${url}")`)
-  } catch (error) {
-    URL.revokeObjectURL(url)
-    throw error
-  }
+// Reuse the decoded picture even when a worker takes control mid-load.
+export async function panelArt(name: string) {
+  const image = await bitmap(name + '.webp')
+  document.documentElement.style.setProperty('--art-' + name, `url("${image.src}")`)
 }
 export async function sheet(name: string, frames: number[][]): Promise<Atlas> {
   return { image: await bitmap(name + '.webp'), frames }
@@ -98,5 +82,5 @@ export function iconFrame(name: string, frames: number[][], idx: number) {
     width = frames[0][4],
     height = frames[0][5],
     max = Math.max(w, h)
-  return `<span class="sprite" aria-hidden="true"><img src="${name}.webp" draggable="false" style="clip-path:inset(${(100 * y) / height}% ${(100 * (width - x - w)) / width}% ${(100 * (height - y - h)) / height}% ${(100 * x) / width}%);width:${(100 * width) / max}%;height:${(100 * height) / max}%;left:${(((max - w) * 0.5 - x) * 100) / max}%;top:${(((max - h) * 0.5 - y) * 100) / max}%"></span>`
+  return `<span class="sprite" aria-hidden="true"><img src="${localUrls.get(name + '.webp') ?? name + '.webp'}" draggable="false" style="clip-path:inset(${(100 * y) / height}% ${(100 * (width - x - w)) / width}% ${(100 * (height - y - h)) / height}% ${(100 * x) / width}%);width:${(100 * width) / max}%;height:${(100 * height) / max}%;left:${(((max - w) * 0.5 - x) * 100) / max}%;top:${(((max - h) * 0.5 - y) * 100) / max}%"></span>`
 }

@@ -1,3 +1,4 @@
+import { pictureBytes } from './common/pictures'
 const storageName = 'sanjing-' + version
 const base = new URL(self.registration.scope)
 const absolute = (path) => new URL(path, base).href
@@ -64,6 +65,29 @@ async function installedGames() {
     libraryFiles(game).every((file) => stored.has(key(file))),
   )
 }
+// Scene loads and the offline copy often ask for the same artwork together.
+const transfers = new Map()
+async function downloadPicture(cache, url) {
+  const hit = await cache.match(url)
+  if (hit) return { blob: await hit.blob(), stored: true }
+  const blob = await pictureBytes(url)
+  try {
+    await cache.put(url, new Response(blob))
+  } catch (error) {
+    console.warn('Could not save offline artwork', error)
+    return { blob, stored: false }
+  }
+  return { blob, stored: true }
+}
+function picture(cache, url) {
+  if (!transfers.has(url)) {
+    transfers.set(
+      url,
+      downloadPicture(cache, url).finally(() => transfers.delete(url)),
+    )
+  }
+  return transfers.get(url)
+}
 async function precache(game) {
   const c = await caches.open(storageName)
   const list = libraryFiles(game)
@@ -75,6 +99,11 @@ async function precache(game) {
     const jobs = await Promise.allSettled(
       batch.map(async (f) => {
         const request = key(f)
+        if (f.endsWith('.webp')) {
+          const result = await picture(c, request)
+          if (!result.stored) throw Error('Image storage unavailable')
+          return
+        }
         if (await c.match(request)) return
         // A media player may have primed the HTTP cache with a 206 response.
         // Cache Storage needs a complete response even for a full-span range.
@@ -144,6 +173,10 @@ async function serve(request, file) {
         'Content-Length': String(end - start + 1),
       },
     })
+  }
+  if (file.endsWith('.webp')) {
+    const result = await picture(cache, key(file))
+    return new Response(result.blob)
   }
   let res
   try {
