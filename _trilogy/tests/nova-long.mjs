@@ -1,14 +1,28 @@
 import assert from 'node:assert/strict'
+import { errors as browserErrors } from 'playwright-core'
 import { browse, visit } from './browser.mjs'
 
 await browse(async (browser, host) => {
   const size = process.argv[2] || 'phone'
-  const { p, click, snap, finish, errors } = await visit(browser, host, 'nova', size)
+  const { p, click, snap, finish, errors, button } = await visit(browser, host, 'nova', size)
   await click('launch')
   const rect = await p.locator('canvas').boundingBox()
   const tap = async (x, y) => {
     if (size === 'desk') await p.mouse.click(x, y)
     else await p.touchscreen.tap(x, y)
+  }
+  // An upgrade or the final score can open between the frame read and the tap.
+  const useSkill = async (name) => {
+    const panel = p.locator('dialog[open] :is(.nv-cards,.nv-tally)')
+    if (await panel.count()) return false
+    try {
+      if (size === 'desk') await button(name).click({ timeout: 600 })
+      else await button(name).tap({ timeout: 600 })
+      return true
+    } catch (error) {
+      if (error instanceof browserErrors.TimeoutError && (await panel.count())) return false
+      throw error
+    }
   }
   let best = 0,
     count = 0,
@@ -48,10 +62,10 @@ await browse(async (browser, host) => {
       seenBoss = true
       await snap('boss')
     }
-    if (live.press && (live.foes || b.enemies.length >= 6)) await click('pulse')
+    if (live.press && (live.foes || b.enemies.length >= 6) && !(await useSkill('pulse'))) continue
     if (live.warp && b.time - lastEvade > (live.foes ? 8.8 : 12)) {
+      if (!(await useSkill('jump'))) continue
       lastEvade = b.time
-      await click('jump')
     }
     if (live.music.includes('second.mp3')) finalStage = true
     const time = b.time + Math.min(live.age, 2)
