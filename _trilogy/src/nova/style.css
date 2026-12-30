@@ -2069,3 +2069,73 @@ h4 {
     min-height: 40px;
   }
 }
+.nv-arena .op-signal {
+  top: 12px;
+  left: 10px;
+  z-index: 1;
+  pointer-events: none;
+  padding: 5px 9px;
+  color: #ffe593;
+  font: 650 clamp(13px, 1.05vw, 18px)/1.25 var(--body);
+  background: linear-gradient(90deg, #0b182dec, #101925b8);
+  border-left: 2px solid #ffc756;
+  text-shadow: 0 1px 3px #080c15;
+}
+.nv-arena .op-signal.with-guards {
+  top: 66px;
+  color: #a9fbff;
+  border-color: #70edff;
+}
+.nv-arena .op-guide {
+  top: 0;
+  bottom: 0;
+  width: 17%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #ffd67544, transparent 75%);
+  border-inline: 1px dashed #ffda81a8;
+  pointer-events: none;
+}
+.nv-arena .op-guide:after {
+  content: '';
+  position: absolute;
+  top: 7%;
+  left: 1%;
+  width: 98%;
+  height: 4px;
+  transform: scaleX(var(--charge));
+  background: #ffde7d;
+  box-shadow: 0 0 10px #ffb42e;
+}
+.nv-arena .op-guide[hidden],
+.nv-arena .op-signal[hidden] {
+  display: none;
+}
+.op-best {
+  color: #ffdb83;
+  font: 650 14px/1.2 var(--body);
+}
+.nv-tally .op-best {
+  margin: 11px 0 0;
+  text-align: center;
+}
+@media (max-height: 490px) {
+  .nv-arena .op-signal {
+    font-size: 12px;
+    padding: 3px 6px;
+    top: 7px;
+    left: 5px;
+  }
+  .nv-arena .op-signal.with-guards {
+    top: 42px;
+  }
+}
+@media (max-width: 385px) and (orientation: portrait) {
+  .nv-hangar .nv-brief .brief-text:has(.op-best) > p {
+    display: block;
+    font: 500 12px/1.23 var(--body);
+    margin: 0;
+  }
+  .nv-hangar .op-best {
+    font-size: 13px;
+  }
+}

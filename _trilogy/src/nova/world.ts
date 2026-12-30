@@ -512,19 +512,54 @@ export const stages = [
     pace: 2.43,
   },
 ]
+// Three optional signals per campaign sortie. The stage fixes the formation, the seed mirrors its route.
+export const signals = ['', '', '', 'HHH', 'RHR', 'HHG', 'GGG', 'RGR', 'GHG', 'HGH', 'GRR', 'HGG']
+export const orders = [
+  '',
+  '',
+  '',
+  l('矿带截击 · 击毁金标运输机，清除附近敌弹。', 'Break marked couriers to clear nearby fire.'),
+  l('矿港撤离 · 迎接金标救生舱，击破中路护卫。', 'Recover two gold pods around a courier ambush.'),
+  l('余烬封锁 · 击落运输机，再穿金环。', 'Hunt the convoy, then cut through the gold gate.'),
+  l('穿金环得 4 点，擦弹得 1 点。', 'Each gate is worth 4. Each graze is worth 1.'),
+  l('双星护航 · 救人穿环，击毁首领两翼。', 'Rescue pilots, hit the gate and cut the boss links.'),
+  l('跃迁走廊 · 穿环、截击，再穿环。', 'Pass two gates with a marked ship in between.'),
+  l('守门阵 · 猎杀双机，光炮前绕行金环。', 'Hunt two couriers with a gate between them.'),
+  l('北境撤离 · 先穿环，后救援。两翼保护核心。', 'One gate, two rescues. Drones shield the core.'),
+  l(
+    '金环各 4 点，擦弹各 1 点。半血时核心反击。',
+    'Gates give 4, grazes give 1. Watch for a counterstrike at half HP.',
+  ),
+]
 export type Flight = { time: number; kind: number; x: number; path: number; offset: number }
-export function chart(stage: number, sectorWave: number, mode: number, seed: number) {
+// Distinct encounters, leaving the original chart intact for resumed flights.
+const encounterPlans = [
+  '',
+  '',
+  '',
+  '60823184651283',
+  '45093645107926',
+  '180452931645372',
+  '3a10253a1462017',
+  '31904562a43145b2',
+  '1a467315347561927',
+  '4518043b615746273',
+  '71a3426705b3617453',
+  '27546b37465931a6574b',
+]
+export function chart(stage: number, sectorWave: number, mode: number, seed: number, operations = false) {
   const s = stages[stage],
     waves: Flight[] = [],
     r = rng(seed + sectorWave * 311)
-  const plan = mode === 3 ? '01234567' : mode === 2 ? s.chart.slice(-11) : s.chart
+  const course = operations && stage >= 3 ? encounterPlans[stage] : s.chart
+  const plan = mode === 3 ? '01234567' : mode === 2 ? course.slice(-11) : course
   const pace = (mode === 3 ? 3.2 : s.pace) * (mode === 1 ? 0.9 : 1)
   function push(time: number, kind: number, x: number, path = 0, offset = 0) {
     waves.push({ time, kind, x, path, offset })
   }
   for (let j = 0; j < plan.length; j++) {
-    const t = 1.7 + j * pace,
-      pattern = +plan[j]
+    const t = 1.7 + j * pace + (operations && j > 0 ? Math.sin((j * Math.PI) / 3) * 0.53 : 0),
+      pattern = parseInt(plan[j], 16)
     const direction = (j + stage) % 2 === 0 ? 1 : -1
     const center = 112 + r() * 396
     switch (pattern) {
@@ -555,6 +590,28 @@ export function chart(stage: number, sectorWave: number, mode: number, seed: num
           push(t + k * 0.43, 5, 54, 3, 1)
           push(t + 0.17 + k * 0.43, 5, 566, 3, -1)
         }
+        break
+      case 8:
+        for (let k = 0; k < 4; k++) {
+          push(t + k * 0.31, 0, direction > 0 ? 84 : 536, 3, direction)
+          push(t + 0.22 + k * 0.31, 0, direction > 0 ? 536 : 84, 3, -direction)
+        }
+        break
+      case 9:
+        push(t, 2, 310, 2)
+        for (const side of [-1, 1]) {
+          push(t + 0.25, 1, 310 + side * 100, 1, side * 1.6)
+          push(t + 0.88, 0, 310 + side * 170)
+        }
+        break
+      case 10:
+        for (let k = 0; k < 4; k++) push(t + k * 0.23, 1, 115 + k * 128, 1, k * Math.PI)
+        push(t + 1.15, 3, 310, 0)
+        break
+      case 11:
+        push(t, 4, 112, 2)
+        push(t + 0.53, 4, 508, 2)
+        for (const offset of [-60, 0, 60]) push(t + 1.3, 0, 310 + offset)
         break
       case 7:
         push(t, 2, 146, 2)

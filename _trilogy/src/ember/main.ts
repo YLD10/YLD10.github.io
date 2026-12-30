@@ -30,6 +30,7 @@ import {
   profileType,
   type Battle,
   levels,
+  rules,
   guards,
   beasts,
   plans,
@@ -51,6 +52,8 @@ import {
   priorities,
   cooldown,
   rushPay,
+  canShift,
+  shiftPost,
   powers,
   modes,
   commanders,
@@ -87,7 +90,9 @@ let speed = 1,
 let drag: { idx: number; id: number; x: number; y: number; moved: boolean } | null = null
 const cursor: Cursor = { suggested: -1, slot: -1, kind: -1, power: -1, hover: -1, aim: null }
 const powerIcons: Icon[] = ['Flame', 'Snowflake', 'Flag']
+let transfer = -1
 function deselect() {
+  transfer = -1
   Object.assign(cursor, { slot: -1, kind: -1, power: -1, hover: -1, aim: null })
 }
 function exit() {
@@ -295,6 +300,19 @@ function controls() {
   txt('#money', briefNumber(b.gold))
   txt('#wave', b.mode === 2 ? String(b.wave + 1) : `${Math.min(b.wave + 1, waves(b))}/${waves(b)}`)
   q('[data-a="undo"]').toggleAttribute('disabled', !b.changes.length)
+  if (sim.incursion && b.phase === 'fight' && cursor.power < 0 && cursor.kind < 0 && cursor.slot < 0) {
+    const lane = sim.incursion.lane + 1
+    txt(
+      '#message',
+      b.sorties!.outcome === 'stopped'
+        ? l('截旗成功 · 同路敌军定身', 'Flag taken · Lane stunned')
+        : b.sorties!.outcome === 'escaped'
+          ? l('截旗未成 · 援军入阵', 'Flag escaped · Reinforcements!')
+          : en
+            ? `Lane ${lane} · Stop the flag before ◆`
+            : `第 ${lane} 路 · 在◆前截住旗手`,
+    )
+  }
   const boss = b.units.find((m) => m.kind >= 8 && m.hp > 0)
   mark(
     '#boss',
@@ -319,6 +337,15 @@ function controls() {
 }
 function coach() {
   const b = sim.b
+  const raid = sim.incursion
+  if (transfer >= 0) return l('点另一阵台换防，点原位取消', 'Choose a post. Tap the same one to cancel.')
+  if (raid && b.phase === 'plan')
+    return en ? `Lane ${raid.lane + 1} · Stop the flag before ◆` : `第 ${raid.lane + 1} 路 · 在◆前截住旗手`
+  if (b.phase === 'plan' && b.sorties) {
+    if (sim.queue.some((v) => v.kind >= 8)) return l('首领压阵 · 留技能拦截', 'Boss wave. Save your spells.')
+    if (canShift(b)) return l('点守军可免费换防一次', 'Tap a hero for a free move this wave.')
+    if (!b.wave) return rules[b.stage]
+  }
   const threats = sim.queue.map((v) => v.kind)
   if (b.phase === 'fight') {
     if (b.rushStart !== undefined)
@@ -470,7 +497,9 @@ function hud() {
   const rush = q<HTMLButtonElement>('[data-a=rush]')
   rush.hidden = !planning || kind >= 0 || !b.towers.length || (!b.wave && !progress(p))
   mark('.rush', i('Flame', 16) + (b.wave + 1 === waves(b) ? l('夺印', 'Seal') : l('急袭', 'Rush')))
-  const guidance = power < 0 && kind < 0 && slot < 0 ? coach() : ''
+  q('.slots').classList.toggle('redeploy', transfer >= 0)
+  if (transfer >= 0) rush.hidden = true
+  const guidance = transfer >= 0 ? coach() : power < 0 && kind < 0 && slot < 0 ? coach() : ''
   txt(
     '#message',
     showRange && cursor.suggested >= 0 && first
@@ -533,6 +562,7 @@ function draft() {
 function finish() {
   const b = sim.b,
     prior = p.stars[b.stage + b.mode * 16] || 0
+  controls()
   page = 'result'
   view?.paint(0)
   view?.destroy()
@@ -540,7 +570,7 @@ function finish() {
   settle(p, b)
   disk.write()
   fx(score(b) ? 'win' : 'lose')
-  result(b, prior)
+  result(b, prior, sim.breach)
 }
 function paused() {
   if (isOpen()) return
@@ -583,6 +613,7 @@ function inspect(slot: number, replace = false) {
   deselect()
   cursor.slot = slot
   view!.paint(0)
+  const orders = b.sorties && (b.stage >= 4 || b.mode === 2) ? [...priorities, l('旗手', 'Flag')] : priorities
   const price = upgradeCost(b, t)
   const up = (branch: number, name: string, text: string) =>
     btn(
@@ -593,8 +624,10 @@ function inspect(slot: number, replace = false) {
   modal(
     g.name + ' · ' + g.job,
     `<div class="inspect">${portrait(t.kind)}<div><h3>${en ? 'Rank ' + t.rank : '第 ' + t.rank + ' 阶'}　${t.branch ? g.branches[t.branch - 1][0] : ''}</h3><p>${l('击退', 'Kills')} ${t.kills}　${l('射程', 'Range')} ${Math.round(attackRange(b, t.kind, t.rank))}</p><small>${g.desc}</small></div></div>
-  <div class="ep-tabs">${priorities.map((n, j) => btn('order:' + j, l('优先', '') + n, t.order === j ? 'active' : '')).join('')}</div>
+  <div class="ep-tabs order-options">${orders.map((n, j) => btn('order:' + j, orders.length === 4 ? n : l('优先', '') + n, t.order === j ? 'active' : '')).join('')}</div>
+  ${t.order === 3 ? `<small class="flag-note">${l('射程内优先截旗，否则瞄准近城敌人。', 'Targets the flag in range, then the enemy nearest the gate.')}</small>` : ''}
   <div class="upgrades">${t.rank === 1 ? up(0, l('升至二阶', 'Upgrade to II'), l('伤害提高 84%，增加射程与攻速', '+84% damage, more range and faster attacks.')) : t.rank === 2 ? g.branches.map(([name, desc], j) => up(j + 1, name, desc)).join('') : `<p class="prose"><b>${l('终阶', 'Max rank')} · ${g.branches[t.branch - 1][0]}</b><br>${g.branches[t.branch - 1][1]}</p>`}</div>
+  ${canShift(b) ? group(`redeploy:${slot}`, l('换防 · 本波免费一次', 'Move or swap · Free once this wave'), 'Waypoints', 'move-hero') : ''}
   <small>${l('军资余额', 'Gold on hand')} ${b.gold}</small><footer class="dialog-actions">${btn('sell', l('撤军 +', 'Sell · +') + refund(b, t), 'plain')}${primary('cancel', l('完成', 'Done'), 'Check')}</footer>`,
     'compact',
     () => {
@@ -782,7 +815,15 @@ function action(act: string, value: string) {
         fx('focus')
       }
       break
+    case 'redeploy':
+      hideAll()
+      deselect()
+      transfer = n
+      cursor.slot = n
+      hud()
+      return
     case 'guard':
+      if (transfer >= 0) deselect()
       if (b.gold < guards[n].price) {
         insufficient(guards[n].price - b.gold)
         return
@@ -796,6 +837,16 @@ function action(act: string, value: string) {
       cursor.aim = null
       break
     case 'slot':
+      if (transfer >= 0) {
+        if (shiftPost(b, transfer, n)) {
+          view!.place(sim.field.slots[n])
+          fx('wood')
+          disk.write()
+          toast(l('换防完成 · 可撤回', 'Post changed · Undo available'), 1150)
+        }
+        deselect()
+        break
+      }
       if (b.phase === 'choose') {
         draft()
         return
@@ -861,6 +912,10 @@ function action(act: string, value: string) {
       }
       break
     case 'power':
+      if (transfer >= 0) {
+        deselect()
+        hud()
+      }
       if (n < 2 && b.phase !== 'fight') {
         toast(l('开战后可使用', 'Available during a wave.'))
         return

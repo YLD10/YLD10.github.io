@@ -1,3 +1,14 @@
+import {
+  worksSchema,
+  workClose,
+  workPlan,
+  workOrder,
+  workLocks,
+  hasWork,
+  works,
+  daysUsed,
+  goldCount,
+} from './works'
 import { l, en } from '../common/locale'
 import * as z from 'zod'
 import { clamp, rng, sample } from '../common/math'
@@ -24,7 +35,7 @@ const voyage = z.object({
   earning: int,
   premium: int.optional(),
   rep: int,
-  qty: int.min(1).max(17),
+  qty: int.min(1).max(19),
   item: int.min(1).max(10),
   express: z.boolean(),
 })
@@ -60,9 +71,14 @@ const townBase = z.object({
   festivalCounts: z.array(int).length(4),
   pledged: z.array(int).length(goods.length),
   celebrated: z.boolean(),
+  works: worksSchema.optional(),
 })
 const town = townBase.refine(
   (t) =>
+    (!t.works?.current ||
+      (t.works.current.start <= t.day &&
+        t.works.current.firstBoat <= t.boatId &&
+        works[t.works.current.id].after <= t.chapter)) &&
     t.land.filter((a) => a?.kind === 0).length === 1 &&
     buildings.every((b, j) => !b.unique || t.land.filter((a) => a?.kind === j).length <= 1) &&
     hands(t) >= 0 &&
@@ -91,7 +107,7 @@ export const has = (t: Town, kind: number) => t.land.some((b) => b?.kind === kin
 export const level = (t: Town, kind: number) =>
   t.land.reduce((sum, b) => sum + (b?.kind === kind ? b.rank : 0), 0)
 export const friend = (t: Town, j: number) => t.friends[j] >= 4
-export const capacity = (t: Town) => 5 + 3 * level(t, 7) + (friend(t, 1) ? 2 : 0)
+export const capacity = (t: Town) => 5 + 3 * level(t, 7) + (friend(t, 1) ? 2 : 0) + (hasWork(t, 1) ? 2 : 0)
 export const fleet = (t: Town) => 1 + Math.min(2, level(t, 7))
 export const employed = (t: Town) =>
   t.land.reduce((n, v) => n + (v && v.active ? buildings[v.kind].workers : 0), 0)
@@ -275,7 +291,7 @@ export function harborOrder(t: Town) {
     port,
     item,
     qty,
-    prize: 20 + Math.ceil(value[item] * qty * 0.65),
+    prize: Math.ceil((20 + Math.ceil(value[item] * qty * 0.65)) * (hasWork(t, 5) ? 1.5 : 1)),
     filled: t.trips.some((v) => v.day === t.day && v.premium),
   }
 }
@@ -342,7 +358,7 @@ export function requests(t: Town) {
   return items.map((id, j) => {
     const n = Math.floor(2 + Math.min(5, Math.floor(t.day / 9)) + r() * 3)
     const reward = Math.round(value[id] * n * (1.55 + 0.25 * r()))
-    const rep = 2 + (j === 2 ? 1 : 0)
+    const rep = 2 + (j === 2 ? 1 : 0) + (hasWork(t, 4) ? 1 : 0)
     return { id, n, cost: { [id]: n }, reward, rep, npc: people[j], line: Math.floor(r() * 2) }
   })
 }
@@ -356,6 +372,7 @@ export function fulfill(t: Town, j: number) {
   t.rep += r.rep
   t.jobs[j] = true
   t.done++
+  workOrder(t, r.npc)
   t.turnover += r.reward
   t.friends[r.npc]++
   record(t, '交付' + bodyText(r.cost) + '，得 ' + r.reward + ' 文')
@@ -381,6 +398,11 @@ export type Job = {
   issue: string
   shortage?: { id: number; n: number }
 }
+export function supplies(t: Town, kind: number, rank: number) {
+  const cost = scaled(buildings[kind].input, rank)
+  if (kind === 6 && hasWork(t, 0)) cost[2]!--
+  return cost
+}
 export function forecast(t: Town) {
   const bag = [...t.bag],
     w = weather(t),
@@ -398,7 +420,7 @@ export function forecast(t: Town) {
     const { kind: k, rank } = b!,
       def = buildings[k],
       combo = paired(t, index, k)
-    const input = scaled(def.input, rank),
+    const input = supplies(t, k, rank),
       output = scaled(def.output, rank)
     if (k === 0 && friend(t, 0)) output[0]! += 24
     if (k === 15) output[0] = Math.min(36, Math.floor(t.bag[0] * 0.03)) * rank
@@ -406,6 +428,7 @@ export function forecast(t: Town) {
     if (k === 3 && friend(t, 5)) output[3]!++
     if (k === 4 && friend(t, 2)) output[6]!++
     if (k === 5 && friend(t, 3)) output[7]!++
+    if (k === 5 && combo && hasWork(t, 2)) output[7]!++
     const rep = k === 14 ? rank : k === 17 ? 2 * rank : 0
     for (const [id] of entries(output)) {
       if (combo) output[id]! += id === 0 ? 40 : 1
@@ -456,8 +479,24 @@ export function claim(t: Town) {
   t.rep += 2
   record(t, '完成「' + name + '」，收入 ' + gold + ' 文')
 }
+export function completeWork(t: Town) {
+  const log = t.works,
+    a = log?.current
+  if (!log || !a) return l('尚未开工', 'Start a project first.')
+  const plan = workPlan(t, a.id)
+  if (!plan.complete) return l('工程目标尚未完成', 'Finish the project goals first.')
+  const issue = missing(t.bag, plan.materials)
+  if (issue) return issue
+  transfer(t.bag, plan.materials, -1)
+  const index = a.id * 3 + plan.tier
+  log.times[index] = Math.min(log.times[index] || Infinity, daysUsed(t))
+  if (!plan.replay) log.ranks[a.id]++
+  record(t, `${plan.replay ? '再访' : '修成'}${plan.w.name} · ${plan.tier + 1} 阶`)
+  log.current = null
+}
 export function rating(t: Town) {
   const points =
+    (t.works?.ranks.reduce((a, b, j) => a + 300 * b + 100 * goldCount(t, j), 0) ?? 0) +
     t.festivalCounts.reduce((a, b) => a + b, 0) * 240 +
     t.rep * 10 +
     Math.floor(t.turnover / 10) +
@@ -482,6 +521,7 @@ export function advance(g: Game) {
   const t = g.town,
     plan = forecast(t)
   if (t.event !== null) return l('请先处理今日见闻', 'Resolve today’s story first.')
+  workClose(t, plan.jobs, plan.returns)
   for (const j of plan.jobs) if (!j.issue) t.made[t.land[j.index]!.kind]++
   for (const v of plan.returns) {
     t.visits[v.port]++
@@ -573,7 +613,9 @@ export function turn(t: Town, j: number, back = false) {
   lock.turns++
   if (connected(lock.pieces).solved) {
     lock.solved = true
-    for (const trip of t.trips) trip.due = clamp(trip.due - 1, t.day + 1, trip.due)
+    if (t.trips.some((trip) => trip.due > t.day + 1 && trip.id >= (t.works?.current?.firstBoat ?? 0)))
+      workLocks(t)
+    for (const trip of t.trips) trip.due = clamp(trip.due - (hasWork(t, 3) ? 2 : 1), t.day + 1, trip.due)
     t.locks++
     t.bag[1] += 3
     t.bag[0] += 35

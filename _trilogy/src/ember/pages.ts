@@ -19,6 +19,7 @@ import { pad } from '../common/math'
 import {
   type Profile,
   type Battle,
+  type BattleSim,
   guards,
   beasts,
   levels,
@@ -33,6 +34,9 @@ import {
   plans,
   score,
   wonSeal,
+  raid,
+  raidCount,
+  canShift,
   commanders,
 } from './engine'
 import { portrait, monsterIcon, commanderIcon } from './paint'
@@ -109,10 +113,10 @@ export function helpPage() {
     <h3>Command the road</h3>
     <p>Use <b>Rally</b> to move your commander. Pei Zhao and Yue Zheng block the road. Bai Ling shoots flyers. Commanders return after falling.</p>
     <p>Aim your commander’s skill at a cluster of enemies. Time slows as you aim. <b>Freeze</b> stops enemies across the map, except Snow Tigers. Skills recharge during combat.</p>
-    <h3>Risk a rush</h3><p>After the first wave, try Rush to face a tougher pack. Each rush without a leak earns 45 extra gold. On the last wave, choose Seal to play for a permanent mark on the map instead. Normal waves are always available.</p><h3>Earn three stars</h3>
+    <h3>Stop the standard-bearer</h3><p>From Stage 5, Scout reveals red-flag raids. Defeat the flag carrier before the diamond to stun the lane and shorten both cooldowns by 4 seconds. A missed flag calls two escorts. From Stage 4 you can move or swap one hero for free between waves. Tap a hero, then Move or swap. Undo returns the move. Select Flag as a targeting priority to intercept the carrier first.</p><h3>Risk a rush</h3><p>After the first wave, try Rush to face a tougher pack. Each rush without a leak earns 45 extra gold. On the last wave, choose Seal to play for a permanent mark on the map instead. Normal waves are always available.</p><h3>Earn three stars</h3>
     <p>Win for one star. Keep at least half your gate HP for two. Let nothing through for three. Veteran has its own stars. Endless unlocks after Stage 4. Every two waves, choose a tactic for the rest of that battle.</p>
     <h3>Keyboard</h3><p><b>1–6</b> select a hero. Arrow keys pick a post. Enter confirms. <b>Q</b> commander skill, <b>W</b> Freeze, <b>E</b> Rally. Space starts or pauses a wave. F changes speed. Esc cancels or goes back.</p></div>`
-      : `<div class="prose"><h3>擂鼓急袭</h3><p>初战第二波起可选急袭。敌人更强，守住全部敌人额外得 45 军资。末波可选夺印，无损则在山河图点亮烽印。随时可按常规难度开战。</p><h3>壹　把兵派到弯道</h3>
+      : `<div class="prose"><h3>截旗与换防</h3><p>第五关起会有旗队突袭，侦察可见路线。在菱形标记前消灭旗手，定住同路敌人，两项技能冷却各减四秒。错过会招来两名援兵。第四关起，波间点已部署守军可免费换防一次，能与另一位守军互换。撤回后可重选。优先目标选择「旗手」可集中火力截旗。</p><h3>擂鼓急袭</h3><p>初战第二波起可选急袭。敌人更强，守住全部敌人额外得 45 军资。末波可选夺印，无损则在山河图点亮烽印。随时可按常规难度开战。</p><h3>壹　把兵派到弯道</h3>
  <p>点下方守军，再点路边的「＋」阵台。也可以先点阵台，或拖动武将到阵台。开战前可撤回。点阵台可以升阶、调整攻击目标或撤军。</p>
  <h3>贰　看清下一波敌人</h3><p>点顶部波次看敌情。弓手克飞行，术法破甲，霜术配雷僧可触发碎冰。铁卫只攻击地面。首领一旦破门，此战告负。</p>
  <h3>叁　亲自指挥</h3><p>点「移军」再点道路派出主将，持刀或举盾的主将会阻敌，弓将远程对空，倒下后自行复起。主将技需指定落点，「凝霜」立即冻结全场。技能按战斗时间恢复，选目标时战局放慢。</p>
@@ -149,7 +153,7 @@ export function mapPage(p: Profile, id: number, mode: number, shift: (id: number
        )
      })
      .join('')}</div>
-   <div class="ep-info">${portrait(id % 6)}<div><h3>${levels[id][0]} <small>${rules[id]}</small></h3><p>${levels[id][1]}</p></div>
+   <div class="ep-info">${portrait(id % 6)}<div><h3>${levels[id][0]} <small>${rules[id]}</small></h3><p>${levels[id][1]}</p>${mode < 2 && id >= 4 ? `<small class="raid-record">${i('Flag', 15)} ${l('最佳截旗', 'Best intercepts')} ${p.stops?.[id + 16 * mode] ?? 0} / ${raidCount(id)}</small>` : ''}</div>
     ${open ? primary('begin', l('出征', 'Fight'), 'Swords') : `<small class="blocked">${mode === 0 ? l('通过上一关后开启', 'Clear the previous stage to unlock.') : mode === 2 && progress(p) < 4 ? l('通过第四关后开启', 'Clear Stage 4 to unlock Endless.') : l('先完成本关远征', 'Clear this stage in Campaign first.')}</small>`}</div>
   </div>
  </section>`
@@ -166,7 +170,50 @@ export function showDraft(b: Battle) {
     close,
   )
 }
-export function result(b: Battle, prior: number) {
+function counter(kind: number) {
+  if (kind >= 8)
+    return kind === 10
+      ? l(
+          '它会重生。用弓手「破军」专攻首领，留主将技打第二条命。',
+          'It revives once. Give an Archer Piercer and save your skill for its second life.',
+        )
+      : l(
+          '首领进城会直接破关。把弓手升到「破军」，瞄准「最强」，在交汇处用凝霜。',
+          'A boss ends the run on contact. Set a Piercer Archer to Strongest and freeze the boss at a crossing.',
+        )
+  return [
+    l('狼群会挤在弯道，把焰师放在弯道内侧。', 'Place Flame inside a bend to hit the whole pack.'),
+    l(
+      '把霜术放在弯道前，再让弓手瞄准「最快」。',
+      'Slow runners with Frost before a bend. Set an Archer to Fastest.',
+    ),
+    l(
+      '重甲会挡掉一半物理伤害。用焰师或雷僧守这条路。',
+      'Armor blocks half your physical damage. Use Flame or Storm on this lane.',
+    ),
+    l(
+      '夜翼能飞过防线。把弓手调到这条路，箭矢对空伤害翻倍。',
+      'Flyers slip past Guards. Place an Archer here for double damage against flyers.',
+    ),
+    l(
+      '熔岩傀耐火，能震慑近处守军。在它后方放霜术，搭配雷僧。',
+      'Golems resist fire and stun nearby heroes. Pair Frost with Storm farther down the lane.',
+    ),
+    l(
+      '引魂叟每五秒唤狼，趁它刚入场用主将技截杀。',
+      'Soul Callers summon wolves every five seconds. Strike early with your commander’s skill.',
+    ),
+    l(
+      '雪纹虎不怕凝霜。调焰师守这条路，火焰能多打五成伤害。',
+      'Tigers ignore Freeze. Move Flame here for 50% extra damage.',
+    ),
+    l(
+      '红衣魅会治疗妖群。开场用主将技集中打她，别让妖群抱团。',
+      'Wraiths heal the pack. Use your commander’s skill before the group closes in.',
+    ),
+  ][kind]
+}
+export function result(b: Battle, prior: number, breach: BattleSim['breach']) {
   const won = b.phase === 'win'
   const retryTip =
     b.stage === 0
@@ -181,24 +228,26 @@ export function result(b: Battle, prior: number) {
             'Upgrade Flame for armor. Save your skill for groups.',
           ),
           l(
-            '夜翼掠过近卫。试试把弓手升到二阶或选择白翎。',
+            '夜翼掠过铁卫。试试把弓手升到二阶或选择白翎。',
             'Flyers bypass Guards. Upgrade an Archer or try Bai Ling.',
           ),
         ][Math.min(3, b.wave)]
-      : b.stage === 14
-        ? l(
-            '试试白翎的箭雨，后两波都要预留技能对付首领。',
-            'Try Bai Ling’s Volley. Save a skill for each of the two final waves.',
-          )
-        : b.stage === 3 || b.stage === 13 || b.stage === 15
+      : breach
+        ? counter(breach.kind)
+        : b.stage === 14
           ? l(
-              '让岳铮挡住来路，再用焰师压制聚集的敌人。',
-              'Try Yue Zheng to block the road. Let Flame hit the packed enemies.',
+              '试试白翎的箭雨，后两波都要预留技能对付首领。',
+              'Try Bai Ling’s Volley. Save a skill for each of the two final waves.',
             )
-          : l(
-              '试试在弯道放置霜术和雷僧，留主将技给首领。',
-              'Pair Frost and Storm at a bend. Save your commander’s strike for a crowd.',
-            )
+          : b.stage === 3 || b.stage === 13 || b.stage === 15
+            ? l(
+                '让岳铮挡住来路，再用焰师压制聚集的敌人。',
+                'Try Yue Zheng to block the road. Let Flame hit the packed enemies.',
+              )
+            : l(
+                '试试在弯道放置霜术和雷僧，留主将技给首领。',
+                'Pair Frost and Storm at a bend. Save your commander’s strike for a crowd.',
+              )
   modal(
     won
       ? l('关隘无恙', 'The gate holds')
@@ -208,8 +257,10 @@ export function result(b: Battle, prior: number) {
     `<div class="ep-result">
  ${won ? rating(score(b)) : commanderIcon(b.commander)}
  <h3>${levels[b.stage][0]}</h3>
+ ${breach ? `<b class="raid-record">${i('Shield', 16)}${en ? 'Lane ' + (breach.lane + 1) + ' breached by ' + beasts[breach.kind].name : '第 ' + (breach.lane + 1) + ' 路失守 · ' + beasts[breach.kind].name}</b>` : ''}
  <p class="prose">${won ? levels[b.stage][2] : b.mode === 2 ? l('烽火不灭，每次重整旗鼓都可再进一步。', 'The beacon still burns. How many more waves can you hold?') : retryTip}</p>
  ${b.rushWins || b.rushStart !== undefined ? `<p class="ep-honors">${i('Flame', 18)} ${wonSeal(b) ? l('夺得烽印', 'Beacon seal won') : b.rushStart !== undefined ? l('夺印未成', 'Seal missed') : l('无损急袭', 'Perfect rushes') + ' · ' + b.rushWins}</p>` : ''}
+ ${b.sorties && (b.stage >= 4 || b.mode === 2) ? `<p class="raid-record">${i('Flag', 16)} ${l('截旗', 'Flags stopped')} ${b.sorties.stops}${b.mode !== 2 ? ' / ' + raidCount(b.stage) : ''}</p>` : ''}
  <div class="ep-metrics"><b>${b.kills}<small>${l('击退', 'Defeated')}</small></b><b>${b.wave}<small>${l('守住波次', 'Waves held')}</small></b><b>${won ? '+' + Math.max(0, score(b) - prior) : b.leaks}<small>${won ? l('星印', 'Stars') : l('破阵', 'Leaks')}</small></b></div>
  <footer class="dialog-actions">${btn('map', l('山河图', 'Map'), 'plain')}${won && b.mode === 0 && b.stage < 15 ? btn('retry', l('再战', 'Replay'), 'plain') : ''}${won && b.stage < 15 && b.mode === 0 ? primary('next', l('下一关', 'Next stage'), 'ArrowRight') : won && b.stage === 15 && b.mode === 0 ? primary('challenge', l('挑战无尽', 'Play Endless'), 'Flame') : primary('retry', l('再战', 'Retry'), 'RotateCcw')}</footer>
  </div>`,
@@ -218,6 +269,7 @@ export function result(b: Battle, prior: number) {
   )
 }
 export function briefing(b: Battle, queue: { kind: number; lane: number }[], lanes: number) {
+  const target = raid(b, lanes)
   const list = Array.from({ length: lanes }, (_, j) =>
     queue
       .slice(b.phase === 'fight' ? b.cursor : 0)
@@ -227,6 +279,8 @@ export function briefing(b: Battle, queue: { kind: number; lane: number }[], lan
   modal(
     en ? 'Scouting · Wave ' + (b.wave + 1) : '敌情 · 第' + String(b.wave + 1) + '波',
     `<div class="prose"><p><b>${levels[b.stage][0]} · ${modes[b.mode]}</b>　${rules[b.stage]}</p></div>
+ ${target ? `<aside class="raid-info"><b>${i('Flag', 16)} ${en ? `Lane ${target.lane + 1} · ${beasts[target.kind].name} standard-bearer` : `第 ${target.lane + 1} 路 · ${beasts[target.kind].name}旗手`}</b><p>${l('红旗抵达菱形前击杀，定身同路敌人 2 秒，技能冷却减 4 秒。若错过，会召来两名援兵。', 'Stop the flag before ◆ to stun this lane for 2s and cut 4s off skill cooldowns. A missed flag summons two escorts.')}</p></aside>` : ''}
+ ${canShift(b) ? `<p class="prose">${l('本波可点一位守军免费换防。', 'Tap a hero to move or swap once for free before this wave.')}</p>` : ''}
  ${list.map((ids, j) => `<div class="lineup"><b>${en ? 'Lane ' + (j + 1) : '第 ' + (j + 1) + ' 路'}</b>${[...new Set(ids)].map((k) => `<div>${monsterIcon(k)}<small>${beasts[k].name} ×${ids.filter((s) => s === k).length}</small></div>`).join('') || l('<small>已全数出场</small>', '<small>No more enemies incoming</small>')}</div>`).join('')}
  <p class="prose">${b.mode === 2 ? l('无尽 · 每五波一位首领', 'Endless · Boss every 5 waves') : en ? count(waves(b), 'wave') : '共 ' + waves(b) + ' 波'} · ${b.kills} ${l('击退', 'down')} · ${en ? count(b.leaks, 'leak') : b.leaks + ' 破阵'} · ${en ? b.gold + ' gold' : '余 ' + b.gold + ' 军资'}</p>
  ${b.buffs.length ? `<div class="prose"><h3>${l('军策', 'Active tactics')}</h3>${b.buffs.map((n) => `<p><b>${plans[n][0]}</b>　${plans[n][1]}</p>`).join('')}</div>` : ''}

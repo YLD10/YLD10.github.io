@@ -15,7 +15,7 @@ const towerType = z.object({
   cd: num,
   stun: num,
   paid: int,
-  order: int.max(2),
+  order: int.max(3),
   kills: int,
   aim: num,
 })
@@ -36,9 +36,14 @@ const monsterType = point.extend({
   reborn: z.boolean(),
   glow: num,
   minion: z.boolean(),
+  captain: z.literal(true).optional(),
 })
 const heroType = point.extend({ target: point, cd: num, hp: num, max: num.positive(), down: num })
-const deployType = z.object({ gold: int, towers: z.array(towerType).max(11) })
+const deployType = z.object({
+  gold: int,
+  towers: z.array(towerType).max(11),
+  shifted: z.boolean().optional(),
+})
 const commandType = z.array(int.max(5)).length(6)
 const battleType = deployType.extend({
   stage: int.max(15),
@@ -65,6 +70,7 @@ const battleType = deployType.extend({
   seen: z.array(int).length(12),
   changes: z.array(deployType).max(12),
   opening: z.literal(1).optional(),
+  sorties: z.object({ stops: int, outcome: z.enum(['ready', 'stopped', 'escaped']) }).optional(),
   rushStart: int.optional(),
   rushWins: int.optional(),
 })
@@ -77,6 +83,7 @@ export const profileType = z
     run: battleType.nullable(),
     clears: int,
     seals: z.array(z.boolean()).length(32).optional(),
+    stops: z.array(int).length(32).optional(),
     commander: int.max(2),
     victories: z.array(int).length(3),
   })
@@ -90,7 +97,7 @@ export const profileType = z
     return (
       valid(b) &&
       b.changes.every(valid) &&
-      b.units.every((u) => !!f.paths[u.lane]) &&
+      b.units.every((u) => !!f.paths[u.lane] && (!u.captain || !!b.sorties)) &&
       (b.phase !== 'choose' || b.draft.length > 0) &&
       (b.mode === 2 || b.wave <= waves(b)) &&
       b.life <= b.maxLife &&
@@ -136,6 +143,7 @@ export function create(stage: number, mode: number, talents: number[], seed: num
     commander,
     seed,
     skills: [...talents],
+    ...(stage >= 3 || mode === 2 ? { sorties: { stops: 0, outcome: 'ready' as const }, shifted: false } : {}),
     ...(stage === 0 && mode !== 2 ? { opening: 1 as const } : {}),
     wave: 0,
     phase: 'plan',
@@ -161,6 +169,98 @@ export function create(stage: number, mode: number, talents: number[], seed: num
 }
 export const waves = (b: Battle) =>
   b.mode === 2 ? Infinity : b.stage === 0 ? 4 : 5 + Math.floor(b.stage / 4) + (b.stage % 4 === 3 ? 1 : 0)
+// Each pair is the standard-bearer and its escort. Successive columns change lanes.
+const raids = [
+  [
+    [3, 1],
+    [1, 3],
+  ],
+  [
+    [4, 0],
+    [2, 4],
+  ],
+  [
+    [5, 0],
+    [1, 5],
+  ],
+  [
+    [2, 3],
+    [5, 2],
+    [3, 3],
+  ],
+  [
+    [6, 0],
+    [2, 6],
+    [6, 1],
+  ],
+  [
+    [7, 2],
+    [1, 7],
+    [7, 6],
+  ],
+  [
+    [4, 5],
+    [5, 1],
+    [1, 3],
+  ],
+  [
+    [6, 4],
+    [3, 7],
+    [7, 6],
+  ],
+  [
+    [1, 5],
+    [3, 0],
+    [5, 2],
+  ],
+  [
+    [2, 7],
+    [7, 2],
+    [4, 2],
+  ],
+  [
+    [3, 1],
+    [5, 6],
+    [7, 3],
+  ],
+  [
+    [7, 4],
+    [6, 5],
+    [4, 3],
+    [3, 6],
+  ],
+]
+// Introduce each valley's main threat in a readable order before the mixed packs.
+const vanguards = [
+  ['030013', '031302'],
+  ['020401', '102041'],
+  ['005102', '251020'],
+  ['302013', '302143'],
+  ['061002', '026136'],
+  ['070210', '120732'],
+  ['206041', '106204'],
+  ['036020', '126034'],
+  ['051030', '240531', '305142'],
+  ['202017', '270214', '642017'],
+  ['301205', '130246', '623107'],
+  ['410302', '071320', '316052'],
+]
+export const raidCount = (stage: number) => (stage < 4 ? 0 : raids[stage - 4].length)
+export function raid(b: Battle, lanes: number) {
+  if (!b.sorties || b.wave % 2 === 0) return
+  const endless = b.mode === 2
+  if (endless ? b.wave < 5 || b.wave % 5 === 4 : b.stage < 4 || b.wave >= waves(b) - 1) return
+  const group = endless ? (b.stage + Math.floor(b.wave / 4)) % raids.length : b.stage - 4
+  const series = raids[group]
+  const number = Math.floor(b.wave / 2)
+  const [kind, escort] = series[number % series.length]
+  return {
+    kind,
+    escort,
+    lane: (group + number + b.mode) % lanes,
+    limit: [0.68, 0.59, 0.64][(group + number) % 3],
+  }
+}
 export function lineup(b: Battle, field: Field) {
   const n = b.wave,
     level = b.mode === 2 ? Math.min(15, n) : b.stage
@@ -187,7 +287,9 @@ export function lineup(b: Battle, field: Field) {
   const patrols = [[0], [1, 0, 1, 1], [2, 0, 1, 2], [3, 0, 2, 3, 1, 2]]
   const pool = first ? patrols[Math.min(n, 3)] : groups[level],
     r = rng(b.seed + 103 * n)
-  const list: { time: number; kind: number; lane: number }[] = []
+  const list: { time: number; kind: number; lane: number; captain?: boolean }[] = []
+  const raidWave = raid(b, field.paths.length)
+  const approach = b.sorties && b.mode !== 2 && b.stage >= 4 ? vanguards[b.stage - 4][n] : undefined
   const count = Math.min(58, 7 + Math.floor(0.63 * level) + n * 2 + (b.mode === 1 ? 4 : 0))
   let t = 0.18
   const final =
@@ -195,9 +297,21 @@ export function lineup(b: Battle, field: Field) {
       ? n % 5 === 4
       : (b.stage % 4 === 3 && n === waves(b) - 1) || (b.stage === 14 && n >= waves(b) - 2)
   for (let j = 0; j < count; j++) {
-    const kind = first ? pool[j % pool.length] : pool[(j + Math.floor(r() * pool.length) + n) % pool.length]
+    const kind = approach
+      ? Number(approach[j % approach.length])
+      : first
+        ? pool[j % pool.length]
+        : pool[(j + Math.floor(r() * pool.length) + n) % pool.length]
     const lane = (j + Math.floor(j / 5) + n) % field.paths.length
-    list.push({ time: t, kind, lane })
+    const offset = j - Math.floor(count * 0.48)
+    if (raidWave && offset >= -2 && offset <= 2) {
+      list.push({
+        time: t,
+        kind: offset === 0 ? raidWave.kind : raidWave.escort,
+        lane: raidWave.lane,
+        captain: offset === 0,
+      })
+    } else list.push({ time: t, kind, lane })
     if (final && j === Math.floor(count * 0.33)) {
       const boss =
         b.mode === 2
@@ -207,7 +321,10 @@ export function lineup(b: Battle, field: Field) {
             : 8 + Math.floor(level / 4)
       list.push({ time: t + 0.2, kind: boss, lane })
     }
-    t += (j % 6 === 5 ? 1.16 : 0) + Math.max(0.29, 0.83 - 0.019 * level - 0.037 * n) * (0.8 + r() * 0.4)
+    const interval =
+      (j % 6 === 5 ? 1.16 : 0) + Math.max(0.29, 0.83 - 0.019 * level - 0.037 * n) * (0.8 + r() * 0.4)
+    const warm = approach && b.stage >= 12 && n < 2
+    t += raidWave && offset >= -2 && offset < 2 ? (n === 1 ? 0.62 : 0.44) : interval * (warm ? 1.15 : 1)
   }
   return list
 }
@@ -220,6 +337,10 @@ export function settle(p: Profile, b: Battle) {
     p.victories[b.commander]++
     const idx = b.stage + b.mode * 16
     p.stars[idx] = Math.max(p.stars[idx], score(b))
+    if (b.sorties?.stops) {
+      const record = p.stops ?? (p.stops = Array(32).fill(0))
+      record[idx] = Math.max(record[idx], b.sorties.stops)
+    }
     if (wonSeal(b)) {
       p.seals ??= Array(32).fill(false)
       p.seals![idx] = true
@@ -238,13 +359,30 @@ export const refund = (b: Battle, t: Tower) =>
   Math.floor(t.paid * (b.wave === 0 && b.phase === 'plan' ? 1 : 0.75))
 function snapshot(b: Battle) {
   if (b.phase !== 'plan') return
-  b.changes.push({ gold: b.gold, towers: b.towers.map((t) => ({ ...t })) })
+  b.changes.push({
+    gold: b.gold,
+    towers: b.towers.map((t) => ({ ...t })),
+    ...(b.sorties ? { shifted: !!b.shifted } : {}),
+  })
   if (b.changes.length > 12) b.changes.shift()
 }
 export function undo(b: Battle) {
   const back = b.changes.pop()
   if (!back) return false
   Object.assign(b, back)
+  return true
+}
+export function canShift(b: Battle) {
+  return !!b.sorties && b.phase === 'plan' && b.wave > 0 && !b.shifted
+}
+export function shiftPost(b: Battle, from: number, to: number) {
+  const hero = b.towers.find((t) => t.slot === from)
+  if (!canShift(b) || from === to || !hero) return false
+  snapshot(b)
+  const other = b.towers.find((t) => t.slot === to)
+  if (other) other.slot = from
+  hero.slot = to
+  b.shifted = true
   return true
 }
 export function build(b: Battle, slot: number, kind: number) {
@@ -313,12 +451,25 @@ export const airburst = (b: Battle) =>
 export class BattleSim {
   readonly field: Field
   queue: ReturnType<typeof lineup>
+  incursion: ReturnType<typeof raid>
+  breach?: Pick<Monster, 'lane' | 'kind'>
   constructor(
     public b: Battle,
     public emit: Signal = noSignal,
   ) {
     this.field = makeMap(b.stage)
     this.queue = lineup(b, this.field)
+    this.incursion = raid(b, this.field.paths.length)
+  }
+  private difficulty(kind: number) {
+    const b = this.b
+    if (!b.sorties || b.mode === 2) return 1
+    if (b.stage === 3) return kind >= 8 ? 0.85 : 1
+    if (b.stage === 9 && b.wave < 3) return b.mode === 1 ? 0.89 : 0.98
+    if (b.stage >= 12 && b.wave < 2) return b.mode === 1 ? (b.wave === 0 ? 0.86 : 0.95) : 0.99
+    if (b.stage === 14) return kind >= 8 ? 0.94 : 1.06
+    if (b.stage < 12) return 1 + Math.min(0.32, b.wave * 0.065)
+    return b.stage === 15 && b.wave >= 5 ? 1.13 : 1.04
   }
   spawn(kind: number, lane: number, step = 0, minion = false) {
     const b = this.b,
@@ -331,6 +482,7 @@ export class BattleSim {
       spec.hp *
         d *
         (b.mode === 1 ? 1.29 : 1) *
+        this.difficulty(kind) *
         (b.rushStart !== undefined ? 1.25 : 1) *
         (b.opening && b.mode === 0 ? 1 + b.wave * 0.135 : 1) *
         (b.stage === 14 ? 0.88 : 1) *
@@ -384,6 +536,15 @@ export class BattleSim {
       this.emit({ type: 'text', from: m, text: l('涅槃', 'Reborn'), color: '#ffbb66' })
       return
     }
+    if (m.captain && b.sorties!.outcome === 'ready') {
+      b.sorties!.outcome = 'stopped'
+      b.sorties!.stops++
+      for (const ally of b.units)
+        if (ally.lane === m.lane && ally.kind < 8 && ally.hp > 0) ally.stop = Math.max(ally.stop, 2)
+      b.spells = b.spells.map((n) => Math.max(0, n - 4))
+      this.emit({ type: 'ring', from: m, r: 125, color: '#f9df8e' })
+      this.emit({ type: 'text', from: m, text: l('截旗成功', 'Intercepted'), color: '#fff4a7' })
+    }
     const gold = m.minion ? 2 : beasts[m.kind].value
     b.gold += gold
     b.kills++
@@ -433,7 +594,13 @@ export class BattleSim {
     const candidates = b.units.filter((m) => m.hp > 0 && dist(p, m) <= range && (t.kind !== 3 || !fly(m)))
     if (!candidates.length) return
     const key = (m: Monster) =>
-      t.order === 1 ? -m.hp : t.order === 2 ? -beasts[m.kind].speed : f.paths[m.lane].length - m.step
+      t.order === 3 && m.captain && b.sorties?.outcome === 'ready'
+        ? -Infinity
+        : t.order === 1
+          ? -m.hp
+          : t.order === 2
+            ? -beasts[m.kind].speed
+            : f.paths[m.lane].length - m.step
     const target = candidates.reduce((a, m) => (key(a) < key(m) ? a : m))
     let boost = 0,
       aura = 0,
@@ -579,9 +746,21 @@ export class BattleSim {
       fract = m.step % 1
     m.x = p.x + (p2.x - p.x) * fract
     m.y = p.y + (p2.y - p.y) * fract
+    if (
+      m.captain &&
+      b.sorties!.outcome === 'ready' &&
+      this.incursion &&
+      m.step >= (route.length - 1) * this.incursion.limit
+    ) {
+      b.sorties!.outcome = 'escaped'
+      for (let i = 1; i <= 2; i++)
+        this.spawn(this.incursion.escort, m.lane, Math.max(0, m.step - i * 11), true)
+      this.emit({ type: 'text', from: m, text: l('援军抵达', 'Reinforcements'), color: '#ff9b76' })
+    }
     if (m.step >= route.length - 1) {
       const loss = m.kind >= 8 ? b.life : beasts[m.kind].loss
       b.life = Math.max(0, b.life - loss)
+      if (!b.life && !this.breach) this.breach = { lane: m.lane, kind: m.kind }
       b.leaks++
       m.hp = 0
       this.emit({ type: 'text', from: f.gate, text: '−' + loss, color: '#ff7057' })
@@ -637,7 +816,11 @@ export class BattleSim {
       this.queue[b.cursor].time <= b.waveTime * (b.rushStart !== undefined ? 1.6 : 1)
     ) {
       const job = this.queue[b.cursor++]
-      this.spawn(job.kind, job.lane)
+      const mob = this.spawn(job.kind, job.lane)
+      if (job.captain) {
+        mob.captain = true
+        mob.max = mob.hp = Math.round(mob.hp * (mob.kind === 1 || mob.kind === 3 ? 2.55 : 1.7))
+      }
     }
     for (const m of b.units.slice()) if (m.hp > 0) this.advance(m, dt)
     this.general(dt)
@@ -661,6 +844,10 @@ export class BattleSim {
     }
     b.phase = 'plan'
     delete b.rushStart
+    if (b.sorties) {
+      b.sorties.outcome = 'ready'
+      b.shifted = false
+    }
     b.gold += 48 + (b.stage === 12 ? 15 : 0) + (defended ? rushPay : 0)
     b.hero.down = 0
     b.hero.hp = b.hero.max
@@ -670,6 +857,7 @@ export class BattleSim {
       t.cd = 0
     })
     this.queue = lineup(b, this.field)
+    this.incursion = raid(b, this.field.paths.length)
     if (b.wave % 2 === 0 && b.buffs.length < plans.length) {
       b.draft = sample(
         plans.map((_, i) => i).filter((i) => !has(b, i)),

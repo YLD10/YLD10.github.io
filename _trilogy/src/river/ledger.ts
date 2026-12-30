@@ -1,9 +1,11 @@
+import { works } from './works'
 import { en } from '../common/locale'
 import { original, seasons, goods, buildings, chapters, festivals, tales, ports } from './world'
 
 // Both language editions write the v1 journal format. Read it in the player's current language.
 const words = new Map<string, string>()
 if (en) {
+  works.forEach((w) => words.set(w.name, w.english))
   original.goods.forEach((name, i) => words.set(name, goods[i]))
   original.buildings.forEach((b, i) => words.set(b.name, buildings[i].name))
   original.ports.forEach((p, i) => words.set(p.name, ports[i].name))
@@ -30,6 +32,8 @@ const cargo = (text: string) =>
 
 function details(s: string) {
   let m
+  if ((m = /^再访(.+) · (\d+) 阶$/.exec(s))) return `Revisited ${term(m[1])} · Rank ${m[2]}`
+  if ((m = /^修成(.+) · (\d+) 阶$/.exec(s))) return `Restored ${term(m[1])} · Rank ${m[2]}`
   if ((m = /^建成(.+)$/.exec(s))) return 'Built ' + term(m[1])
   if ((m = /^(.+)升至 (\d+) 阶$/.exec(s))) return `Upgraded ${term(m[1])} to level ${m[2]}`
   if ((m = /^拆除(.+)$/.exec(s))) return 'Removed ' + term(m[1])

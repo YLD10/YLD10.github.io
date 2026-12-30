@@ -41,7 +41,7 @@ import {
   stages,
   modes,
   skies,
-  goals,
+  goalName,
   goalValue,
   WIDTH,
   HEIGHT,
@@ -149,6 +149,8 @@ function interfaceHtml(b: Run) {
    </aside>
    <div class="nv-arena">
     <canvas aria-label="${l('战机飞行区，拖动或方向键移动', 'Flight zone. Drag or use arrow keys to move.')}"></canvas>
+    <div class="op-signal" hidden aria-live="polite"></div>
+    <div class="op-guide" hidden></div>
     <div class="route-progress"><i></i></div>
     <div id="boss-track" hidden><b></b><div><i></i></div></div>
     <div class="in-flight" id="signal"></div>
@@ -259,7 +261,7 @@ function hud() {
         ? en
           ? count(b.sector, 'sector') + ' cleared'
           : '已突破 ' + b.sector + ' 区'
-        : goals[s.goal] + ' ' + goalValue(b) + '/' + s.need,
+        : goalName(b) + ' ' + goalValue(b) + '/' + s.need,
   )
   txt('#integrity', en ? count(b.taken, 'hit') + ' taken' : '机体受损 ' + b.taken + ' 次')
   q('.route-progress i').style.width = Math.min(100, (b.clock / sim.schedule.at) * 100) + '%'
@@ -276,6 +278,48 @@ function hud() {
   pulse.classList.toggle('ready', pl.energy >= 100)
   txt('[data-cool]', pl.cool > 0 ? Math.ceil(pl.cool) + 's' : '')
   txt('[data-energy]', pl.energy < 100 ? Math.floor(pl.energy) + '%' : '')
+  const tag = q('.op-signal'),
+    path = q('.op-guide')
+  const cue = sim.signal()
+  const warning = cue && b.op?.warning
+  const guards = b.enemies.filter((v) => v.wing && v.hp > 0).length
+  tag.hidden = !b.op || (b.boss && (!guards || message > 0))
+  path.hidden = !warning
+  if (b.op && !tag.hidden) {
+    const item = b.loot.find((v) => v.signal)
+    const goal = warning
+      ? cue.type
+      : b.enemies.some((v) => v.courier)
+        ? 'H'
+        : item?.kind === 2
+          ? 'R'
+          : item?.kind === 4
+            ? 'G'
+            : ''
+    const job =
+      goal === 'G'
+        ? warning
+          ? l('金环将至', 'Gate ahead')
+          : l('穿过金环', 'Fly through')
+        : goal === 'R'
+          ? warning
+            ? l('金舱将至', 'Pod incoming')
+            : l('救援金舱', 'Rescue pod')
+          : goal === 'H'
+            ? warning
+              ? l('运输机将至', 'Courier incoming')
+              : l('击毁金标', 'Shoot target')
+            : ''
+    const label = guards
+      ? l('击破护盾僚机 ×', 'Shield drones ×') + guards
+      : `◆ ${b.op.secured}/3${job ? ' · ' + job : ''}`
+    tag.classList.toggle('with-guards', !!guards)
+    if (tag.textContent !== label) tag.textContent = label
+    if (warning) {
+      path.style.left = (cue.x / WIDTH) * 100 + '%'
+      path.style.setProperty('--charge', String(1 - cue.wait / 2.3))
+    }
+  }
   const hint = q('.first-hint')
   let line = ''
   if (firstFlight && !b.boss) {
@@ -361,7 +405,7 @@ function pause() {
     l('暂停飞行', 'Pause'),
     `<div class="pause-sector" style="background-image:linear-gradient(90deg,#0c1c38,#07142b33),url(${skies[Math.floor(tier(b) / 3)]}.webp)">
   <small>${modes[mode]}　·　${Math.floor(b.clock)}${l(' 秒', 's')}</small><h3>${s.name}</h3>
-  <p>${goals[s.goal]} ${goalValue(b)} / ${s.need} · ${en ? count(b.taken, 'hit') + ' taken' : '机体受损 ' + b.taken + ' 次'}</p>
+  <p>${goalName(b)} ${goalValue(b)} / ${s.need} · ${en ? count(b.taken, 'hit') + ' taken' : '机体受损 ' + b.taken + ' 次'}</p>
  </div>
  ${pages.radio(s.pilot, s.line)}
  <div class="nv-menu">${primary('cancel', l('继续飞行', 'Resume'), 'Play')}${group('gear', l('当前配置', 'Loadout'), 'Layers')}${group('hangar', l('保存并返回机库', 'Save & return to hangar'), 'Rocket')}${group('restart', l('重新出击', 'Restart flight'), 'RotateCcw')}</div>

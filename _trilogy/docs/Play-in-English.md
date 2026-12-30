@@ -14,6 +14,10 @@ Pick a game to start. All three are single-player. You can play with a mouse, a 
 
 **Want a tougher wave?** Choose **Rush** between waves. Enemies arrive 60% faster with 25% more health. Keep them all out to earn 45 extra gold. On the last wave, **Seal** offers a permanent mark on the map instead. You can always choose the normal wave.
 
+**Follow the red flag.** From Stage 4 you can move one hero or swap two posts for free between waves. On Stage 5 and beyond, check **Scout** for a flag raid. Move a hero upstream of the diamond and choose **Flag**. Stop the carrier before the marker to stun the troops in that lane for two seconds and shave four seconds off both cooldowns. If it gets through, two escorts join the fight.
+
+**Save a shot for the boss.** Stage 15 has a boss in each of the last two waves. On Stage 16, give an Archer **Piercer** and set its target to **Strongest**. Even a full gate falls if the boss gets through.
+
 A perfect defense earns three stars. Explore 16 stages, try Veteran or see how long you can hold out in Endless.
 
 ## [Silk & Sails](https://yld10.github.io/games/river/en/)
@@ -27,6 +31,10 @@ A perfect defense earns three stars. Explore 16 stages, try Veteran or see how l
 
 **Try a daily charter.** Once your first ship returns, open **Sail** and tap the charter to set the destination and cargo. If you’re short, compare the cost of supplies with the payout before you buy. You still decide when to set sail. You can earn one bonus per game day. Returning ships keep the price agreed at departure.
 
+**Build a landmark.** After Chapter 6, open **Town Works**. Try the Tea Pavilion first. Put your Tea Kitchen beside a Rice Paddy, then harvest tea, bake pastries and fill local orders. Only work done after you start counts. Tap any unfinished goal for a shortcut. You pay for materials when you finish.
+
+Six landmarks unlock as you play through Chapter 15. Each has a permanent benefit at Rank I and new challenges at Ranks II and III. You can take as long as you like, even across years. Beat the target time for gold. At Rank III, **Replay** lets you go after missing gold awards without paying the materials again.
+
 Trading carries on after the 15th chapter. Collect all six port seals and earn a decoration at each of the four seasonal festivals.
 
 ## [Starfalcon · Reverse Orbit](https://yld10.github.io/games/nova/en/)
@@ -38,6 +46,10 @@ Trading carries on after the 15th chapter. Collect all six port seals and earn a
 - On a touchscreen, tap different mod cards to compare them. Tap **Equip** when you’ve decided. A mouse click or a number key picks a mod directly.
 - Match two compatible mods during a flight to unlock a combo. Open **Intel** in the Hangar to plan your next build.
 - Drag, tap a destination or use the arrow keys or **WASD** to fly. Hold **Shift** for fine control. **Q** activates Phase, **Space** fires Pulse and **1–3** selects a mod. Press **P** or **Esc** to pause.
+
+**Chase the gold signals.** From Stage 4, watch for three chances to shoot a marked courier, rescue a gold pod or fly through a gate. Each signal earns 500 points, 5 crystals and 12% Pulse charge. In Breakout, missed signals make the boss fire faster. On Stages 7 and 12, each gate adds four points to your Precision goal. Each graze adds one.
+
+**Break the shield.** On Stages 8, 10, 11 and 12, the boss flies with two drones. Each soaks up 16% of the damage to its core. Destroying a drone also hurts the boss. Save a Pulse for the counterattack at half health in Stage 12.
 
 If you’re a star short, choose **Replay** from the results screen to fly the same mission again. Take three fighters through 12 stages. A test flight lets you try a ship without spending crystals.
 

@@ -398,6 +398,28 @@ export class FieldView {
     c.save()
     c.translate(p.x, p.y)
     c.scale(s, s)
+    if (m.captain) {
+      c.strokeStyle = '#fff5af'
+      c.lineWidth = 3
+      ellipse(c, 0, 4, 38, 16, '#be3c14b0')
+      c.stroke()
+      const y = -size - 19
+      c.beginPath()
+      c.moveTo(0, y + 13)
+      c.lineTo(0, y - 21)
+      c.stroke()
+      c.beginPath()
+      c.moveTo(0, y - 21)
+      c.lineTo(34, y - 17)
+      c.lineTo(26, y - 6)
+      c.lineTo(34, y + 2)
+      c.lineTo(0, y - 1)
+      c.closePath()
+      c.fillStyle = '#b63413'
+      c.fill()
+      c.lineWidth = 2
+      c.stroke()
+    }
     ellipse(c, 0, 6, size * 0.37, size * 0.112, '#24190f80')
     if (m.burn > 0) glow(c, 0, -10, size * 0.7, '#ff7426ee')
     if (m.slow > 0 || m.stop > 0) ellipse(c, 0, 2, size * 0.4, size * 0.16, '#83e6ffbc')
@@ -549,6 +571,39 @@ export class FieldView {
     c.save()
     if (this.shake > 0) c.translate(0, Math.sin(this.time * 96) * this.shake * 22)
     c.drawImage(this.base, 0, 0, w, h)
+    const raid = this.sim.incursion
+    if (raid && b.sorties?.outcome === 'ready' && (b.phase === 'plan' || b.phase === 'fight')) {
+      const line = f.paths[raid.lane],
+        end = Math.round((line.length - 1) * raid.limit)
+      const goal = this.tr(line[end])
+      c.save()
+      c.beginPath()
+      for (let n = 0; n <= end; n += 2) {
+        const p = this.tr(line[n])
+        if (!n) c.moveTo(p.x, p.y)
+        else c.lineTo(p.x, p.y)
+      }
+      c.lineWidth = Math.max(4, 9 * s)
+      c.strokeStyle = '#8f290dc9'
+      c.stroke()
+      c.lineWidth = Math.max(2, 4 * s)
+      c.setLineDash([10, 6])
+      c.lineDashOffset = this.reduced ? 0 : -this.time * 16
+      c.strokeStyle = '#ffdf8a'
+      c.stroke()
+      c.setLineDash([])
+      c.translate(goal.x, goal.y)
+      c.rotate(Math.PI / 4)
+      const r = clamp(16 * s, 9, 15)
+      c.fillStyle = '#a53310'
+      c.fillRect(-r, -r, 2 * r, 2 * r)
+      c.lineWidth = 2
+      c.strokeStyle = '#fff2bf'
+      c.strokeRect(-r, -r, 2 * r, 2 * r)
+      c.fillStyle = '#ffe389'
+      c.fillRect(-r * 0.45, -r * 0.45, r * 0.9, r * 0.9)
+      c.restore()
+    }
     if (b.phase === 'plan') {
       for (const line of f.paths) {
         const step = Math.floor((this.reduced ? 0 : this.time * 29) % 47)

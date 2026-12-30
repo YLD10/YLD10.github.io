@@ -1975,3 +1975,326 @@ dialog::backdrop {
 .r-bond svg {
   fill: #bb4521;
 }
+
+/* Landmark register */
+.works-scene {
+  display: block;
+  background-color: #ded3b3;
+  background-image: url(landmarks.webp);
+  background-size: 202% 303%;
+  background-repeat: no-repeat;
+  border-radius: 6px;
+}
+.works-entry {
+  grid-area: canal;
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 14px max(12px, var(--l));
+  max-width: min(300px, 72vw);
+}
+.works-tag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fffbecf2;
+  border: 1px solid #99652b74;
+  box-shadow: 0 2px 14px #17393340;
+  padding: 5px 9px 5px 5px;
+  text-align: left;
+  min-height: 52px;
+  color: var(--tea);
+  font-size: 15px;
+  font-weight: 730;
+  border-radius: 9px;
+}
+.works-tag > span:nth-child(2) {
+  min-width: 0;
+  line-height: 1.15;
+}
+.works-tag small {
+  display: block;
+  color: #635337;
+  font: 550 13px/1.2 var(--body);
+  margin-top: 2px;
+}
+.works-tag .works-scene,
+.works-goal .works-scene {
+  width: 65px;
+  aspect-ratio: 1.5;
+  flex: none;
+}
+.choosing .works-entry,
+.works-entry[hidden] {
+  display: none;
+}
+.works-summary,
+.works-card > span:last-child,
+.work-focus header,
+.work-success,
+.work-perk b,
+.work-rank {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.works-summary,
+.work-focus header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--tea);
+}
+.works-summary span:last-child {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: #8c431c;
+}
+.works-note {
+  font-size: 15px;
+  line-height: 1.35;
+  margin: 12px 0;
+  color: var(--muted);
+}
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.works-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: start;
+  text-align: left;
+  border: 1px solid #986c343f;
+  background: #fffaeb;
+  box-shadow: 0 2px 4px #72552b1a;
+  border-radius: 10px;
+  padding: 6px 6px 10px;
+}
+.works-card.underway {
+  border: 2px solid var(--tea);
+  padding: 5px 5px 9px;
+  background: #e5f0dd;
+}
+.works-card .works-scene,
+.work-paint .works-scene {
+  width: 100%;
+  aspect-ratio: 1.51;
+}
+.works-card strong {
+  font: 650 clamp(16px, 2.2vw, 19px)/1.1 var(--heading);
+  color: var(--tea);
+  letter-spacing: 0;
+  margin: 3px 5px;
+}
+html[lang='en'] .works-card strong {
+  font-family: Harbor, Georgia, serif;
+}
+.works-card > span:last-child {
+  margin: auto 5px 0;
+  font-size: 14px;
+  flex-wrap: wrap;
+  line-height: 1.15;
+}
+.works-card.locked .works-scene {
+  filter: saturate(0.28);
+}
+.works-card.locked strong {
+  color: #5e513f;
+}
+.work-rank {
+  gap: 5px;
+  margin-inline: 2px 5px;
+}
+.work-rank b {
+  width: 8px;
+  height: 8px;
+  background: #e7d8bd;
+  border: 1px solid #8b662e8a;
+  transform: rotate(45deg);
+}
+.work-rank b.filled {
+  background: #da7926;
+  border-color: #914216;
+}
+.work-focus {
+  display: grid;
+  grid-template-columns: 0.97fr 1.1fr;
+  gap: 22px;
+}
+.work-focus header {
+  font-size: 17px;
+}
+.work-focus header small {
+  font-size: 14px;
+  color: #973f16;
+}
+.work-perk {
+  border-left: 3px solid var(--tea);
+  background: #e9edda;
+  padding: 10px 12px;
+  line-height: 1.35;
+  font-size: 15px;
+}
+.work-perk b {
+  color: var(--tea);
+  margin-bottom: 2px;
+}
+.work-explain {
+  line-height: 1.3;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0;
+}
+.work-progress {
+  display: grid;
+  gap: 9px;
+}
+.work-progress button {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 8px;
+  min-height: 49px;
+  text-align: left;
+  padding: 7px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 5px;
+  line-height: 1.17;
+  overflow: hidden;
+  background: #fbefd6;
+}
+.work-progress button:disabled {
+  opacity: 1;
+}
+.work-progress button b {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--tea);
+}
+.work-progress button em {
+  height: 3px;
+  background: var(--tea);
+  left: 0;
+  bottom: 0;
+  position: absolute;
+}
+.work-progress button.achieved {
+  background: #e0eedf;
+  color: #144a39;
+}
+.work-progress button small {
+  display: block;
+  color: #756141;
+  font-weight: 500;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.work-bill {
+  display: flex;
+  align-items: center;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  margin: 12px 0 5px;
+  font-size: 15px;
+}
+.work-bill > b {
+  flex: 0 0 100%;
+}
+.work-success {
+  justify-content: center;
+  font-size: 18px;
+  padding-block: 13px;
+}
+@media (max-width: 700px) {
+  .works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .work-focus {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .work-focus.is-active > :first-child {
+    display: contents;
+  }
+  .work-focus.is-active .works-note,
+  .work-focus.is-active .work-perk {
+    order: 1;
+    margin: 0;
+  }
+  .work-focus.is-active .work-paint {
+    max-height: 15dvh;
+  }
+  .work-focus .works-scene {
+    aspect-ratio: 1.51;
+    width: 100%;
+  }
+  .work-paint {
+    max-height: 21vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    border-radius: 6px;
+  }
+  .works-card > span:last-child {
+    font-size: 13px;
+  }
+  .works-summary {
+    font-size: 14px;
+  }
+  .works-card strong {
+    overflow-wrap: anywhere;
+    margin: 3px;
+  }
+  .works-entry {
+    margin: 0 0 8px 9px;
+  }
+  .works-tag .works-scene,
+  .works-goal .works-scene {
+    width: 53px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .works-tag small {
+    display: none;
+  }
+  .works-entry {
+    margin: 0 0 7px 9px;
+  }
+  .works-tag {
+    min-height: 39px;
+  }
+  .works-tag .works-scene {
+    width: 42px;
+  }
+}
+.sheet-b:has(.work-actions) {
+  padding-bottom: 0;
+  scroll-padding-bottom: 80px;
+}
+.work-actions {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  background: var(--pane);
+  padding: 9px 0 13px;
+  margin-top: 10px;
+  box-shadow: 0 -9px 12px #fff8e7ca;
+}
+@media (max-width: 410px) {
+  .work-actions {
+    gap: 6px;
+  }
+  .work-actions button {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+  .work-actions button svg {
+    display: none;
+  }
+}

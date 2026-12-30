@@ -1,4 +1,6 @@
 import { nextStep } from './guidance'
+import { workHeader } from './projects'
+import { hasWork } from './works'
 import { ledgerLine } from './ledger'
 import { l, en, count } from '../common/locale'
 import { i, type Icon } from '../common/icons'
@@ -41,6 +43,7 @@ import {
   friend,
   entries,
   forecast,
+  supplies,
   capacity,
   fleet,
   employed,
@@ -116,7 +119,7 @@ export function main(t: Town) {
   <div class="canal"><canvas tabindex="0" aria-label="${l('春汀镇，拖动游览，点击建筑管理，可用总览选择地块', 'Chunting. Drag to explore, tap buildings to manage them, or choose a plot from the map.')}"></canvas>
    <div class="r-zoom">${tool('zoom-in', 'ZoomIn', l('放大', 'Zoom in'))}${tool('zoom-out', 'ZoomOut', l('缩小', 'Zoom out'))}${tool('overview', 'Map', l('地块总览', 'Plots'))}${tool('tags', 'Eye', l('显示或隐藏地名', 'Show or hide building labels'))}</div>
   </div>
-  <div class="r-mission"></div>
+  <div class="r-mission"></div><div class="works-entry" hidden></div>
   <footer class="r-dock">
    ${group('build', l('营造', 'Build'), 'Hammer')}${group('market', l('市集', 'Market'), 'Store')}${group('ports', l('出航', 'Sail'), 'Ship')}${group('jobs', l('委托', 'Orders'), 'ScrollText')}${group('sluice', l('水闸', 'Locks'), 'Waypoints')}${group('festival', l('庆典', 'Fairs'), 'Flower2')}${group('journal', l('行记', 'Ledger'), 'NotebookPen')}
    ${primary('end', l('收市', 'End day'), 'Sunrise')}
@@ -138,6 +141,7 @@ export function header(t: Town) {
   q('.r-people').innerHTML = `${i('Users', 19)} ${hands(t)}<small> / ${population(t)}</small>`
   q('.r-mission').innerHTML =
     `${btn('chapter', `${face(chapters[s]?.[2] ?? 0)}<div><b>${s < chapters.length ? l('第', 'Ch. ') + cn[s + 1] + l('章 · ', ' · ') + chapters[s][0] : l('行商卷 · 圆满', 'All chapters complete')}</b><small>${step.text}</small></div>${i(goal ? 'BadgeCheck' : 'ChevronRight', 21)}`, 'r-goal' + (goal ? ' achieved' : ''))}${notice ? group('event', l('见闻', 'Story'), 'ScrollText', 'r-new') : s < chapters.length ? btn(goal ? 'claim' : 'follow', step.label, goal ? 'r-step achieved' : 'r-step') : ''}`
+  workHeader(t)
   q('[data-a="ports"] span').textContent = t.trips.length
     ? l('在途 ', 'Ships ') + t.trips.length
     : l('出航', 'Sail')
@@ -152,6 +156,7 @@ export function menu(t: Town) {
   modal(
     l('春汀镇', 'Chunting'),
     `<p class="prose">${date(t.day)}　${rating(t).title}</p><div class="prefs">
+ ${t.chapter >= 6 ? group('works', l('春汀营建志', 'Town Works'), 'Hammer', 'pref') : ''}
  ${group('people', l('街坊与人手', 'Neighbors & workers'), 'Users', 'pref')}${group('annals', l('行商卷', 'Story'), 'BookOpen', 'pref')}${group('overview', l('地块总览', 'Plots'), 'Map', 'pref')}${group('festival', l('四时庆典', 'Festivals'), 'Flower2', 'pref')}${group('journal', l('账房行记', 'Ledger'), 'ScrollText', 'pref')}
  ${group('options', l('设置与存档', 'Settings & saves'), 'Settings', 'pref')}${group('home', l('回到主界面', 'Title screen'), 'House', 'pref')}</div><footer class="dialog-actions">${help()}${primary('cancel', l('继续经营', 'Resume'), 'Check')}</footer>`,
     'compact',
@@ -170,8 +175,8 @@ export function manual() {
  <p>Tap a building to see its costs and daily output. Place trading partners side by side for a bonus. Add a Cottage or pause a workshop if you need more hands.</p>
  <p><b>End day</b> shows a forecast. Farms harvest first, workshops use those supplies next and ships return last. Buildings without enough supplies skip production and keep their materials. Time only moves when you confirm.</p>
  <h3>Trade on the river</h3><p>After your first return, a new charter appears each morning. Tap it to select the port and cargo. Send the requested amount or more to earn a bonus on arrival. One charter per day.</p>
- <p>Pay the fee when you set sail. The sale price is locked in until the ship returns. Your first delivery to a port earns its seal. Connect the river locks to bring ships home a day sooner, as early as tomorrow.</p>
- <h3>Stay a while</h3>
+ <p>Pay the fee when you set sail. The sale price is locked in until the ship returns. Your first delivery to a port earns its seal. Connect the river locks to bring ships home sooner, as early as tomorrow.</p>
+ <h3>Town Works</h3><p>Complete Chapter 6 to start a landmark. Only new deliveries and new production count. Reach all three goals and pay the materials to finish. Gold awards are optional. Each landmark can be built up to rank III.</p><h3>Stay a while</h3>
  <p>Four hearts unlock a neighbor’s permanent perk. Festivals last ten days each. Complete one to earn a town decoration. Each year lasts 40 days. Play on after the final chapter.</p>
  <p>Undo up to eight actions before the day ends. Drag or use the arrow keys to pan. Pinch or scroll to zoom. Press M for all plots and Esc to go back.</p></div>`
       : `<div class="prose"><h3>先开茶园，再做茶点</h3>
@@ -179,8 +184,8 @@ export function manual() {
  <h3>怎样挣到第一桶金</h3><p>把稻米交给街坊，或从白鹭渡起航。市集可买卖所有货物，市价每天变化。铜钱图标旁依次是木料、稻米和声望，人形数字是闲置人手。</p>
  <h3>收市时发生什么</h3><p>先收原料，再制绫罗、青瓷等货物，最后安排深加工和商船返港。同类按甲至丁、从一到六依次开工。缺料的铺子当天停产，无需支付原料。</p>
  <p>春采茶、夏养蚕、秋收米、冬伐木，当季每日多得 2 份。空闲人手不够可建民居或歇业。经营不计真实时间，点收市才会入夜。</p>
- <h3>航路和水闸</h3><p>首船返航后每天开启一份特单。点特单选定商埠和货物，发船时装够指定数量，返航时多收一笔钱。</p><p>出航先交运费，返港时按出发时约定的价格收款。把水闸从左上接至右下，能让已在途的船提前一天，最快下次收市返港。首航可获得埠印。每满 4 点情谊解锁街坊的常驻帮忙。</p>
- <h3>撤回与续玩</h3><p>收市前可撤回最近 8 次操作。每季 10 日内可以分批筹办庆典，成功后永久装点小镇。每年 40 日，岁末有一次评定，完成 15 章后可继续自由经营。拖动或方向键游览，双指或滚轮缩放，Esc 返回。</p></div>`,
+ <h3>航路和水闸</h3><p>首船返航后每天开启一份特单。点特单选定商埠和货物，发船时装够指定数量，返航时多收一笔钱。</p><p>出航先交运费，返港时按出发时约定的价格收款。把水闸从左上接至右下，能让已在途的船提前返港，最快下次收市返港。首航可获得埠印。每满 4 点情谊解锁街坊的常驻帮忙。</p>
+ <h3>春汀营建志</h3><p>完成第六章后，可在镇上或菜单中选地标开工。只计开工后的新生产与新出发的船。完成三项目标后交付材料落成。金章限时，工程不限时，每处可升至三阶。</p><h3>撤回与续玩</h3><p>收市前可撤回最近 8 次操作。每季 10 日内可以分批筹办庆典，成功后永久装点小镇。每年 40 日，岁末有一次评定，完成 15 章后可继续自由经营。拖动或方向键游览，双指或滚轮缩放，Esc 返回。</p></div>`,
   )
 }
 export function mission(t: Town) {
@@ -314,7 +319,7 @@ export function buildDetail(t: Town, j: number, k: number) {
  <div class="r-lines">
  <div>${l('耗用', 'Cost')}<span>${pack(paid(k))}</span></div>
  <div>${l('人手', 'Workers')}<span>${en ? `${b.workers} needed · ${hands(t)} free` : `${b.workers} / ${hands(t)} 闲置`}</span></div>
- ${entries(b.input).length ? `<div>${l('每日所需', 'Daily cost')}<span>${pack(b.input)}</span></div>` : ''}
+ ${entries(b.input).length ? `<div>${l('每日所需', 'Daily cost')}<span>${pack(supplies(t, k, 1))}</span></div>` : ''}
  ${entries(b.output).length ? `<div>${l('基础产出', 'Base output')}<span>${pack(b.output)}</span></div>` : ''}
  ${b.pair !== -1 ? `<div>${l('相邻增产', 'Neighbor bonus')}<b>${buildings[b.pair].name} · ${paired(t, j, k) ? l('生效', 'Active') : l('未相邻', 'Not adjacent')}</b></div>` : ''}
  </div><footer class="dialog-actions">${btn('cancel', l('返回', 'Back'), 'plain')}${issue ? `<small class="danger">${issue}</small>` : primary('construct', l('落成', 'Build'), 'Hammer')}</footer>`,
@@ -415,6 +420,7 @@ export function closeMarket(t: Town) {
  <div class="prose">
  ${blocked.map((v) => `<p class="danger">${buildings[t.land[v.index]!.kind].name} · ${v.issue}${l('，今日停产', '. No production today.')}</p>`).join('')}
  ${f.returns.map((v) => `<p>${en ? `Your ship returns from ${ports[v.port].name}. The total includes ${count(v.earning, 'coin')} from the voyage.` : `${ports[v.port].name}返航，货款 ${v.earning} 文已计入上方合计`}</p>`).join('')}
+ ${t.works?.current ? `<p><b>${l('营建进度', 'Town Works')}</b> · ${l('收市后更新，跨季保留', 'Updates at day’s end and carries across seasons.')}</p>` : ''}
  <p><b>${l('明日', 'Tomorrow')} · ${sky[weather(t, t.day + 1)]}</b>　${weatherNotes[weather(t, t.day + 1)]}</p>
  ${t.day % 10 === 0 && !t.celebrated && t.pledged.some(Boolean) ? l('<p class="danger">今天是本季最后一天，庆典尚未办成。收市后已送交的材料无法退回。</p>', '<p class="danger">The season ends today. Supplies already contributed to the unfinished festival won’t carry over.</p>') : ''}<p>${l('今日委托将更新。收市后无法撤回今天的操作。', 'Today’s orders will expire. Once the day ends, you can’t undo today’s actions.')}</p></div>
  <footer class="dialog-actions">${btn('cancel', l('再逛逛', 'Keep trading'), 'plain')}${primary('next-day', l('确认收市', 'End day'), 'Moon')}</footer>`,
@@ -489,7 +495,7 @@ export function sluice(t: Town, replace = false) {
     { open } = connected(pieces)
   modal(
     l('疏通水闸', 'River locks'),
-    `<p class="prose">${l('点方块旋转河道，从左上引水到右下。今日可获 35 文、3 木料，已出发的商船最多提前一天。', 'Tap tiles to connect IN to OUT. Earn 35 coins and 3 timber. Ships at sea return up to one day sooner.')}</p>
+    `<p class="prose">${l('点方块旋转河道，从左上引水到右下。今日可获 35 文、3 木料。', 'Tap tiles to connect IN to OUT. Earn 35 coins and 3 timber. ')}${hasWork(t, 3) ? l('商船最多提前两天。', 'Ships at sea return up to two days sooner.') : l('商船最多提前一天。', 'Ships at sea return up to one day sooner.')}</p>
  <div class="channels">${pieces
    .map((v, j) => {
      const d = Array.from({ length: 4 }, (_, k) =>

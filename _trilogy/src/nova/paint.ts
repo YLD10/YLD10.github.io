@@ -291,6 +291,14 @@ export class Cockpit {
       r = radius(v)
     c.save()
     c.translate(v.x, v.y)
+    if (v.courier || v.wing) {
+      const color = v.wing ? '#7df7ff' : '#ffce67'
+      glow(c, 0, 0, r * 2.7, color + '62')
+      for (let i = 0; i < 4; i++) {
+        const angle = (i * Math.PI) / 2
+        ring(c, 0, 0, r + 17, color, 3, angle + 0.21, angle + 1.32)
+      }
+    }
     if (k === 9) {
       c.rotate(v.age * 0.91)
       c.beginPath()
@@ -455,6 +463,15 @@ export class Cockpit {
       }
       c.restore()
     }
+    const core = b.enemies.find(isBoss)
+    if (core)
+      for (const node of b.enemies)
+        if (node.wing) {
+          line(c, node.x, node.y, core.x, core.y, '#38d5ff47', 13)
+          line(c, node.x, node.y, core.x, core.y, '#9bffff', 2)
+          const f = (time * 1.45) % 1
+          glow(c, node.x + f * (core.x - node.x), node.y + f * (core.y - node.y), 16, '#bdffff')
+        }
     for (const v of b.enemies) this.enemy(v)
     c.save()
     c.globalCompositeOperation = 'lighter'
@@ -469,11 +486,39 @@ export class Cockpit {
     }
     c.restore()
     for (const v of b.loot) {
+      if (v.kind === 4) {
+        c.save()
+        c.translate(v.x, v.y)
+        glow(c, 0, 0, 76, '#ffbb383b')
+        for (const side of [-1, 1]) {
+          c.save()
+          c.scale(side, 1)
+          c.beginPath()
+          c.moveTo(48, -32)
+          c.lineTo(57, 0)
+          c.lineTo(48, 32)
+          c.strokeStyle = '#633200'
+          c.lineWidth = 11
+          c.stroke()
+          c.lineWidth = 5
+          c.strokeStyle = '#ffe194'
+          c.stroke()
+          c.restore()
+        }
+        c.rotate(Math.PI / 4)
+        c.fillStyle = '#ffbf46'
+        c.fillRect(-10, -10, 20, 20)
+        c.fillStyle = '#543913'
+        c.fillRect(-5, -5, 10, 10)
+        c.restore()
+        continue
+      }
       const r = [19, 39, 52, 32][v.kind]
       glow(c, v.x, v.y, r * 0.97, v.kind === 2 ? '#6affd196' : '#83e1ff85')
       draw(c, this.a.parts, drops[v.kind], v.x, v.y, r)
       if (v.kind === 2) {
         const k = time * 2
+        if (v.signal) ring(c, v.x, v.y, 42, '#ffcc62', 4, 0, TAU)
         ring(c, v.x, v.y, 34, '#74ffbc', 3, k, k + 2.4)
         ring(c, v.x, v.y, 34, '#74ffbc', 3, k + Math.PI, k + Math.PI + 2.4)
         if (

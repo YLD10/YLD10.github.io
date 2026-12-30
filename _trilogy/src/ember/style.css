@@ -717,7 +717,7 @@
   --glow: #feba90;
   display: grid;
   position: relative;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: center;
   min-height: 94px;
@@ -1615,6 +1615,41 @@
 .ep-result .dialog-actions {
   flex-wrap: wrap;
 }
+@media (max-height: 680px) {
+  .ep-result .sprite {
+    width: 54px;
+    height: 54px;
+  }
+  .ep-result h3 {
+    margin: 6px auto;
+    font-size: 20px;
+  }
+  .ep-result .prose {
+    line-height: 1.36;
+  }
+  .ep-result .ep-metrics {
+    margin: 10px 0;
+    padding: 7px 0;
+  }
+  .ep-result .dialog-actions {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 500px) {
+  .ep-result .sprite {
+    display: none;
+  }
+  .sheet-b:has(.ep-result) {
+    padding-bottom: 0;
+    scroll-padding-bottom: 75px;
+  }
+  .ep-result .dialog-actions {
+    position: sticky;
+    bottom: 0;
+    padding: 6px 0 10px;
+    background: var(--pane);
+  }
+}
 @media (max-width: 510px), (max-height: 530px) {
   .rush {
     padding: 2px 6px;
@@ -1644,4 +1679,67 @@ body:has(.battle) > #note {
     font-size: 13px;
     max-width: 55vw;
   }
+}
+.move-hero {
+  width: 100%;
+  padding: 10px 9px;
+  margin-bottom: 11px;
+  font-weight: 650;
+  background: #204943;
+  color: #aef4ce;
+  border: 1px solid #91d7bb76;
+  min-height: 44px;
+}
+.raid-record,
+.raid-info b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffcf83;
+  font: 600 15px/1.35 var(--body);
+  margin-top: 6px;
+}
+.ep-result .raid-record {
+  justify-content: center;
+}
+.raid-info {
+  border-left: 3px solid #f29b4f;
+  padding: 8px 12px;
+  background: #79331e50;
+  margin: 8px 0;
+}
+.raid-info b {
+  margin: 0 0 5px;
+}
+.raid-info p {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.slots.redeploy button {
+  outline: 2px dashed #b3ffdc;
+  outline-offset: 0;
+}
+.slots.redeploy button:hover {
+  background: #76ffd04a;
+}
+.battle .guard .sprite {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.order-options.ep-tabs {
+  gap: 3px;
+}
+.order-options.ep-tabs button {
+  min-width: 0;
+  padding-inline: 5px;
+  font-size: 14px;
+  letter-spacing: 0;
+  flex: auto;
+}
+.flag-note {
+  color: #ffe1a3;
+  font-size: 14px;
+  display: block;
+  margin-top: 7px;
 }

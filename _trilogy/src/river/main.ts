@@ -40,12 +40,14 @@ import {
   trade,
   prices,
   capacity,
+  fleet,
   quote,
   sail,
   advance,
   transact,
   undo,
   claim,
+  completeWork,
   fulfill,
   eventChoice,
   waterway,
@@ -62,6 +64,8 @@ import {
 } from './engine'
 import { TownView, landscape, face, seasonArt, townIcon } from './paint'
 import * as pages from './pages'
+import * as projects from './projects'
+import { works, workName, workPlan, daysUsed, startWork } from './works'
 import { nextStep, freeSite } from './guidance'
 
 const disk = slot(
@@ -232,13 +236,13 @@ function openMarket(item = 1, acquire = false, n = 1) {
   qty = n
   pages.market(t, id, qty, buy)
 }
-function openSea(k = 0) {
+function openSea(k = 0, cargo?: number, direct = true) {
   normal()
   shop = 'ship'
   port = k
-  id = ports[port].items.find((item) => t.bag[item] > 0) ?? ports[port].items[0]
+  id = cargo ?? ports[port].items.find((item) => t.bag[item] > 0) ?? ports[port].items[0]
   qty = Math.max(1, Math.min(t.bag[id], capacity(t)))
-  fast = true
+  fast = direct
   pages.portsPage(t, port, id, qty, fast)
 }
 function redrawShop() {
@@ -302,6 +306,8 @@ function follow() {
   }
 }
 function next() {
+  const underway = t.works?.current
+  const wasReady = underway && workPlan(t, underway.id).complete
   const before = season(t.day),
     plan = forecast(t),
     issue = advance(game)
@@ -319,6 +325,10 @@ function next() {
   }
   if (t.event !== null) {
     pages.news(t)
+    return
+  }
+  if (underway && !wasReady && workPlan(t, underway.id).complete) {
+    toast(workName(underway.id) + l(' · 目标达成，可交付材料', ' · Goals met. Deliver the supplies.'))
     return
   }
   const ships = plan.returns.length
@@ -359,6 +369,82 @@ function hint() {
   b.focus()
   toast(l('转动金框中的河道，使水往出口流', 'Rotate the gold tile to guide water to the exit.'))
 }
+function pursue(key: string) {
+  normal()
+  const current = t.works!.current!
+  const target = workPlan(t, current.id).targets.find((row) => row.key === key)!
+  if (target.link === 'jobs') {
+    if (t.jobs.every(Boolean)) day()
+    else pages.contracts(t)
+    return
+  }
+  if (target.link === 'ports' || target.link === 'sluice') {
+    const ongoing = t.trips.filter((v) => v.id >= current.firstBoat)
+    const canShorten = ongoing.some((v) => v.due > t.day + 1) && !t.gate.solved
+    if (canShorten && (key === 'sluice' || t.trips.length >= fleet(t))) {
+      pages.sluice(t)
+      return
+    }
+    if (t.trips.length >= fleet(t) || (key === 'sluice' && t.gate.solved)) {
+      day()
+      return
+    }
+    if (key === 'charter') {
+      const offer = harborOrder(t)
+      if (offer?.filled) {
+        day()
+        return
+      }
+      openSea()
+      if (offer) task('harbor-order', '')
+      return
+    }
+    if (key === 'ports') {
+      const k = ports.findIndex(
+        (port, n) => port.rep <= t.rep && !(current.ports & (1 << n)) && !ongoing.some((v) => v.port === n),
+      )
+      if (k >= 0) openSea(k)
+      else if (ongoing.length) day()
+      else pages.contracts(t)
+      return
+    }
+    if (key === 'shipware') {
+      openSea(3, 7)
+      return
+    }
+    if (key === 'sluice') {
+      openSea(1, undefined, false)
+      return
+    }
+    openSea(0, undefined, key !== 'stops')
+    return
+  }
+  if (key === 'pairs') {
+    pages.overview(t)
+    return
+  }
+  kind = ({ tea: 3, pastry: 6, silk: 4, plates: 5, brocade: 13, stage: 17 } as Record<string, number>)[key]
+  if (!has(t, kind)) {
+    if (t.land.includes(null) && !buildIssue(t, kind)) {
+      picking('build', kind)
+      view!.focus(freeSite(t, kind))
+    } else openBuilder(kind === 3 ? 0 : 1)
+    return
+  }
+  const ready = forecast(t).jobs.filter((job) => t.land[job.index]!.kind === kind)
+  if (ready.some((job) => !job.issue && (!['pastry', 'silk'].includes(key) || job.combo))) {
+    day()
+    return
+  }
+  const lack = ready.find((job) => job.shortage)?.shortage
+  if (lack) {
+    openMarket(lack.id, true, lack.n)
+    return
+  }
+  const site = t.land.findIndex((b) => b?.kind === kind)
+  if (!t.land[site]!.active) visitPlot(site)
+  else pages.overview(t)
+}
 function task(act: string, value: string) {
   const n = Number(value)
   switch (act) {
@@ -371,6 +457,59 @@ function task(act: string, value: string) {
     case 'help':
       pages.manual()
       return
+    case 'works':
+      projects.board(t)
+      return
+    case 'all-works':
+      hideAll()
+      projects.board(t)
+      return
+    case 'work':
+      projects.detail(t, n)
+      return
+    case 'back-town':
+      normal()
+      return
+    case 'accept-work':
+      if (t.works?.current) {
+        confirmChoice(
+          l('更换工程？', 'Switch projects?'),
+          l(
+            '将放弃当前未完工的进度，材料和已落成地标不变。',
+            'You’ll lose the unfinished project’s progress. You keep all supplies and completed landmarks.',
+          ),
+          'start-work:' + n,
+          l('更换工程', 'Switch'),
+        )
+        return
+      }
+      task('start-work', value)
+      return
+    case 'start-work':
+      doIt(
+        (v) => startWork(v, n),
+        () => {
+          normal()
+          fx('wood')
+          projects.detail(t, n)
+        },
+      )
+      return
+    case 'objective':
+      pursue(value)
+      return
+    case 'complete-work': {
+      const id = t.works!.current!.id
+      const { limit, replay } = workPlan(t, id)
+      const elapsed = daysUsed(t)
+      const gold = elapsed <= limit
+      doIt(completeWork, () => {
+        normal()
+        fx('win')
+        projects.opened(t, id, gold, replay, elapsed)
+      })
+      return
+    }
     case 'annals':
       pages.annals(t)
       return
@@ -401,7 +540,7 @@ function task(act: string, value: string) {
             (t.chapter === chapters.length ? l('圆满', 'Complete') : chapters[t.chapter][0]),
           `${seasonArt(t.chapter === chapters.length ? 3 : season(t.day))}
       <div class="r-script">${face(chapters[t.chapter - 1][2])}<p>${letters[t.chapter]}</p></div>
-      <p class="r-payout">${l('报酬已入账', 'Reward collected')} · +${chapters[t.chapter - 1][3]} ${l('文', 'coins')} · +${chapters[t.chapter - 1][4]} ${l('木料', 'timber')} · +2 ${l('声望', 'renown')}</p><p class="prose">${nextStep(t).text}</p>
+      <p class="r-payout">${l('报酬已入账', 'Reward collected')} · +${chapters[t.chapter - 1][3]} ${l('文', 'coins')} · +${chapters[t.chapter - 1][4]} ${l('木料', 'timber')} · +2 ${l('声望', 'renown')}</p><p class="prose">${nextStep(t).text}</p>${works.map((w, id) => (w.after === t.chapter ? group('work:' + id, l('新工程 · ', 'New project · ') + workName(id), 'Hammer', 'pref') : '')).join('')}
       <footer class="dialog-actions">${btn('cancel', l('回到镇上', 'Back to town'), 'plain')}${t.chapter < chapters.length ? primary(chapterGoal(t) ? 'chapter' : 'follow', nextStep(t).label) : group('annals', l('行商卷', 'Story'), 'BookOpen')}</footer>`,
         )
       })

@@ -1,7 +1,7 @@
 import { l } from '../common/locale'
 import * as z from 'zod'
 import { clamp, dist, TAU, sample, rng, type Point } from '../common/math'
-import { HEIGHT, WIDTH, hulls, stages, chart, links, enemyTypes, type Flight } from './world'
+import { HEIGHT, WIDTH, hulls, stages, goals, chart, signals, links, enemyTypes, type Flight } from './world'
 export * from './world'
 const int = z.int().nonnegative(),
   num = z.number()
@@ -21,6 +21,8 @@ const target = moving.extend({
   cold: num,
   attack: int,
   phase: int.max(1),
+  courier: z.literal(true).optional(),
+  wing: z.union([z.literal(-1), z.literal(1)]).optional(),
 })
 const weapon = moving.extend({
   kind: int.max(4),
@@ -30,15 +32,32 @@ const weapon = moving.extend({
   pierce: int.max(10),
   life: num,
 })
-const bolt = moving.extend({ r: num.positive(), curve: num, near: z.boolean(), kind: int.max(2) })
+const bolt = moving.extend({
+  r: num.positive(),
+  curve: num,
+  near: z.boolean(),
+  rail: z.literal(true).optional(),
+  kind: int.max(2),
+})
 const ray = z.object({ x: num, y: num, width: num.positive(), age: num, duration: num.positive() })
-const supply = moving.extend({ kind: int.max(3), age: num })
+const supply = moving.extend({ kind: int.max(4), age: num, signal: z.literal(true).optional() })
 const skills = z.array(int.max(4)).length(6)
 const battle = z
   .object({
     stage: int.max(11),
     mode: int.max(3),
     hull: int.max(2),
+    op: z
+      .object({
+        sent: int.max(3),
+        secured: int.max(3),
+        gates: int.max(3),
+        lane: num.optional(),
+        total: int,
+        wingKills: int,
+        warning: z.boolean(),
+      })
+      .optional(),
     seed: int,
     randomState: int,
     lab: skills,
@@ -98,6 +117,10 @@ const battle = z
       r.player.y >= 0 &&
       r.player.y <= HEIGHT &&
       (r.phase !== 'pick' || r.cards.length === 3) &&
+      (r.op
+        ? r.op.gates <= r.op.secured && r.op.secured <= r.op.sent && r.op.total >= r.op.secured
+        : !r.enemies.some((e) => e.courier || e.wing) && !r.loot.some((v) => v.signal || v.kind === 4)) &&
+      r.loot.every((v) => !v.signal || v.kind === 4 || v.kind === 2) &&
       r.loadout.every((n, j) => n <= [3, 3, 2, 2, 3, 2, 2, 1, 4, 3, 1, 2, 2, 1][j]),
   )
 export const profile = z.object({
@@ -105,6 +128,7 @@ export const profile = z.object({
   hull: int.max(2),
   stars: z.array(int.max(3)).length(24),
   best: z.array(int).length(24),
+  marks: z.array(int.max(3)).length(24).optional(),
   endless: int,
   waves: int,
   lab: skills,
@@ -179,6 +203,9 @@ export function create(stage: number, mode: number, hull: number, lab: number[],
     hull,
     seed,
     randomState: seed,
+    ...((stage >= 3 && mode !== 3) || mode === 2
+      ? { op: { sent: 0, secured: 0, gates: 0, total: 0, wingKills: 0, warning: false } }
+      : {}),
     lab: [...lab],
     phase: 'flying',
     player: {
@@ -229,7 +256,11 @@ export function create(stage: number, mode: number, hull: number, lab: number[],
     seen: Array(10).fill(0),
   }
 }
-export const goalValue = (b: Run) => [b.rescued, b.peak, b.grazes, b.kills][stages[b.stage].goal]
+export const precision = (stage: number) => stage === 6 || stage === 11
+export const goalValue = (b: Run) =>
+  [b.rescued, b.peak, b.grazes + 4 * (b.op?.gates ?? 0), b.kills][stages[b.stage].goal]
+export const goalName = (b: Run) =>
+  b.op && precision(b.stage) ? l('穿越积分', 'Precision') : goals[stages[b.stage].goal]
 export const stars = (b: Run) =>
   b.phase === 'victory' ? 1 + Number(goalValue(b) >= stages[b.stage].need) + Number(b.taken <= 2) : 0
 export function settle(p: Captain, b: Run) {
@@ -249,6 +280,10 @@ export function settle(p: Captain, b: Run) {
   } else {
     const index = b.mode * 12 + b.stage
     plus += Math.max(0, stars(b) - p.stars[index]) * 18 + (b.phase === 'victory' ? 23 : 0)
+    if (b.op?.secured && b.phase === 'victory') {
+      const marks = p.marks ?? (p.marks = Array(24).fill(0))
+      marks[index] = Math.max(marks[index], b.op.secured)
+    }
     p.stars[index] = Math.max(stars(b), p.stars[index])
     p.best[index] = Math.max(b.score, p.best[index])
   }
@@ -304,7 +339,7 @@ export class FlightSim {
     public b: Run,
     public emit: (e: Event) => void = () => {},
   ) {
-    this.schedule = chart(tier(b), b.sector, b.mode, b.seed)
+    this.schedule = chart(tier(b), b.sector, b.mode, b.seed, !!b.op)
   }
   random() {
     const b = this.b
@@ -385,14 +420,37 @@ export class FlightSim {
       vy: kind === 2 ? 98 : 144,
     })
   }
+  private secure(pos: Point) {
+    const b = this.b,
+      op = b.op!
+    op.secured++
+    op.total++
+    b.score += 500
+    b.parts += 5
+    this.charge(12)
+    this.emit({ type: 'loot', pos, text: l('信标 +500', 'Signal +500') })
+  }
   private damage(v: Enemy, amount: number) {
     if (v.hp <= 0 || v.y < -32 || (isBoss(v) && v.age < 1.3)) return
     const b = this.b,
       boss = isBoss(v)
     v.flash = 0.067
+    if (boss && b.op) amount *= 1 - b.enemies.filter((e) => e.wing && e.hp > 0).length * 0.16
     v.hp -= amount
     this.emit({ type: 'spark', pos: v })
     if (v.hp > 0) return
+    if (v.courier) {
+      this.secure(v)
+      b.bullets = b.bullets.filter((bolt) => dist(v, bolt) > 248)
+      this.emit({ type: 'pulse', pos: v, power: 0.26 })
+    }
+    if (v.wing) {
+      b.op!.wingKills++
+      const core = b.enemies.find((e) => isBoss(e) && e.hp > 0)
+      if (core) this.damage(core, core.max * 0.09)
+      this.emit({ type: 'loot', pos: v, text: l('断开护盾', 'Link broken') })
+      this.charge(12)
+    }
     b.kills++
     b.seen[v.kind]++
     b.chain++
@@ -406,7 +464,9 @@ export class FlightSim {
     this.emit({ type: 'death', pos: v, power: boss ? 3 : v.kind === 9 ? 1.3 : 1 })
     if (!boss) {
       if (v.kind === 5 && dist(b.player, v) > 114) this.fan(v, 3, 0.29, 175, true, 0)
-      if (b.kills % 14 === 0) this.drop(v, 1)
+      const repairEvery =
+        b.op && b.mode === 1 ? 16 + Math.floor(tier(b) / 3) * 2 : b.op && tier(b) >= 9 ? 17 : 14
+      if (b.kills % repairEvery === 0) this.drop(v, 1)
       else if (b.kills % 7 === 0) this.drop(v, 3)
       else if (this.random() < 0.42) this.drop(v, 0)
     }
@@ -472,6 +532,12 @@ export class FlightSim {
     }
   }
   private beam(x: number, y = 0, width = 50) {
+    const op = this.b.op
+    if (op) {
+      const cue = this.signal()
+      const protectedLane = op.warning && cue ? cue.x : this.b.loot.find((drop) => drop.kind === 4)?.x
+      if (protectedLane !== undefined && Math.abs(x - protectedLane) < 90 + width / 2) return
+    }
     this.b.rays.push({ x, y, width, age: 0, duration: this.b.mode === 1 ? 0.98 : 1.32 })
     this.emit({ type: 'warning', pos: { x, y }, text: l('轨道炮锁定', 'Railgun locked') })
   }
@@ -533,6 +599,16 @@ export class FlightSim {
         break
     }
   }
+  private escorts() {
+    const boss = this.b.enemies.find(isBoss)!
+    for (const side of [-1, 1] as const) {
+      const wing = this.spawn({ time: 0, x: 310 + side * 136, path: 0, offset: 0, kind: 2 })
+      wing.wing = side
+      wing.y = boss.y
+      wing.fire = side === 1 ? 3.6 : 2.95
+      wing.max = wing.hp = Math.round(boss.max * 0.068)
+    }
+  }
   private move(v: Enemy, dt: number) {
     const b = this.b
     v.age += dt
@@ -540,7 +616,16 @@ export class FlightSim {
     v.cold = decay(v.cold, dt)
     const age = v.age,
       motion = dt * (v.cold > 0 ? 0.6 : 1)
-    if (isBoss(v)) {
+    if (v.wing) {
+      const core = b.enemies.find((e) => isBoss(e) && e.hp > 0)
+      if (!core) {
+        v.hp = 0
+        return
+      }
+      const spread = 127 + 20 * Math.cos(age * 1.5)
+      v.x = clamp(core.x + v.wing * spread, 44, WIDTH - 44)
+      v.y = core.y + 57 + Math.sin(age * 1.7) * 26
+    } else if (isBoss(v)) {
       const t = clamp(age / 1.94, 0, 1),
         drift = age - 1.94
       const peak = v.kind === 6 ? 142 : v.kind === 7 ? 209 : 160
@@ -548,6 +633,11 @@ export class FlightSim {
       v.x = WIDTH / 2 + Math.sin(Math.max(drift, 0) * (0.64 + v.phase * 0.22)) * peak
       if (v.hp <= v.max * 0.5 && !v.phase) {
         v.phase = 1
+        if (b.op && tier(b) === 11) {
+          for (const side of [-1, 1])
+            this.fan({ ...v, x: v.x + side * 74 }, 9, 0.235, 163, false, 1, side * 0.32)
+          this.beam(clamp(b.player.x, 54, WIDTH - 54), 0, 68)
+        }
         v.fire = 0.69
         this.emit({ type: 'boss', pos: v, text: l('敌舰核心过载', 'Core overload') })
       }
@@ -558,7 +648,8 @@ export class FlightSim {
       if (v.path === 4) v.x += motion * v.offset
     }
     if (v.kind !== 9 && v.y < b.player.y + 110) {
-      v.fire -= dt
+      const pressure = b.op && b.mode === 1 && isBoss(v) ? 1 + (3 - b.op.secured) * 0.12 : 1
+      v.fire -= dt * pressure
       if (v.fire <= 0) this.strike(v)
     }
     if (dist(v, b.player) < radius(v) * 0.83 + focusRadius) {
@@ -700,7 +791,7 @@ export class FlightSim {
       p = b.player,
       region = Math.floor(tier(b) / 3)
     for (const bolt of b.bullets) {
-      const curve = bolt.curve + (region === 2 ? Math.sin(b.clock * 2.4) * 0.155 : 0)
+      const curve = bolt.rail ? 0 : bolt.curve + (region === 2 ? Math.sin(b.clock * 2.4) * 0.155 : 0)
       if (curve) {
         const a = curve * dt,
           dx = bolt.vx * Math.cos(a) - bolt.vy * Math.sin(a)
@@ -737,6 +828,15 @@ export class FlightSim {
       v.age += dt
       const d = dist(v, p)
       const r = v.kind === 2 && !b.loadout[10] ? 66 : 124 + b.lab[4] * 25 + b.loadout[10] * 148
+      if (v.kind === 4) {
+        v.y += dt * v.vy
+        if (d < 54) {
+          b.op!.gates++
+          this.secure(v)
+          v.y = 2000
+        }
+        continue
+      }
       if (d < r || (p.phase > 0 && v.kind !== 2)) {
         const pct = Math.min(1, (dt * 680) / Math.max(1, d))
         v.x += (p.x - v.x) * pct
@@ -757,6 +857,7 @@ export class FlightSim {
       }
       if (v.kind === 2) {
         b.rescued++
+        if (v.signal) this.secure(v)
         b.parts += 4
         b.score += 400
         b.xp += 5
@@ -777,6 +878,74 @@ export class FlightSim {
     }
     b.loot = b.loot.filter((v) => v.y < HEIGHT + 50)
   }
+  signal() {
+    const b = this.b,
+      op = b.op
+    if (!op || op.sent >= 3 || b.boss) return
+    const n = op.sent,
+      stage = tier(b)
+    const plan = signals[stage] || (b.mode === 2 ? 'HRG' : '')
+    if (!plan) return
+    const pos = (stage + n + b.sector) % 3
+    const offset = pos === 1 ? 0 : pos === 0 ? -170 : 170
+    return {
+      type: plan[n],
+      x: op.lane ?? 310 + (b.seed % 2 ? offset : -offset),
+      wait: this.schedule.at * [0.2, 0.49, 0.76][n] - b.clock,
+    }
+  }
+  private operation() {
+    const b = this.b,
+      op = b.op!,
+      goal = this.signal()
+    if (!goal) return
+    if (goal.wait > 0) {
+      if (goal.wait <= 2.3 && !op.warning) {
+        op.warning = true
+        op.lane =
+          [goal.x, 310, 140, 480].find((x) =>
+            b.rays.every((ray) => Math.abs(ray.x - x) > 90 + ray.width / 2),
+          ) ?? goal.x
+      }
+      return
+    }
+    op.sent++
+    op.warning = false
+    const x = goal.x
+    delete op.lane
+    if (goal.type === 'H') {
+      const v = this.spawn({ kind: 2, time: b.clock, x, path: 2, offset: 0 })
+      v.courier = true
+      v.max = v.hp = Math.round(v.hp * 1.35)
+      v.fire = 2.15
+    } else if (goal.type === 'R') {
+      b.loot.push({
+        x,
+        y: -10,
+        age: 0,
+        vx: x === 310 ? 0 : x > 310 ? -22 : 22,
+        vy: 130,
+        kind: 2,
+        signal: true,
+      })
+    } else {
+      // A moving aperture, with two grazeable rails and room in the center.
+      const speed = b.mode === 1 ? 210 : 182
+      const gap = b.mode === 1 ? 63 : 74
+      const layers = tier(b) === 11 ? 4 : tier(b) >= 6 ? 3 : 2
+      for (let j = 0; j < layers; j++) {
+        const y = -15 - j * 25
+        for (const side of [-1, 1]) {
+          for (let k = 0; k < (j === 0 ? 12 : 1); k++) {
+            const bx = x + side * (gap + k * 42)
+            if (bx > 10 && bx < WIDTH - 10)
+              b.bullets.push({ x: bx, y, vx: 0, vy: speed, r: 7, curve: 0, kind: 1, near: false, rail: true })
+          }
+        }
+      }
+      b.loot.push({ x, y: -21, age: 0, vx: 0, vy: speed, kind: 4, signal: true })
+    }
+  }
   tick(dt: number, input: Input) {
     const b = this.b
     if (b.phase !== 'flying') return
@@ -788,6 +957,7 @@ export class FlightSim {
       zone = Math.floor(stage / 3)
     const { waves, at } = this.schedule
     if (!b.boss) {
+      if (b.op) this.operation()
       while (b.spawn < waves.length && waves[b.spawn].time <= b.clock) this.spawn(waves[b.spawn++])
       if (b.clock >= b.beacon && b.beacon < at - 2) {
         this.drop({ x: 94 + this.random() * 432, y: -14 }, 2)
@@ -811,6 +981,7 @@ export class FlightSim {
         b.boss = true
         const boss = stages[stage].boss
         this.spawn({ x: WIDTH / 2, time: 0, kind: boss, path: 0, offset: 0 })
+        if (b.op && [7, 9, 10, 11].includes(stage)) this.escorts()
         this.emit({
           type: 'boss',
           pos: center,
@@ -834,6 +1005,13 @@ export class FlightSim {
         return
       }
       b.sector++
+      if (b.op) {
+        b.op.sent = 0
+        b.op.secured = 0
+        b.op.gates = 0
+        b.op.warning = false
+        delete b.op.lane
+      }
       b.clock = 0
       b.boss = false
       b.beacon = 5
@@ -846,7 +1024,7 @@ export class FlightSim {
       b.loot = []
       b.rays = []
       b.player.hp = Math.min(b.player.max, b.player.hp + 2)
-      this.schedule = chart(tier(b), b.sector, b.mode, b.seed)
+      this.schedule = chart(tier(b), b.sector, b.mode, b.seed, !!b.op)
       this.emit({ type: 'radio', pos: center, text: l('进入下一段航区', 'New sector') })
     }
     b.xp += dt * 1.28

@@ -378,6 +378,33 @@ export class TownView {
     this.blocked = jobs.filter((j) => j.issue).map((j) => j.index)
     this.bonus = jobs.filter((j) => j.combo && !j.issue).map((j) => j.index)
   }
+  private harborLights(c: Pen, ranks: number[], time: number) {
+    const colors = ['#7bd793', '#ed6242', '#80e2dd', '#e9cb77', '#ffac38', '#ff7189']
+    ranks.forEach((rank, id) => {
+      if (!rank) return
+      const x = 133 + id * 249
+      c.save()
+      c.translate(x, 811)
+      c.fillStyle = '#764628'
+      c.fillRect(-5, -52, 10, 74)
+      c.fillRect(-28, -50, 56, 5)
+      for (let n = 0; n < rank; n++) {
+        const dx = (n - (rank - 1) / 2) * 22
+        const sway = this.reduce ? 0 : Math.cos(time * 1.6 + id + n) * 3
+        c.fillStyle = '#725022'
+        c.fillRect(dx - 1, -48, 2, 17)
+        glow(c, dx + sway, -22, 33, colors[id] + '90')
+        ellipse(c, dx + sway, -22, 11, 15, '#733c27')
+        ellipse(c, dx + sway, -22, 9, 13, colors[id])
+        ellipse(c, dx + sway - 2, -24, 4, 10, '#fff6baaa')
+        c.fillStyle = '#9b3f1e'
+        c.fillRect(dx + sway - 1, -9, 3, 9)
+        ellipse(c, dx + sway, 31 + sway, 8, 3, colors[id] + 'bd')
+        ellipse(c, dx, 39, 12, 2, colors[id] + '9c')
+      }
+      c.restore()
+    })
+  }
   private next = (now: number) => {
     const elapsed = now - this.last
     if (elapsed >= (this.reduce ? 115 : 25) && !document.hidden) {
@@ -434,6 +461,7 @@ export class TownView {
       draw(c, a.props, 6 + ((j * 7) % 3), 0, 1, 43, 43, 1)
       c.restore()
     }
+    if (t.works) this.harborLights(c, t.works.ranks, time)
     for (let j = 0; j < 122; j++) {
       const p = this.particles[j],
         xx = (p.x * 1568 + time * 10 * p.s) % 1568,

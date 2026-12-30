@@ -126,8 +126,8 @@ function shipping(t: Town, wanted: number[]): Step {
       action: 'locks',
       label: l('水闸', 'Locks'),
       text: en
-        ? `${name} · ${left} days left. Clear the locks to save a day.`
-        : `${name}还有 ${left} 天返港，疏浚水闸可提前一天。`,
+        ? `${name} · ${left} days left. Clear the locks to return sooner.`
+        : `${name}还有 ${left} 天返港，疏浚水闸可提前返港。`,
     }
   return day(
     left === 1
