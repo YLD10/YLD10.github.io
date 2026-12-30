@@ -91,6 +91,17 @@ function picture(cache, url) {
 async function precache(game) {
   const c = await caches.open(storageName)
   const list = libraryFiles(game)
+  const priority = (name) =>
+    name.startsWith('river/first-')
+      ? 0
+      : name.endsWith('.mp3')
+        ? 4
+        : name.endsWith('.webp')
+          ? 3
+          : name.endsWith('.png')
+            ? 2
+            : 1
+  list.sort((a, b) => priority(a) - priority(b))
   const missing = []
   for (const f of list) if (!(await c.match(key(f)))) missing.push(f)
   const failed = []

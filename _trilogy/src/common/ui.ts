@@ -18,7 +18,7 @@ export const help = () => tool('help', 'BookOpen', l('玩法说明', 'How to pla
 export const primary = (a: string, label: string, icon: Icon = 'ArrowRight', disabled = false) =>
   btn(a, `<span>${label}</span>${i(icon)}`, 'primary', disabled ? 'disabled' : '')
 export function loadScene(label: string, exit: 'title' | 'home') {
-  app.innerHTML = `<section class="loading"><div class="line-load"></div><p role="status">${label}</p>${group(exit, l('返回标题页', 'Back to title'), 'ArrowLeft')}</section>`
+  app.innerHTML = `<section class="loading"><progress max="1" value="0" aria-label="${label}"></progress><p role="status">${label}</p>${group(exit, l('返回标题页', 'Back to title'), 'ArrowLeft')}</section>`
 }
 export function rating(n: number) {
   return `<span class="rating" aria-label="${en ? count(n, 'star') : n + ' 星'}">${[1, 2, 3].map((v) => `<b class="${v <= n ? 'lit' : ''}">${i('Star', 16)}</b>`).join('')}</span>`

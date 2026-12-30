@@ -32,6 +32,7 @@ import {
   waves,
   plans,
   score,
+  wonSeal,
   commanders,
 } from './engine'
 import { portrait, monsterIcon, commanderIcon } from './paint'
@@ -108,10 +109,10 @@ export function helpPage() {
     <h3>Command the road</h3>
     <p>Use <b>Rally</b> to move your commander. Pei Zhao and Yue Zheng block the road. Bai Ling shoots flyers. Commanders return after falling.</p>
     <p>Aim your commander’s skill at a cluster of enemies. Time slows as you aim. <b>Freeze</b> stops enemies across the map, except Snow Tigers. Skills recharge during combat.</p>
-    <h3>Earn three stars</h3>
+    <h3>Risk a rush</h3><p>After the first wave, try Rush to face a tougher pack. Each rush without a leak earns 45 extra gold. On the last wave, choose Seal to play for a permanent mark on the map instead. Normal waves are always available.</p><h3>Earn three stars</h3>
     <p>Win for one star. Keep at least half your gate HP for two. Let nothing through for three. Veteran has its own stars. Endless unlocks after Stage 4. Every two waves, choose a tactic for the rest of that battle.</p>
     <h3>Keyboard</h3><p><b>1–6</b> select a hero. Arrow keys pick a post. Enter confirms. <b>Q</b> commander skill, <b>W</b> Freeze, <b>E</b> Rally. Space starts or pauses a wave. F changes speed. Esc cancels or goes back.</p></div>`
-      : `<div class="prose"><h3>壹　把兵派到弯道</h3>
+      : `<div class="prose"><h3>擂鼓急袭</h3><p>初战第二波起可选急袭。敌人更强，守住全部敌人额外得 45 军资。末波可选夺印，无损则在山河图点亮烽印。随时可按常规难度开战。</p><h3>壹　把兵派到弯道</h3>
  <p>点下方守军，再点路边的「＋」阵台。也可以先点阵台，或拖动武将到阵台。开战前可撤回。点阵台可以升阶、调整攻击目标或撤军。</p>
  <h3>贰　看清下一波敌人</h3><p>点顶部波次看敌情。弓手克飞行，术法破甲，霜术配雷僧可触发碎冰。铁卫只攻击地面。首领一旦破门，此战告负。</p>
  <h3>叁　亲自指挥</h3><p>点「移军」再点道路派出主将，持刀或举盾的主将会阻敌，弓将远程对空，倒下后自行复起。主将技需指定落点，「凝霜」立即冻结全场。技能按战斗时间恢复，选目标时战局放慢。</p>
@@ -132,7 +133,7 @@ export function mapPage(p: Profile, id: number, mode: number, shift: (id: number
     ${group('commanders', l('主将', 'Leaders'), 'Crown', 'roster-link')}${group('talents', l('军略 ', 'Talents ') + points(p), 'Star', 'medals')}${help()}${settings()}</header>
   <div class="world-scroll">
     <div class="forts">${lands.map((name, k) => btn('region:' + k, `<b>${stamps[k]}</b><span>${name}</span>`, 'fort f' + k + (k === region ? ' active' : ''))).join('')}</div>
-    <div class="ep-sum">${i('Star', 17)} ${earned(p)} / 96 · ${en ? 'Best · ' + count(p.waveBest, 'wave') : '无尽纪录 ' + p.waveBest + ' 波'}</div>
+    <div class="ep-sum">${p.seals ? i('Flame', 16) + p.seals.filter(Boolean).length + '/32 · ' : ''}${i('Star', 17)} ${earned(p)} / 96 · ${en ? 'Best · ' + count(p.waveBest, 'wave') : '无尽纪录 ' + p.waveBest + ' 波'}</div>
   </div>
   <div class="ep-select">
    <div class="ep-tabs">${modes.map((name, j) => btn('mode:' + j, name, j === mode ? 'active' : '')).join('')}</div>
@@ -143,7 +144,7 @@ export function mapPage(p: Profile, id: number, mode: number, shift: (id: number
          locked = mode === 0 ? k > 0 && !p.stars[k - 1] : !p.stars[k] || (mode === 2 && progress(p) < 4)
        return btn(
          'level:' + k,
-         `<small>${pad(k + 1)}</small><b>${name}</b>${locked ? i('Lock', 17) : mode < 2 ? rating(p.stars[k + 16 * mode]) : i('Flame', 17)}`,
+         `<small>${mode < 2 && p.seals?.[k + 16 * mode] ? i('Flame', 16) : pad(k + 1)}</small><b>${name}</b>${locked ? i('Lock', 17) : mode < 2 ? rating(p.stars[k + 16 * mode]) : i('Flame', 17)}`,
          k === id ? 'active' : '',
        )
      })
@@ -167,6 +168,37 @@ export function showDraft(b: Battle) {
 }
 export function result(b: Battle, prior: number) {
   const won = b.phase === 'win'
+  const retryTip =
+    b.stage === 0
+      ? [
+          l('把弓手派到弯道中央，再派焰师。', 'Try an Archer at a bend with Flame nearby.'),
+          l(
+            '疾行鬼怕冷，弯道旁的霜术能让它多挨几箭。',
+            'Place Frost by a bend to keep runners in Archer range.',
+          ),
+          l(
+            '升阶焰师对付重甲，留主将技打成群的敌人。',
+            'Upgrade Flame for armor. Save your skill for groups.',
+          ),
+          l(
+            '夜翼掠过近卫。试试把弓手升到二阶或选择白翎。',
+            'Flyers bypass Guards. Upgrade an Archer or try Bai Ling.',
+          ),
+        ][Math.min(3, b.wave)]
+      : b.stage === 14
+        ? l(
+            '试试白翎的箭雨，后两波都要预留技能对付首领。',
+            'Try Bai Ling’s Volley. Save a skill for each of the two final waves.',
+          )
+        : b.stage === 3 || b.stage === 13 || b.stage === 15
+          ? l(
+              '让岳铮挡住来路，再用焰师压制聚集的敌人。',
+              'Try Yue Zheng to block the road. Let Flame hit the packed enemies.',
+            )
+          : l(
+              '试试在弯道放置霜术和雷僧，留主将技给首领。',
+              'Pair Frost and Storm at a bend. Save your commander’s strike for a crowd.',
+            )
   modal(
     won
       ? l('关隘无恙', 'The gate holds')
@@ -176,9 +208,10 @@ export function result(b: Battle, prior: number) {
     `<div class="ep-result">
  ${won ? rating(score(b)) : commanderIcon(b.commander)}
  <h3>${levels[b.stage][0]}</h3>
- <p class="prose">${won ? levels[b.stage][2] : b.mode === 2 ? l('烽火不灭，每次重整旗鼓都可再进一步。', 'The beacon still burns. How many more waves can you hold?') : l('试试在弯道放置霜术和雷僧，留主将技给首领。', 'Pair Frost and Storm at a bend. Save your commander’s strike for the boss.')}</p>
+ <p class="prose">${won ? levels[b.stage][2] : b.mode === 2 ? l('烽火不灭，每次重整旗鼓都可再进一步。', 'The beacon still burns. How many more waves can you hold?') : retryTip}</p>
+ ${b.rushWins || b.rushStart !== undefined ? `<p class="ep-honors">${i('Flame', 18)} ${wonSeal(b) ? l('夺得烽印', 'Beacon seal won') : b.rushStart !== undefined ? l('夺印未成', 'Seal missed') : l('无损急袭', 'Perfect rushes') + ' · ' + b.rushWins}</p>` : ''}
  <div class="ep-metrics"><b>${b.kills}<small>${l('击退', 'Defeated')}</small></b><b>${b.wave}<small>${l('守住波次', 'Waves held')}</small></b><b>${won ? '+' + Math.max(0, score(b) - prior) : b.leaks}<small>${won ? l('星印', 'Stars') : l('破阵', 'Leaks')}</small></b></div>
- <footer class="dialog-actions">${btn('map', l('山河图', 'Map'), 'plain')}${won && b.stage < 15 && b.mode === 0 ? primary('next', l('下一关', 'Next stage'), 'ArrowRight') : won && b.stage === 15 && b.mode === 0 ? primary('challenge', l('挑战无尽', 'Play Endless'), 'Flame') : primary('retry', l('再战', 'Retry'), 'RotateCcw')}</footer>
+ <footer class="dialog-actions">${btn('map', l('山河图', 'Map'), 'plain')}${won && b.mode === 0 && b.stage < 15 ? btn('retry', l('再战', 'Replay'), 'plain') : ''}${won && b.stage < 15 && b.mode === 0 ? primary('next', l('下一关', 'Next stage'), 'ArrowRight') : won && b.stage === 15 && b.mode === 0 ? primary('challenge', l('挑战无尽', 'Play Endless'), 'Flame') : primary('retry', l('再战', 'Retry'), 'RotateCcw')}</footer>
  </div>`,
     'compact',
     () => q<HTMLButtonElement>('.ep-result [data-a="map"]').click(),

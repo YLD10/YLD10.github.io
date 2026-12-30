@@ -1585,3 +1585,63 @@
     inset 0 0 0 1px #ffde80,
     0 0 15px #ffc36d48;
 }
+.rush,
+.ep-honors {
+  color: #ffce87;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.rush {
+  border: 1px solid #efad6e91;
+  border-radius: 4px;
+  min-height: 39px;
+  padding-inline: 9px;
+  background: #782e19;
+  flex-shrink: 0;
+}
+.rush[hidden] {
+  display: none;
+}
+.ep-honors {
+  margin-top: 10px;
+}
+.e-hint #message {
+  min-width: 0;
+  text-wrap: pretty;
+}
+.ep-result .dialog-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 510px), (max-height: 530px) {
+  .rush {
+    padding: 2px 6px;
+    min-width: 52px;
+    min-height: 39px;
+  }
+  .ep-result .dialog-actions {
+    gap: 6px;
+  }
+  .ep-result .dialog-actions button {
+    min-width: 0;
+    padding-inline: 9px;
+  }
+  .ep-result .dialog-actions button svg {
+    display: none;
+  }
+}
+body:has(.battle) > #note {
+  top: calc(var(--t) + 68px);
+  bottom: auto;
+  padding: 7px 14px;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  body:has(.battle) > #note {
+    top: calc(var(--t) + 50px);
+    left: 31%;
+    font-size: 13px;
+    max-width: 55vw;
+  }
+}

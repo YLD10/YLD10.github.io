@@ -3,7 +3,7 @@ import test from 'node:test'
 import { build } from 'esbuild'
 
 async function loadGame(game, lang) {
-  const entry = `export * from './src/${game}/engine.ts'${game === 'river' ? "\nexport * from './src/river/ledger.ts'" : ''}`
+  const entry = `export * from './src/${game}/engine.ts'${game === 'river' ? "\nexport * from './src/river/ledger.ts'\nexport * from './src/river/guidance.ts'" : ''}`
   const result = await build({
     stdin: { contents: entry, resolveDir: process.cwd() },
     platform: 'node',
@@ -163,4 +163,57 @@ test('Historical v1 journals render in either language, including every event en
     else assert.deepEqual(game, gameOriginal)
   }
   assert.ok(samples.size > 100)
+})
+
+test('The chapter guide matches production, waits for returning cargo and handles a closed workshop', async () => {
+  for (const locale of ['zh-CN', 'en']) {
+    const g = await loadGame('river', locale),
+      state = g.initial(771),
+      t = state.town
+    const step = () => {
+      const v = g.nextStep(t)
+      if (locale === 'en') assert.doesNotMatch(v.text + v.label, han)
+      return v
+    }
+    assert.equal(g.freeSite(t, 3), 9)
+    assert.equal(step().index, 3)
+    g.construct(t, 9, 3)
+    assert.equal(step().action, 'claim')
+    g.claim(t)
+    assert.equal(step().index, 6)
+    const j = g.freeSite(t, 6)
+    assert.equal(g.paired(t, j, 6), true)
+    g.construct(t, j, 6)
+    assert.match(step().text, /3/)
+    assert.equal(step().action, 'day')
+    g.toggle(t, j)
+    assert.equal(step().action, 'manage')
+    g.toggle(t, j)
+    g.toggle(t, 9)
+    assert.equal(step().action, 'buy')
+    assert.equal(step().index, 3)
+    g.toggle(t, 9)
+    g.advance(state)
+    assert.equal(t.bag[8], 3)
+    g.claim(t)
+    assert.equal(step().action, 'orders')
+    g.fulfill(t, 0)
+    g.claim(t)
+    assert.equal(step().action, 'sail')
+    g.sail(t, 0, 2, 1, true)
+    assert.equal(step().action, t.trips[0].due === t.day + 1 ? 'day' : 'locks')
+    assert.notEqual(step().action, 'sail')
+    t.chapter = 6
+    t.trips = []
+    t.rep = 16
+    t.dawnRep = 16
+    t.bag[3] = 9
+    t.bag[6] = 9
+    assert.equal(step().index, 1)
+    g.construct(t, 5, 7)
+    g.sail(t, 1, 3, 1, true)
+    assert.equal(step().index, 2)
+    g.sail(t, 2, 6, 1, true)
+    assert.notEqual(step().action, 'sail')
+  }
 })

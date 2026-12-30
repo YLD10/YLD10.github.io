@@ -102,3 +102,25 @@ test('Endless sector transitions parse successfully', () => {
   assert.ok(b.sector >= 2)
   assert.ok(e.profile.safeParse({ ...e.blank(), saved: b }).success)
 })
+
+test('Only a last-moment dodge earns Perfect Phase, once per activation even after loading', () => {
+  for (const age of [0, 0.15, 0.23, 1]) {
+    const b = e.create(0, 0, 0, [0, 0, 0, 0, 0, 0], 82)
+    b.player.inv = 0
+    const sim = new e.FlightSim(b)
+    assert.ok(sim.jump())
+    const bolt = () => ({ x: b.player.x, y: b.player.y, vx: 0, vy: 0, r: 6, curve: 0, near: false, kind: 0 })
+    for (let k = 0; k < Math.round(age * 60); k++) sim.tick(1 / 60, e.idle())
+    const energy = b.player.energy
+    b.bullets.push(bolt(), bolt())
+    sim.tick(1 / 60, e.idle())
+    assert.equal(b.perfect ?? 0, age < 0.18 ? 1 : 0)
+    assert.equal(b.score, age < 0.18 ? 300 : 0)
+    assert.equal(b.player.energy, energy + (age < 0.18 ? 20 : 0))
+    const after = e.profile.parse({ ...e.blank(), saved: b }).saved
+    after.bullets.push(bolt())
+    new e.FlightSim(after).tick(1 / 60, e.idle())
+    assert.equal(after.score, b.score)
+    assert.equal(after.taken, 0)
+  }
+})

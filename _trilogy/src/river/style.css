@@ -1868,3 +1868,110 @@ dialog::backdrop {
     gap: 2px;
   }
 }
+.r-step {
+  border: 1px solid #064c3e;
+  background: #155f4e;
+  color: #fff9e2;
+  font: 700 15px/1.05 var(--body);
+  min-height: 44px;
+  min-width: 62px;
+  padding: 5px 10px;
+  flex-shrink: 0;
+  box-shadow:
+    0 2px 4px #523a1e25,
+    inset 0 0 0 2px #ffffdf22;
+  border-radius: 7px;
+}
+.r-step.achieved {
+  background: #9d3a1b;
+  border-color: #913112;
+}
+.r-goal > div {
+  min-width: 0;
+}
+.r-mission .r-goal:has(+ .r-step) > svg {
+  display: none;
+}
+.r-payout {
+  color: #9b361a;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 7px 0;
+}
+.r-objective > small {
+  display: block;
+  color: var(--muted);
+  margin: 5px 0;
+}
+.r-overview button.matched {
+  background: #165c4d;
+  color: #fff7d6;
+  box-shadow: inset 0 0 0 2px #d9ac5e;
+}
+.r-overview button.matched small {
+  color: #fff1ce;
+}
+.r-charter {
+  display: flex;
+  min-height: 48px;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  background: #fff3ce;
+  color: #76401a;
+  border: 1px solid #bd8f46;
+  border-radius: 7px;
+  margin-bottom: 9px;
+  padding: 6px 12px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.r-charter > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.r-charter .sprite {
+  width: 36px;
+  height: 36px;
+}
+.r-charter small,
+.r-extra {
+  display: block;
+  font-size: 14px;
+}
+.r-charter:disabled {
+  opacity: 0.83;
+}
+@media (max-width: 375px) {
+  .r-mission .r-goal .face {
+    width: 34px;
+  }
+  .r-step {
+    padding-inline: 7px;
+    min-width: 55px;
+    font-size: 14px;
+  }
+}
+.r-route-line .r-extra {
+  flex: 1 0 100%;
+  text-align: center;
+}
+.r-sail-detail .r-route-line {
+  row-gap: 1px;
+  padding-block: 5px;
+}
+.r-sail-detail .dialog-actions {
+  margin-top: 10px;
+}
+.r-orders h3 .r-bond {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  color: #953123;
+  white-space: nowrap;
+  font-weight: 650;
+}
+.r-bond svg {
+  fill: #bb4521;
+}

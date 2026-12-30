@@ -11,7 +11,7 @@ await browse(async (browser, host, server) => {
   server.removeListener('request', serve)
   const seen = new Set()
   const delays = new Set()
-  const watched = /(seasons|trade|citizens)\.webp$/
+  const watched = /first-(seasons|trade|citizens)\.webp$/
   let allowWorker
   const entered = new Promise((done) => {
     allowWorker = done
@@ -63,7 +63,7 @@ await browse(async (browser, host, server) => {
       assert.ok(stdev[0] > 40 && stdev[1] > 32, action + ' art missing')
       await click('cancel')
     }
-    assert.deepEqual(requests.sort(), ['citizens.webp', 'seasons.webp', 'trade.webp'])
+    assert.deepEqual(requests.sort(), ['first-citizens.webp', 'first-seasons.webp', 'first-trade.webp'])
     console.log('One page request per illustration through service worker activation')
     await finish()
   } finally {

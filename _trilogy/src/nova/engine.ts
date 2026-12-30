@@ -71,6 +71,8 @@ const battle = z
     grace: num,
     kills: int,
     grazes: int,
+    perfect: int.optional(),
+    lastPerfect: num.optional(),
     rescued: int,
     taken: int,
     chain: int,
@@ -131,6 +133,7 @@ export type Event = {
     | 'hit'
     | 'loot'
     | 'skim'
+    | 'perfect'
     | 'beam'
     | 'warning'
     | 'boss'
@@ -411,7 +414,17 @@ export class FlightSim {
   private hit() {
     const b = this.b,
       p = b.player
-    if (p.inv > 0 || p.phase > 0) return
+    if (p.inv > 0) return
+    if (p.phase > 0) {
+      if (phaseLength(b) - p.phase <= 0.18 && b.time - (b.lastPerfect ?? -1) > 0.2) {
+        b.lastPerfect = b.time
+        b.perfect = (b.perfect ?? 0) + 1
+        b.score += 300
+        this.charge(20)
+        this.emit({ type: 'perfect', pos: p })
+      }
+      return
+    }
     if (p.shield > 0) p.shield--
     else {
       p.hp--

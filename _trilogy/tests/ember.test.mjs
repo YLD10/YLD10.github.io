@@ -106,3 +106,49 @@ test('Commanders differ in air targeting, blockade and terrain skills', () => {
   }
   assert.ok(hp[2] < hp[0] && hp[0] < hp[1])
 })
+
+test('First Watch introduces runners, armor and flyers without changing older campaigns', () => {
+  const b = e.create(0, 0, e.blank().talents, 87)
+  const field = e.makeMap(0)
+  for (let wave = 0; wave < 4; wave++) {
+    b.wave = wave
+    const list = e.lineup(b, field)
+    assert.ok(list.some((v) => v.kind === wave))
+    assert.ok(e.lineup({ ...b, opening: undefined }, field).every((v) => v.kind === 0))
+  }
+})
+test('Rush pays only for a clean wave, persists through reload, and marks a successful finale', () => {
+  for (const leak of [true, false]) {
+    const profile = e.blank()
+    let b = e.create(0, 0, profile.talents, 662)
+    e.build(b, 0, 0)
+    e.build(b, 1, 1)
+    assert.ok(e.start(b, true))
+    const sim = new e.BattleSim(b)
+    sim.tick(0.2)
+    assert.ok(b.units[0].max > e.beasts[0].hp)
+    assert.equal(b.rushStart, 0)
+    profile.run = b
+    b = e.profileType.parse(profile).run
+    assert.equal(b.rushStart, 0)
+    const again = new e.BattleSim(b)
+    b.units = []
+    b.cursor = again.queue.length
+    if (leak) b.leaks = 1
+    const start = b.gold
+    again.tick(1 / 60)
+    assert.equal(b.gold, start + 48 + (leak ? 0 : e.rushPay))
+    assert.equal(b.rushStart, undefined)
+    b.wave = 3
+    const final = new e.BattleSim(b)
+    e.start(b, true)
+    b.cursor = final.queue.length
+    if (leak) b.leaks++
+    final.tick(1 / 60)
+    assert.equal(b.phase, 'win')
+    profile.run = b
+    e.settle(profile, b)
+    assert.equal(!!profile.seals?.[0], !leak)
+    assert.deepEqual(e.profileType.parse(profile), profile)
+  }
+})

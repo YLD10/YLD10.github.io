@@ -22,6 +22,7 @@ const voyage = z.object({
   due: int,
   port: int.max(5),
   earning: int,
+  premium: int.optional(),
   rep: int,
   qty: int.min(1).max(17),
   item: int.min(1).max(10),
@@ -262,6 +263,22 @@ export function trade(t: Town, id: number, n: number, buy: boolean) {
       ' 文',
   )
 }
+// One same-day order per fleet. The payout is fixed when the boat leaves.
+export function harborOrder(t: Town) {
+  if (!t.visits.some(Boolean)) return null
+  const open = ports.filter((port) => port.rep <= t.dawnRep)
+  const k = (t.seed + t.day - 1) % open.length
+  const port = ports.indexOf(open[k])
+  const item = ports[port].items[Math.floor((t.seed + t.day - 1) / open.length) % 2]
+  const qty = 3 + ((t.seed + t.day) % 3)
+  return {
+    port,
+    item,
+    qty,
+    prize: 20 + Math.ceil(value[item] * qty * 0.65),
+    filled: t.trips.some((v) => v.day === t.day && v.premium),
+  }
+}
 export function quote(t: Town, port: number, item: number, n: number, fast: boolean) {
   const p = ports[port],
     day = t.day,
@@ -274,9 +291,24 @@ export function quote(t: Town, port: number, item: number, n: number, fast: bool
     (1 + 0.08 * level(t, 8)) *
     (1 + Math.min(5, t.visits[port]) * 0.024)
   const unit = Math.round(value[item] * rate)
-  const earning = unit * n
+  const order = harborOrder(t)
+  const premium =
+    order && !order.filled && order.port === port && order.item === item && n >= order.qty ? order.prize : 0
+  const earning = unit * n + premium
   const rep = 1 + Math.floor(n / 4) + (t.visits[port] === 0 ? 2 : 0)
-  return { day, due: day + days, port, earning, rep, qty: n, item, express: fast, fee, unit }
+  return {
+    day,
+    due: day + days,
+    port,
+    earning,
+    rep,
+    qty: n,
+    item,
+    express: fast,
+    fee,
+    unit,
+    ...(premium ? { premium } : {}),
+  }
 }
 export function sail(t: Town, port: number, item: number, n: number, fast: boolean) {
   const p = ports[port]
@@ -340,7 +372,15 @@ export function eventChoice(t: Town, j: number) {
   t.event = null
   record(t, event.title + ' · ' + choice[4])
 }
-export type Job = { index: number; input: Bundle; output: Bundle; combo: boolean; rep: number; issue: string }
+export type Job = {
+  index: number
+  input: Bundle
+  output: Bundle
+  combo: boolean
+  rep: number
+  issue: string
+  shortage?: { id: number; n: number }
+}
 export function forecast(t: Town) {
   const bag = [...t.bag],
     w = weather(t),
@@ -374,11 +414,13 @@ export function forecast(t: Town) {
       if (w === 4 && [1, 2].includes(k)) output[id]! += 2
     }
     const issue = missing(bag, input)
+    const deficit = entries(input).find(([id, n]) => bag[id] < n)
+    const shortage = deficit ? { id: deficit[0], n: deficit[1] - bag[deficit[0]] } : undefined
     if (!issue) {
       transfer(bag, input, -1)
       transfer(bag, output)
     }
-    jobs.push({ index, input, output, combo, rep, issue })
+    jobs.push({ index, input, output, combo, rep, issue, shortage })
   }
   const returns = t.trips.filter((v) => v.due <= t.day + 1)
   const reputation =

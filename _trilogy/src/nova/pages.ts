@@ -202,15 +202,15 @@ export function helpPage() {
     en
       ? `<div class="prose">
     <h3>Protect the cyan dot</h3><p>Your guns fire automatically. Drag anywhere on the field or tap a destination. Only the glowing dot in your cockpit takes damage. Your wings can pass through bullets.</p>
-    <h3>Dodge or graze</h3><p>Skim past enemy bullets to charge <b>Pulse</b>. At 100%, fire it to clear bullets and beams and hit every enemy on screen. Use <b>Phase</b> to slip through a barrage. Leave the red lane before it fills or use Phase as the railgun fires.</p>
+    <h3>Perfect Phase</h3><p>Activate Phase in the last 0.18 seconds before impact for 300 bonus points and 20% Pulse charge. You can score this once per Phase.</p><h3>Dodge or graze</h3><p>Skim past enemy bullets to charge <b>Pulse</b>. At 100%, fire it to clear bullets and beams and hit every enemy on screen. Use <b>Phase</b> to slip through a barrage. Leave the red lane before it fills or use Phase as the railgun fires.</p>
     <h3>Bring the crew home</h3><p>Fly close to ${item(14)} to rescue a pilot. Pick up ${item(8)} to repair a hit or gain a shield at full health. ${item(12)} boosts fire rate for a few seconds. Spend ${item(15)} crystals in the Lab.</p>
-    <h3>Build your loadout</h3><p>Pick a mod each time you level up. A matching pair unlocks a combo for this flight. In the hangar, open Intel to see the pairs.</p>
+    <h3>Build your loadout</h3><p>Pick a mod each time you level up. On a touchscreen, tap a card to select it, then tap Equip. A matching pair unlocks a combo for this flight. In the hangar, open Intel to see the pairs.</p>
     <h3>Earn stars</h3><p>Destroy the flagship for one star. Complete the mission goal and take at most two hits for the other two. Breakout has separate scores. Stages 2 and 4 unlock Halcyon and Redfin. Clear Stage 3 for Endless. Test flights let you try any ship without spending or earning crystals.</p>
     <h3>Keyboard</h3><p>Use the arrow keys or WASD to move. Hold Shift for fine control. Q activates Phase. Space fires Pulse. Press 1–3 to choose a mod. P or Esc pauses. You can resume a saved flight from the title screen.</p></div>`
       : `<div class="prose">
  <h3>移动与瞄准</h3><p>拖动画面移动，轻点也可以飞到目的地。键盘用方向键或 WASD 移动，按住 Shift 微移。主炮自动开火，对准敌机即可。只要避开机身中央的<b>青白色光点</b>，机翼擦过弹幕也不会受伤。</p>
- <h3>擦弹与技能</h3><p>靠近红、橙、紫色敌弹可获得能量，危险光带蓄满后会开火。按 Q 开启「相位」，短暂穿越火线。能量满时用空格释放「脉冲」，清除敌弹和光炮，重创全场。</p>
- <h3>改装与补给</h3><p>击破敌机升级，选三张改装中的一张。配对后自动激活联动。拾取 ${item(8)} 可修复或加盾，${item(14)} 为逃生舱，${item(15)} 可用于机库研发。${item(12)} 能短暂提升射速。</p>
+ <h3>极限相位</h3><p>在即将被击中前 0.18 秒内启动相位可额外获得 300 分，并为脉冲补充 20% 能量，每次相位限一次。</p><h3>擦弹与技能</h3><p>靠近红、橙、紫色敌弹可获得能量，危险光带蓄满后会开火。按 Q 开启「相位」，短暂穿越火线。能量满时用空格释放「脉冲」，清除敌弹和光炮，重创全场。</p>
+ <h3>改装与补给</h3><p>击破敌机升级，选三张改装中的一张。触屏先点选，再点「装备」确认。配对后自动激活联动。拾取 ${item(8)} 可修复或加盾，${item(14)} 为逃生舱，${item(15)} 可用于机库研发。${item(12)} 能短暂提升射速。</p>
  <h3>通关</h3><p>击破首领得一枚星章，完成关卡目标和机体受损不超过两次各得一枚。突围独立计分。前两关解锁碧霄，第四关解锁赤鲨，通过第三关开启无尽航行。试飞可体验所有机型，不计成绩或奖励。</p>
  <p>Esc 或 P 暂停。离开自动保存，可在主界面续飞。</p></div>`,
   )
@@ -219,6 +219,7 @@ export function radio(j: number, text: string) {
   return `<div class="radio-copy">${pilot(j)}<div><small>${i('Radio', 16)} ${callSigns[j]}</small><p>${text}</p></div></div>`
 }
 export function upgrade(b: Run, backOut: () => void, replace = false) {
+  const touch = matchMedia('(pointer:coarse)').matches
   const cards = b.cards
     .map((id, n) => {
       const [name, desc, type] = modules[id]
@@ -231,17 +232,26 @@ export function upgrade(b: Run, backOut: () => void, replace = false) {
     <div class="synergy">${now ? i('Zap', 17) + l(' 激活', ' Unlock ') + pair.name + ' · ' + pair.text : combo(b, Math.floor(id / 2)) ? l('已联动 · ', 'Active · ') + pair.name : l('搭配', 'Pair with ') + modules[other][0] + ' · ' + pair.name}</div>
     <span class="key">${n + 1}</span>`,
         now ? 'link-ready' : '',
+        touch ? 'aria-pressed="false"' : '',
       )
     })
     .join('')
   modal(
     l('战地改装 · ', 'Pick a mod · ') + pad(b.level),
     `<div class="nv-cards">${cards}</div>
- <footer class="dialog-actions">${btn('build-info', l('已装配', 'Loadout'), 'plain')}${btn('reroll', i('RotateCcw', 17) + l(' 重抽 ×', ' Reroll ×') + b.rerolls, 'plain', b.rerolls ? '' : 'disabled')}</footer>`,
+ <footer class="dialog-actions mod-actions">${btn('build-info', l('已装配', 'Loadout'), 'plain')}${btn('reroll', i('RotateCcw', 17) + l(' 重抽 ×', ' Reroll ×') + b.rerolls, 'plain', b.rerolls ? '' : 'disabled')}${touch ? btn('pending', l('装备', 'Equip'), 'primary equip-mod', 'disabled') : ''}</footer>`,
     'wide choices',
     backOut,
     replace,
   )
+  // Movement taps still arriving as the screen pauses must not buy a mod or reroll.
+  const choices = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.choices .sheet-b button:not(:disabled)'),
+  )
+  for (const choice of choices) choice.disabled = true
+  window.setTimeout(() => {
+    for (const choice of choices) choice.disabled = false
+  }, 320)
 }
 export function loadout(b: Run) {
   const active = links.filter((_, j) => combo(b, j))
@@ -259,6 +269,15 @@ export function result(b: Run, parts: number, end: () => void) {
     s = stages[tier(b)],
     record = b.mode <= 1
   const medals = record && yes ? rating(stars(b)) : shipImage(b.hull)
+  const goalMet = goalValue(b) >= s.need
+  const guidance = goalMet
+    ? l('试试用相位躲开光炮，受损不超过两次。', 'Use Phase to dodge the beam. Take at most two hits.')
+    : [
+        l('靠近绿色救生舱，穿过光圈救人。', 'Fly into the green rings to rescue pilots.'),
+        l('连续击破，受损会中断连击。', 'Chain kills without taking damage.'),
+        l('让敌弹擦过机翼，避开机身青色核心。', 'Let bullets skim the wings, away from the cyan dot.'),
+        l('瞄准小队，用脉冲清扫密集敌机。', 'Use Pulse on a large group to score more kills.'),
+      ][s.goal]
   modal(
     yes
       ? l('航线已清空', 'Sector clear')
@@ -275,9 +294,11 @@ export function result(b: Run, parts: number, end: () => void) {
     .map(([str, n]) => `<div>${n}<small>${str}</small></div>`)
     .join('')}</div>
   ${b.mode === 3 ? l('<p class="prose">训练结束，试飞不计入战绩。</p>', '<p class="prose">Test flight complete. Scores and rewards are off in training.</p>') : radio(yes ? s.pilot : 3, yes ? s.out : l('看准青色核心的位置。等红色预警带将满，再启动相位穿过它。', 'Watch the cyan dot. When the red lane is almost full, use Phase to slip through.'))}
-  ${record ? `<div class="ranks"><span>${i(goalValue(b) >= s.need ? 'Check' : 'Crosshair', 16)} ${goals[s.goal]} ${goalValue(b)}/${s.need}</span><span>${i(b.taken <= 2 ? 'Check' : 'ShieldAlert', 16)} ${l('受损', 'Hits')} ${b.taken}/2</span></div>` : ''}
+  ${record ? `<div class="ranks"><span>${i(goalValue(b) >= s.need ? 'Check' : 'Crosshair', 16)} ${goals[s.goal]} ${goalValue(b)}/${s.need}</span><span>${i(b.taken <= 2 ? 'Check' : 'ShieldAlert', 16)} ${en ? `Hits ${b.taken} · Max 2` : `受损 ${b.taken} · 上限 2`}</span></div>` : ''}
+  ${b.perfect ? `<div class="nv-ace">${i('Wind', 17)} ${l('极限相位', 'Perfect Phase')} ×${b.perfect} · +${b.perfect * 300} ${l('分', 'pts')}</div>` : ''}
+  ${record && yes && stars(b) < 3 ? `<p class="nv-improve">${guidance}</p>` : ''}
   ${parts ? `<div class="nv-wallet">${l('本次回收', 'Crystals earned')} ${item(15)} <b>+${parts}</b></div>` : ''}
-  <footer class="dialog-actions">${btn('hangar', l('回机库', 'Hangar'), 'plain')}${yes && b.mode === 0 && b.stage < 11 ? primary('next', l('下一关', 'Next stage')) : primary('retry', l('再飞一次', 'Fly again'), 'RotateCcw')}</footer>
+  <footer class="dialog-actions">${btn('hangar', l('回机库', 'Hangar'), 'plain')}${yes && b.mode === 0 && b.stage < 11 ? btn('replay', l('再战', 'Replay'), 'plain') : ''}${yes && b.mode === 0 && b.stage < 11 ? primary('next', l('下一关', 'Next stage')) : primary('retry', l('再飞一次', 'Fly again'), 'RotateCcw')}</footer>
  </div>`,
     'compact',
     end,

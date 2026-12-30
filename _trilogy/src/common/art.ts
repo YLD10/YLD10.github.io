@@ -4,12 +4,24 @@ export type Pen = CanvasRenderingContext2D
 export type Atlas = { image: HTMLImageElement; frames: number[][] }
 const sources = new Map<string, Promise<HTMLImageElement>>()
 const localUrls = new Map<string, string>()
+// Leave connections available for the page, music and user input.
+const waiting: (() => void)[] = []
+let active = 0
+async function fetchTexture(file: string) {
+  if (active >= 3) await new Promise<void>((resolve) => waiting.push(resolve))
+  else active++
+  try {
+    return await pictureBytes(file, !!navigator.serviceWorker?.controller)
+  } finally {
+    const next = waiting.shift()
+    if (next) next()
+    else active--
+  }
+}
 async function loadImage(file: string) {
   const image = new Image()
   const local = location.protocol === 'file:'
-  const url = local
-    ? file
-    : URL.createObjectURL(await pictureBytes(file, !!navigator.serviceWorker?.controller))
+  const url = local ? file : URL.createObjectURL(await fetchTexture(file))
   image.src = url
   try {
     await image.decode()
@@ -17,7 +29,8 @@ async function loadImage(file: string) {
     if (!local) URL.revokeObjectURL(url)
     throw error
   }
-  localUrls.set(file, url)
+  const name = file.replace(/^first-/, '')
+  if (file === name || !localUrls.has(name)) localUrls.set(name, url)
   return image
 }
 export function bitmap(file: string) {
@@ -30,20 +43,44 @@ export function bitmap(file: string) {
       }),
     )
   }
-  return sources.get(file)!
+  const result = sources.get(file)!
+  const progress = document.querySelector<HTMLProgressElement>('.loading progress')
+  if (!progress) return result
+  progress.max = Number(progress.dataset.total || 0) + 1
+  progress.dataset.total = String(progress.max)
+  return result.then((image) => {
+    progress.value++
+    return image
+  })
 }
 // Reuse the decoded picture even when a worker takes control mid-load.
 export async function panelArt(name: string) {
   const image = await bitmap(name + '.webp')
-  document.documentElement.style.setProperty('--art-' + name, `url("${image.src}")`)
+  const key = name.replace(/^first-/, '')
+  document.documentElement.style.setProperty(
+    '--art-' + key,
+    `url("${localUrls.get(key + '.webp') ?? image.src}")`,
+  )
 }
 export async function sheet(name: string, frames: number[][]): Promise<Atlas> {
   return { image: await bitmap(name + '.webp'), frames }
 }
 export function draw(c: Pen, a: Atlas, id: number, x: number, y: number, w: number, h = w, anchor = 0.5) {
   const [u, v, sw, sh] = a.frames[id],
-    k = Math.min(w / sw, h / sh)
-  c.drawImage(a.image, u, v, sw, sh, x - (sw * k) / 2, y - sh * k * anchor, sw * k, sh * k)
+    k = Math.min(w / sw, h / sh),
+    sx = a.image.naturalWidth / a.frames[0][4],
+    sy = a.image.naturalHeight / a.frames[0][5]
+  c.drawImage(
+    a.image,
+    u * sx,
+    v * sy,
+    sw * sx,
+    sh * sy,
+    x - (sw * k) / 2,
+    y - sh * k * anchor,
+    sw * k,
+    sh * k,
+  )
 }
 export function crop(c: Pen, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
   const s = Math.max(w / img.width, h / img.height),

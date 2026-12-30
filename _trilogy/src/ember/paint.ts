@@ -33,7 +33,14 @@ export const unitIcon = (id: number) => iconFrame('garrison', garrison, id)
 export const monsterIcon = (id: number) => iconFrame('beasts', beasts, id)
 export const portrait = (i: number) =>
   `<span class="guard-img" style="background-position:${(i % 3) * 50}% ${Math.floor(i / 3) * 100}%"></span>`
-export type Cursor = { slot: number; kind: number; power: number; hover: number; aim: Point | null }
+export type Cursor = {
+  slot: number
+  kind: number
+  power: number
+  hover: number
+  suggested: number
+  aim: Point | null
+}
 type Spark = Flash & { age: number; life: number }
 const colors = [
   ['#523f29', '#ae8553', '#dcbd7f', '#efd49f', '#7c5d37'],
@@ -303,6 +310,25 @@ export class FieldView {
         1,
       )
       c.restore()
+      if (
+        index === this.cursor.suggested &&
+        this.cursor.kind < 0 &&
+        this.cursor.slot < 0 &&
+        this.cursor.hover < 0
+      ) {
+        const y = -96 + (this.reduced ? 0 : Math.sin(this.time * 4) * 4)
+        c.strokeStyle = '#663204'
+        c.lineWidth = 12
+        c.lineCap = 'round'
+        c.beginPath()
+        c.moveTo(-12, y + 6)
+        c.lineTo(0, y - 4)
+        c.lineTo(12, y + 6)
+        c.stroke()
+        c.lineWidth = 6
+        c.strokeStyle = '#ffdb69'
+        c.stroke()
+      }
       if (t.stun > 0) this.label(c, l('封', 'Stun'), 0, -57, 20, '#ff9170')
       for (let j = 0; j < t.rank; j++) {
         const x = (j - (t.rank - 1) * 0.5) * 12
@@ -325,8 +351,16 @@ export class FieldView {
       c.moveTo(0, -13)
       c.lineTo(0, 7)
       c.stroke()
-      if (!this.sim.b.towers.length && index === 0 && this.cursor.slot < 0) {
+      if (index === this.cursor.suggested && this.cursor.slot < 0 && this.cursor.hover < 0) {
         const y = -44 + (this.reduced ? 0 : Math.sin(this.time * 4) * 4)
+        c.strokeStyle = '#623312'
+        c.lineWidth = 8
+        c.beginPath()
+        c.ellipse(0, 1, 40, 29, 0, 0, TAU)
+        c.stroke()
+        c.strokeStyle = '#ffde81'
+        c.lineWidth = 4
+        c.stroke()
         c.fillStyle = '#ffe099'
         c.beginPath()
         c.moveTo(0, y + 9)
@@ -539,11 +573,37 @@ export class FieldView {
         }
       }
     }
-    const active = cursor.hover >= 0 ? cursor.hover : cursor.slot
+    const active = cursor.hover >= 0 ? cursor.hover : cursor.slot >= 0 ? cursor.slot : cursor.suggested
     const picked = b.towers.find((t) => t.slot === active)
     if (active >= 0 && (picked || cursor.kind >= 0)) {
       const id = picked?.kind ?? cursor.kind
-      this.range(f.slots[active], attackRange(b, id, picked?.rank), guards[id].color)
+      const range = attackRange(b, id, picked?.rank)
+      const post = f.slots[active]
+      this.range(post, range, guards[id].color)
+      if (!picked && b.phase === 'plan') {
+        c.save()
+        c.strokeStyle = '#ffe691'
+        c.lineCap = 'round'
+        c.lineWidth = 4
+        c.shadowColor = '#77350c'
+        c.shadowBlur = 4
+        for (const lane of f.paths) {
+          let inside = false
+          c.beginPath()
+          for (const pt of lane) {
+            if (Math.hypot(pt.x - post.x, pt.y - post.y) > range) {
+              inside = false
+              continue
+            }
+            const { x, y } = this.tr(pt)
+            if (inside) c.lineTo(x, y)
+            else c.moveTo(x, y)
+            inside = true
+          }
+          c.stroke()
+        }
+        c.restore()
+      }
     }
     const order: { y: number; render: () => void }[] = []
     f.slots.forEach((p, j) => {

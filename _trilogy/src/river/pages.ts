@@ -1,3 +1,4 @@
+import { nextStep } from './guidance'
 import { ledgerLine } from './ledger'
 import { l, en, count } from '../common/locale'
 import { i, type Icon } from '../common/icons'
@@ -20,6 +21,7 @@ import {
   type Town,
   type Bundle,
   goods,
+  goodName,
   buildings,
   ports,
   perks,
@@ -51,6 +53,7 @@ import {
   paid,
   recover,
   quote,
+  harborOrder,
   prices,
   requests,
   connected,
@@ -122,6 +125,7 @@ export function main(t: Town) {
   header(t)
 }
 export function header(t: Town) {
+  const step = nextStep(t)
   const s = t.chapter,
     goal = chapterGoal(t),
     notice = t.event !== null
@@ -133,7 +137,7 @@ export function header(t: Town) {
     `${amount(0)} ${amount(1)} ${amount(2)} <span class="stat" title="${l('声望', 'Renown')} ${t.rep}">${i('Flower2', 19)}${briefNumber(t.rep)}</span>`
   q('.r-people').innerHTML = `${i('Users', 19)} ${hands(t)}<small> / ${population(t)}</small>`
   q('.r-mission').innerHTML =
-    `${btn('chapter', `${face(chapters[s]?.[2] ?? 0)}<div><b>${s < chapters.length ? l('第', 'Ch. ') + cn[s + 1] + l('章 · ', ' · ') + chapters[s][0] : l('行商卷 · 圆满', 'All chapters complete')}</b><small>${goal ? l('目标达成，点此领取报酬', 'Goal met. Tap to claim your reward.') : chapters[s]?.[1] || l('千灯长明，自由经营春汀镇', 'Keep building and trading at your own pace.')}</small></div>${i(goal ? 'BadgeCheck' : 'ChevronRight', 21)}`, 'r-goal' + (goal ? ' achieved' : ''))}${notice ? group('event', l('见闻', 'Story'), 'ScrollText', 'r-new') : ''}`
+    `${btn('chapter', `${face(chapters[s]?.[2] ?? 0)}<div><b>${s < chapters.length ? l('第', 'Ch. ') + cn[s + 1] + l('章 · ', ' · ') + chapters[s][0] : l('行商卷 · 圆满', 'All chapters complete')}</b><small>${step.text}</small></div>${i(goal ? 'BadgeCheck' : 'ChevronRight', 21)}`, 'r-goal' + (goal ? ' achieved' : ''))}${notice ? group('event', l('见闻', 'Story'), 'ScrollText', 'r-new') : s < chapters.length ? btn(goal ? 'claim' : 'follow', step.label, goal ? 'r-step achieved' : 'r-step') : ''}`
   q('[data-a="ports"] span').textContent = t.trips.length
     ? l('在途 ', 'Ships ') + t.trips.length
     : l('出航', 'Sail')
@@ -165,7 +169,7 @@ export function manual() {
  <h3>Run your town</h3>
  <p>Tap a building to see its costs and daily output. Place trading partners side by side for a bonus. Add a Cottage or pause a workshop if you need more hands.</p>
  <p><b>End day</b> shows a forecast. Farms harvest first, workshops use those supplies next and ships return last. Buildings without enough supplies skip production and keep their materials. Time only moves when you confirm.</p>
- <h3>Trade on the river</h3>
+ <h3>Trade on the river</h3><p>After your first return, a new charter appears each morning. Tap it to select the port and cargo. Send the requested amount or more to earn a bonus on arrival. One charter per day.</p>
  <p>Pay the fee when you set sail. The sale price is locked in until the ship returns. Your first delivery to a port earns its seal. Connect the river locks to bring ships home a day sooner, as early as tomorrow.</p>
  <h3>Stay a while</h3>
  <p>Four hearts unlock a neighbor’s permanent perk. Festivals last ten days each. Complete one to earn a town decoration. Each year lasts 40 days. Play on after the final chapter.</p>
@@ -175,7 +179,7 @@ export function manual() {
  <h3>怎样挣到第一桶金</h3><p>把稻米交给街坊，或从白鹭渡起航。市集可买卖所有货物，市价每天变化。铜钱图标旁依次是木料、稻米和声望，人形数字是闲置人手。</p>
  <h3>收市时发生什么</h3><p>先收原料，再制绫罗、青瓷等货物，最后安排深加工和商船返港。同类按甲至丁、从一到六依次开工。缺料的铺子当天停产，无需支付原料。</p>
  <p>春采茶、夏养蚕、秋收米、冬伐木，当季每日多得 2 份。空闲人手不够可建民居或歇业。经营不计真实时间，点收市才会入夜。</p>
- <h3>航路和水闸</h3><p>出航先交运费，返港时按出发时约定的价格收款。把水闸从左上接至右下，能让已在途的船提前一天，最快下次收市返港。首航可获得埠印。每满 4 点情谊解锁街坊的常驻帮忙。</p>
+ <h3>航路和水闸</h3><p>首船返航后每天开启一份特单。点特单选定商埠和货物，发船时装够指定数量，返航时多收一笔钱。</p><p>出航先交运费，返港时按出发时约定的价格收款。把水闸从左上接至右下，能让已在途的船提前一天，最快下次收市返港。首航可获得埠印。每满 4 点情谊解锁街坊的常驻帮忙。</p>
  <h3>撤回与续玩</h3><p>收市前可撤回最近 8 次操作。每季 10 日内可以分批筹办庆典，成功后永久装点小镇。每年 40 日，岁末有一次评定，完成 15 章后可继续自由经营。拖动或方向键游览，双指或滚轮缩放，Esc 返回。</p></div>`,
   )
 }
@@ -187,11 +191,12 @@ export function mission(t: Town) {
     return
   }
   const [name, desc, who, gold, wood] = chapters[j]
+  const step = nextStep(t)
   modal(
     l('第', 'Ch. ') + cn[j + 1] + l('章 · ', ' · ') + name,
     `${seasonArt(season(t.day))}${script(who, letters[j])}
- <div class="r-objective"><h3>${i(yes ? 'BadgeCheck' : 'Flag')} ${yes ? l('心愿已成', 'Goal met') : l('今日所托', 'Your next step')}</h3><p>${desc}</p>
- <div>${reward(gold, 2)} ${unit(1, wood)}</div></div><footer class="dialog-actions">${group('annals', l('行商卷', 'Story'), 'BookOpen')}${primary(yes ? 'claim' : 'follow', yes ? l('领取报酬', 'Claim reward') : l('前去看看', 'Show me'), yes ? 'Check' : 'ArrowRight')}</footer>`,
+ <div class="r-objective"><h3>${i(yes ? 'BadgeCheck' : 'Flag')} ${yes ? l('心愿已成', 'Goal met') : l('今日所托', 'Your next step')}</h3><p>${yes ? desc : step.text}</p>${!yes && step.text !== desc ? `<small>${desc}</small>` : ''}
+ <div>${reward(gold, 2)} ${unit(1, wood)}</div></div><footer class="dialog-actions">${group('annals', l('行商卷', 'Story'), 'BookOpen')}${primary(yes ? 'claim' : 'follow', yes ? l('领取报酬', 'Claim reward') : step.label, yes ? 'Check' : 'ArrowRight')}</footer>`,
   )
 }
 export function annals(t: Town) {
@@ -261,11 +266,13 @@ const shortPlot = [
   'Lotus',
   'Stage',
 ]
-export function overview(t: Town) {
+export function overview(t: Town, kind = -1) {
+  const bonus = (j: number) => kind >= 0 && !t.land[j] && paired(t, j, kind)
+  const name = (j: number) => (bonus(j) ? l('增产', 'Bonus') : l('空地', 'Empty'))
   modal(
     l('地块总览', 'Plots'),
-    `<p class="prose">${l('点任一格查看、营造或迁移。横竖紧邻的工坊可相互增产。', 'Choose a plot to build, manage or move. Place matching buildings side by side for a bonus.')}</p>
-  <div class="r-overview">${t.land.map((b, j) => btn('plot:' + j, `<small>${placeName(j)}</small>${b ? townIcon(b.kind) : i('Plus', 24)}<span>${b ? `<span class="plot-full">${buildings[b.kind].name}</span>${en ? `<span class="plot-short">${shortPlot[b.kind]}</span>` : ''}` : l('空地', 'Empty')}</span>`, '', `aria-label="${placeName(j)} ${b ? buildings[b.kind].name : l('空地', 'Empty')}"`)).join('')}</div>`,
+    `<p class="prose">${kind < 0 ? l('点任一格查看、营造或迁移。横竖紧邻的工坊可相互增产。', 'Choose a plot to build, manage or move. Place matching buildings side by side for a bonus.') : buildings[kind].name + ' · ' + (buildings[kind].pair < 0 ? l('选一块空地', 'Pick an empty plot.') : l('增产需相邻', 'Bonus next to ') + buildings[buildings[kind].pair].name)}</p>
+  <div class="r-overview">${t.land.map((b, j) => btn('plot:' + j, `<small>${placeName(j)}</small>${b ? townIcon(b.kind) : i('Plus', 24)}<span>${b ? `<span class="plot-full">${buildings[b.kind].name}</span>${en ? `<span class="plot-short">${shortPlot[b.kind]}</span>` : ''}` : name(j)}</span>`, bonus(j) ? 'matched' : '', `aria-label="${placeName(j)} ${b ? buildings[b.kind].name : name(j)}"${kind >= 0 && b ? ' disabled' : ''}`)).join('')}</div>`,
     'wide',
   )
 }
@@ -370,7 +377,7 @@ export function contracts(t: Town, replace = false) {
     )
       .map(({ npc, id, line, cost, reward: amount, rep }, j) => {
         const problem = missing(t.bag, cost)
-        return `<article>${face(npc)}<div><h3>${names[npc]} <small>${jobs[npc]}</small></h3><p>${orders[npc][line]}</p>
+        return `<article>${face(npc)}<div><h3>${names[npc]} <small>${jobs[npc]}</small> <small class="r-bond" aria-label="${l('情谊', 'Friendship')} ${Math.min(4, t.friends[npc])}/4">${i('Heart', 13)} ${Math.min(4, t.friends[npc])}/4</small></h3><p>${orders[npc][line]}</p>
     <div>${pack(cost)} ${t.jobs[j] ? '' : `<small>${l('持有', 'In stock')} ${cash(t.bag[id])}</small>`}</div><div>${reward(amount, rep)}</div></div>
     ${t.jobs[j] ? `<span class="positive">${i('Check')} ${l('已交付', 'Delivered')}</span>` : problem ? btn('shop-for:' + id, l('去采购', 'Get supplies'), 'plain') : primary('deliver:' + j, l('交付', 'Deliver'), 'Check')}</article>`
       })
@@ -428,6 +435,7 @@ export function newSeason(t: Town) {
   )
 }
 export function portsPage(t: Town, k: number, item: number, n: number, fast: boolean, replace = false) {
+  const order = harborOrder(t)
   const target = ports[k],
     route = quote(t, k, item, n, fast),
     max = Math.min(t.bag[item], capacity(t))
@@ -440,6 +448,10 @@ export function portsPage(t: Town, k: number, item: number, n: number, fast: boo
         ? l('所有商船都在途中', 'All ships are at sea')
         : missing(t.bag, { 0: route.fee, [item]: n })
   const current = route.due - t.day
+  const short = Math.max(0, n - t.bag[item])
+  const restock = short * prices(t, item).buy
+  const buyHere = short > 0 && t.rep >= target.rep && t.trips.length < fleet(t)
+  const costGap = restock + route.fee - t.bag[0]
   modal(
     l('六埠商路', 'Trade routes'),
     `<div class="r-map" style="--cx:${target.x}%;--cy:${target.y}%">
@@ -455,13 +467,15 @@ export function portsPage(t: Town, k: number, item: number, n: number, fast: boo
      .join('')}
  </div>
  <div class="r-sail-detail">
+ ${order ? btn('harbor-order', `${commodity(order.item)}<span><b>${order.filled ? l('今日特单已发船', 'Charter sent') : l('今日特单', 'Daily charter')} · ${ports[order.port].name}</b><small>${order.qty} ${goodName(order.item, order.qty)} · ${en ? count(order.prize, 'bonus coin') : `加 ${order.prize} 文`}</small></span>${i(order.filled ? 'Check' : route.premium ? 'Anchor' : 'ChevronRight', 19)}`, 'r-charter', order.filled ? 'disabled' : '') : ''}
  <div class="r-wallet"><b>${target.name}</b><span>${i('Ship', 17)} ${l('空船', 'Idle')} ${fleet(t) - t.trips.length} / ${fleet(t)}</span><span>${i('Package', 17)} ${l('舱容', 'Hold')} ${capacity(t)}</span></div>
  <p class="muted">${target.line}</p>
  <div class="r-shipment">${target.items.map((id) => btn('cargo:' + id, `${unit(id, t.bag[id])} <small>${en ? count(quote(t, k, id, 1, fast).unit, 'coin') + ' each' : `每件 ${quote(t, k, id, 1, fast).unit} 文`}</small>`, id === item ? 'active' : '')).join('')}</div>
  <div class="r-quantity"><div><b>${l('装船', 'Load')} ${en ? goods[item].toLowerCase() : goods[item]}</b><small>${en ? 'Back in ' + count(current, 'day') : current + ' 天后返港'}</small></div>${stepper(n, max)}</div>
  ${tabs('passage', [l('直航', 'Direct'), l('沿途摆摊 · 多一天', 'Trade stops · +1 day')], fast ? 0 : 1)}
- <div class="r-route-line">${en ? `Fee ${route.fee} · Sales ${cash(route.earning)} · Renown +${route.rep}` : `运费 ${route.fee} 文 · 回款 ${route.earning} 文 · 声望 +${route.rep}`}</div>
- <footer class="dialog-actions">${error ? `<small class="danger">${error}</small>` : `<b>${en ? 'Net ' + count(route.earning - route.fee, 'coin') : '到手 ' + (route.earning - route.fee) + ' 文'}</b>`}${primary('send', l('启航', 'Set sail'), 'Navigation', !!error)}</footer></div>
+ <div class="r-route-line">${en ? `Fee ${route.fee} · Sales ${cash(route.earning)} · Renown +${route.rep}` : `运费 ${route.fee} 文 · 回款 ${route.earning} 文 · 声望 +${route.rep}`}${route.premium ? `<b class="r-extra">${en ? `Includes ${route.premium} bonus coins` : `已含特单加价 ${route.premium} 文`}</b>` : ''}</div>
+ <footer class="dialog-actions">${error ? `<small class="danger">${error}</small>` : `<b>${en ? 'After fee · ' + cash(route.earning - route.fee) : '扣运费后 ' + (route.earning - route.fee) + ' 文'}</b>`}${buyHere ? primary('get-cargo', en ? `Buy for ${count(restock, 'coin')}` : `补货 ${restock} 文`, 'Store', costGap > 0) : primary('send', l('启航', 'Set sail'), 'Navigation', !!error)}</footer>
+ ${buyHere && costGap > 0 ? `<small class="danger">${en ? `Need ${count(costGap, 'more coin')} to cover cargo and fee.` : `补货及运费还差 ${costGap} 文`}</small>` : ''}</div>
  ${t.trips.length ? `<div class="r-trips">${t.trips.map((v) => `<div>${boatIcon(1)} <b>${ports[v.port].name}</b> <span>${goods[v.item]} ×${v.qty} · ${en ? count(v.due - t.day, 'day') + ' left' : '余 ' + (v.due - t.day) + ' 天'}</span><strong>${en ? count(v.earning, 'coin') : v.earning + ' 文'}</strong></div>`).join('')}</div>` : ''}
  `,
     'wide voyage',

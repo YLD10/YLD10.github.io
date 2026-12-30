@@ -1,3 +1,4 @@
+import { freeSite } from './guidance'
 import { l, en } from '../common/locale'
 import { bitmap, panelArt, sheet, draw, ellipse, glow, iconFrame, resolution, type Pen } from '../common/art'
 import { clamp, dist, type Point, rng, lerp, TAU } from '../common/math'
@@ -48,18 +49,19 @@ export const plotPos = (j: number) => ({
 })
 export const placeName = (j: number) =>
   en ? 'ABCD'[Math.floor(j / 6)] + ((j % 6) + 1) : '甲乙丙丁'[Math.floor(j / 6)] + '一二三四五六'[j % 6]
-export async function landscape() {
+export async function landscape(quick: boolean) {
+  const prefix = quick ? 'first-' : ''
   const [background, shops, homes, props, wares, garden, festive] = await Promise.all([
-    bitmap('quay.webp'),
-    sheet('storefront', storefront),
-    sheet('district', district),
-    sheet('canal', canal),
-    sheet('commodities', commodities),
-    sheet('village', village),
-    sheet('festive', fixtures),
-    panelArt('trade'),
-    panelArt('citizens'),
-    panelArt('seasons'),
+    bitmap(prefix + 'quay.webp'),
+    sheet(prefix + 'storefront', storefront),
+    sheet(prefix + 'district', district),
+    sheet(prefix + 'canal', canal),
+    sheet(prefix + 'commodities', commodities),
+    sheet(prefix + 'village', village),
+    sheet(prefix + 'festive', fixtures),
+    panelArt(prefix + 'trade'),
+    panelArt(prefix + 'citizens'),
+    panelArt(prefix + 'seasons'),
   ])
   return { background, shops, homes, props, wares, garden, festive }
 }
@@ -135,6 +137,7 @@ export class TownView {
   private pinch = 0
   private blocked: number[] = []
   private bonus: number[] = []
+  private tea = -1
   mode: 'normal' | 'build' | 'move' = 'normal'
   picked = -1
   names = true
@@ -282,6 +285,10 @@ export class TownView {
     const p = plotPos(j)
     this.anim = [{ ...p, label, at: performance.now() / 1000 }]
   }
+  replaceArt(a: Bank) {
+    this.a = a
+    this.refresh(this.town)
+  }
   refresh(t: Town) {
     this.town = t
     this.prepare()
@@ -366,6 +373,7 @@ export class TownView {
       ctx.fillStyle = '#33445a35'
       ctx.fillRect(0, 0, 1536, 1024)
     }
+    this.tea = t.chapter === 0 && !chapterGoal(t) ? freeSite(t, 3) : -1
     const jobs = forecast(t).jobs
     this.blocked = jobs.filter((j) => j.issue).map((j) => j.index)
     this.bonus = jobs.filter((j) => j.combo && !j.issue).map((j) => j.index)
@@ -534,7 +542,7 @@ export class TownView {
         }
       } else if (this.mode !== 'normal' || this.names) {
         const near = this.mode === 'build' && this.picked >= 0 && paired(t, j, this.picked)
-        const show = this.mode !== 'normal' || (guide === 3 && j === 9)
+        const show = this.mode !== 'normal' || (guide === 3 && j === this.tea)
         if (!show && (j + 3) % 5 !== 0) continue
         c.save()
         c.translate(p.x, p.y - 35)

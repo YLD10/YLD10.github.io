@@ -54,6 +54,7 @@ await browse(async (browser, host) => {
       const id = [5, 4, 9, 8, 1, 0, 2, 6, 13, 3, 7, 12, 10, 11].find((k) => b.cards.includes(k))
       if (id !== undefined) {
         await click('choose:' + id)
+        if (size !== 'desk') await p.locator('.equip-mod').tap()
         count++
       }
       continue

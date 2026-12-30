@@ -1933,3 +1933,139 @@ h4 {
     padding: 4px 20px;
   }
 }
+.nv-arena .first-hint.quick-tip {
+  bottom: 5%;
+  width: max-content;
+  max-width: 96%;
+  padding: 6px 11px;
+  background: #061a31cc;
+  border-left: 2px solid var(--acc);
+  white-space: normal;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.nv-arena .first-hint[hidden] {
+  display: none;
+}
+.nv-arena .first-hint.quick-tip b {
+  font-size: 16px;
+}
+.nv-arena .first-hint.quick-tip p {
+  font-size: 14px;
+  margin-top: 2px;
+}
+.choices .sheet-b button:disabled:not([data-a='reroll']) {
+  opacity: 0.91;
+}
+.nv-tally .nv-ace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #bcfff2;
+  margin-top: 10px;
+}
+.nv-tally .nv-improve {
+  font-size: 15px;
+  margin-top: 9px;
+  color: #d2dfef;
+  line-height: 1.32;
+}
+.nv-tally .dialog-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 465px) {
+  .nv-tally .dialog-actions {
+    gap: 6px;
+  }
+  .nv-tally .dialog-actions button {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+  .nv-tally .dialog-actions button svg {
+    display: none;
+  }
+}
+.nv-arena .first-hint.lift-tip {
+  bottom: auto;
+  top: 13%;
+}
+.nv-cards button[aria-pressed='true'] {
+  border: 2px solid #a5f9ff;
+  box-shadow: inset 0 0 20px #35d7ff34;
+  background: linear-gradient(110deg, #155177, #0f334a);
+}
+.nv-cards button[aria-pressed='true'] h3:after {
+  content: ' ✓';
+  color: #98ffff;
+}
+.choices .mod-actions:has(.equip-mod) {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 8px;
+  position: sticky;
+  bottom: -4px;
+  padding-block: 10px 2px;
+  margin-top: 6px;
+  background: #08182b;
+  box-shadow: 0 -7px 14px #08182bc0;
+}
+.choices .mod-actions:has(.equip-mod) button {
+  min-width: 0;
+  min-height: 46px;
+  padding-inline: 12px;
+}
+.choices .mod-actions .equip-mod {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.choices .mod-actions .equip-mod:disabled {
+  background: #223850;
+  color: #c6d8e8;
+  opacity: 1;
+}
+@media (max-width: 390px) {
+  .choices .mod-actions:has(.equip-mod) {
+    gap: 5px;
+  }
+  .choices .mod-actions:has(.equip-mod) button {
+    padding: 5px 9px;
+    font-size: 14px;
+  }
+  .choices .mod-actions:has(.equip-mod) button svg {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .choices .sheet-b {
+    padding-block: 8px;
+  }
+  .choices .nv-cards button {
+    min-height: 0;
+    padding: 8px;
+    gap: 4px;
+  }
+  .choices .nv-cards .sprite {
+    width: 48px;
+    height: 48px;
+  }
+  .choices .nv-cards h3 {
+    font-size: 17px;
+  }
+  .choices .nv-cards p,
+  .choices .nv-cards .synergy {
+    font-size: 13px;
+    line-height: 1.18;
+  }
+  .choices .nv-cards .synergy {
+    padding-top: 4px;
+  }
+  .choices .mod-actions:has(.equip-mod) {
+    padding-top: 4px;
+    margin-top: 4px;
+    bottom: 0;
+  }
+  .choices .mod-actions:has(.equip-mod) button {
+    min-height: 40px;
+  }
+}

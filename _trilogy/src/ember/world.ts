@@ -285,7 +285,10 @@ export const plans = [
   ],
   [l('无畏', 'Rebuild'), l('每波开始时修复 2 点城防', 'Restore 2 gate HP at the start of each wave.')],
   [l('鸣弦', 'Quick Draw'), l('弓手和雷僧攻速 +28%', 'Archers and Storm monks attack 28% faster.')],
-  [l('斩妖', 'Giant Slayer'), l('所有首领受到的伤害提高 40%', 'Deal 40% more damage to bosses.')],
+  [
+    l('镇关', 'Last Bastion'),
+    l('城防与上限各 +2，对首领伤害 +40%', 'Gain 2 gate HP and 2 max HP. Deal 40% more damage to bosses.'),
+  ],
   [l('积雪', 'Frostbite'), l('减速目标受到的伤害提高 32%', 'Slowed enemies take 32% more damage.')],
   [l('天工', 'Craftsmanship'), l('升阶所需军资降低 25%', 'Upgrades cost 25% less.')],
 ]
@@ -494,7 +497,7 @@ export const mutators = [
   l('终夜', 'Last Night'),
 ]
 export const rules = [
-  l('普通狼群来袭', 'A pack of wolves'),
+  l('狼群先至，防备空袭', 'Wolves first, flyers last'),
   l('双路同时入侵', 'Two routes under attack'),
   l('疾行鬼速度额外 +15%', 'Fleetfoots move 15% faster'),
   l('末波有首领冲锋', 'A charging boss in the final wave'),

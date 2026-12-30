@@ -50,6 +50,7 @@ import {
   waves,
   priorities,
   cooldown,
+  rushPay,
   powers,
   modes,
   commanders,
@@ -84,7 +85,7 @@ let speed = 1,
   acc = 0,
   serial = 0
 let drag: { idx: number; id: number; x: number; y: number; moved: boolean } | null = null
-const cursor: Cursor = { slot: -1, kind: -1, power: -1, hover: -1, aim: null }
+const cursor: Cursor = { suggested: -1, slot: -1, kind: -1, power: -1, hover: -1, aim: null }
 const powerIcons: Icon[] = ['Flame', 'Snowflake', 'Flag']
 function deselect() {
   Object.assign(cursor, { slot: -1, kind: -1, power: -1, hover: -1, aim: null })
@@ -152,6 +153,7 @@ async function resume() {
     return
   }
   if (ticket !== serial) return
+  rushOutcome = ''
   sim = new BattleSim(b)
   soundtrack(b.wave >= waves(b) - 2 || (b.mode === 2 && b.wave % 5 >= 3))
   page = 'field'
@@ -175,7 +177,7 @@ async function resume() {
       <div id="boss"></div><div id="drag-ghost" hidden></div>
     </div>
     <footer class="e-deck">
-      <div class="e-hint"><span id="message" aria-live="polite"></span>${btn('wave', i('Eye', 16) + l(' 敌情', ' Scout'), 'scout')}</div>
+      <div class="e-hint"><span id="message" aria-live="polite"></span>${btn('wave', i('Eye', 16) + l(' 敌情', ' Scout'), 'scout')}${btn('rush', i('Flame', 16) + l('急袭', 'Rush'), 'rush', 'hidden')}</div>
       <div class="deck-inner">
         <div class="roster">${guards.map((g, j) => btn('guard:' + j, `<small class="shortcut">${j + 1}</small>${unitIcon(j)}<span>${g.job}</span><b>${i('Coins', 13)}${g.price}</b>`, 'guard', `aria-label="${g.name} ${g.job} ${g.price} ${l('军资', 'gold')}" style="--glow:${g.color}"`)).join('')}</div>
         <div class="powers">${powers.map((name, j) => btn('power:' + j, `<em>${i(j ? powerIcons[j] : (['Flame', 'Hammer', 'BowArrow'] as Icon[])[b.commander], 25)}<b></b></em><span>${j === 0 ? commanders[b.commander].skill : name}</span><small class="shortcut">${'QWE'[j]}</small>`, 'power p' + j)).join('')}</div>
@@ -315,6 +317,43 @@ function controls() {
       }
     })
 }
+function coach() {
+  const b = sim.b
+  const threats = sim.queue.map((v) => v.kind)
+  if (b.phase === 'fight') {
+    if (b.rushStart !== undefined)
+      return b.leaks === b.rushStart
+        ? l('急袭中 · 守住所有敌人', 'Rush · Let nothing through!')
+        : l('急袭奖励已失，继续守关', 'Rush bonus lost. Hold the gate!')
+    if (b.opening && !progress(p))
+      return [
+        l('点敌人查看弱点，点守军升阶', 'Tap a foe to scout or a hero to upgrade.'),
+        l('敌人太快？用凝霜冻住它们', 'Use Freeze to stop the runners.'),
+        l('点主将技，再点密集的敌群', 'Aim your first skill at a crowd.'),
+        l('夜翼飞过铁卫，弓手可对空', 'Archers hit flyers. Guards can’t.'),
+      ][b.wave]
+    return ''
+  }
+  if (!b.opening || b.wave === 0 || b.phase !== 'plan') return ''
+  if (b.wave >= 2) {
+    const kind = b.wave === 2 ? 1 : 0
+    const tower = b.towers.find((t) => t.kind === kind && t.rank === 1 && b.gold >= upgradeCost(b, t))
+    if (tower)
+      return kind === 1
+        ? l('重甲将至 · 点焰师升阶破甲', 'Armor! Tap Flame to upgrade.')
+        : l('飞行敌人将至 · 点弓手升阶', 'Flyers! Tap your Archer to upgrade.')
+  }
+  if (threats.includes(3) || threats.includes(10))
+    return b.towers.some((t) => t.kind === 0)
+      ? l('弓手可对空，优先瞄准快敌', 'Flyers incoming. Aim for the fastest.')
+      : l('空袭将至 · 派弓手对空', 'Flyers incoming. Deploy an Archer.')
+  if (threats.includes(2)) return l('重甲来袭 · 焰师穿透护甲', 'Armored boars. Flame ignores armor.')
+  if (threats.includes(1))
+    return b.towers.some((t) => t.kind === 2)
+      ? l('霜术减速，让弓手多射几轮', 'Frost slows runners for extra shots.')
+      : l('疾行鬼将至 · 用霜术减速', 'Runners! Place Frost near a bend.')
+  return ''
+}
 function hud() {
   if (page !== 'field') return
   const b = sim.b,
@@ -386,8 +425,60 @@ function hud() {
                       : l('点开战迎敌，留意弯道交叉火力', 'Tap Start to send in the first wave.')
   const coaching = b.stage === 0 && b.wave === 0 && !fight && !b.towers.length && !progress(p)
   q('[data-a="guard:0"]').classList.toggle('suggested', coaching && kind < 0 && power < 0)
-  txt('#message', text)
+  const planning = b.phase === 'plan' && power < 0 && slot < 0
+  const first = planning && b.stage === 0 && !progress(p)
+  const advice =
+    first && b.wave === 0
+      ? !b.towers.length
+        ? 0
+        : b.towers.length === 1 && b.towers[0].kind === 0 && b.gold >= guards[1].price
+          ? 1
+          : -1
+      : first && b.wave === 1 && !b.towers.some((t) => t.kind === 2) && b.gold >= guards[2].price
+        ? 2
+        : -1
+  q('[data-a="guard:1"]').classList.toggle('suggested', advice === 1 && kind < 0)
+  q('[data-a="guard:2"]').classList.toggle('suggested', advice === 2 && kind < 0)
+  const showRange = planning && kind >= 0
+  cursor.suggested = -1
+  if (showRange || advice >= 0) {
+    const reach = attackRange(b, kind >= 0 ? kind : advice)
+    let score = -1
+    sim.field.slots.forEach((post, j) => {
+      if (b.towers.some((t) => t.slot === j)) return
+      const exposure = sim.field.paths.reduce(
+        (sum, path) => sum + path.filter((pt) => dist(pt, post) <= reach).length,
+        0,
+      )
+      if (exposure > score) {
+        score = exposure
+        cursor.suggested = j
+      }
+    })
+  }
+  if (first && kind < 0 && b.wave >= 2)
+    cursor.suggested =
+      b.towers.find((t) => t.kind === (b.wave === 2 ? 1 : 0) && t.rank === 1 && b.gold >= upgradeCost(b, t))
+        ?.slot ?? -1
+  q('.slots')
+    .querySelectorAll('button')
+    .forEach((btn, j) => {
+      if (cursor.suggested === j)
+        btn.setAttribute('aria-label', btn.getAttribute('aria-label') + l(' · 推荐', ' · Recommended'))
+      btn.toggleAttribute('data-recommended', cursor.suggested === j)
+    })
+  const rush = q<HTMLButtonElement>('[data-a=rush]')
+  rush.hidden = !planning || kind >= 0 || !b.towers.length || (!b.wave && !progress(p))
+  mark('.rush', i('Flame', 16) + (b.wave + 1 === waves(b) ? l('夺印', 'Seal') : l('急袭', 'Rush')))
+  const guidance = power < 0 && kind < 0 && slot < 0 ? coach() : ''
+  txt(
+    '#message',
+    showRange && cursor.suggested >= 0 && first
+      ? l('金线是射界，点亮起的＋布阵', 'Gold marks range. Tap the gold +.')
+      : guidance || text,
+  )
 }
+let rushOutcome = ''
 function loop(now: number) {
   if (page !== 'field') return
   const dt = Math.min(0.075, (now - last) / 1000)
@@ -397,7 +488,13 @@ function loop(now: number) {
   if (active && b.phase === 'fight') {
     acc += dt * speed * (cursor.power >= 0 ? 0.22 : 1)
     while (acc >= 1 / 60 && b.phase === 'fight') {
+      const rushing = b.rushStart
       sim.tick(1 / 60)
+      if (rushing !== undefined && b.phase !== 'fight')
+        rushOutcome =
+          b.leaks === rushing
+            ? l('急袭无损 · 额外军资 +', 'Rush held · Bonus gold +') + rushPay
+            : l('漏敌，未获额外军资', 'Enemy through · Rush bonus missed')
       acc -= 1 / 60
     }
     afterTick()
@@ -425,7 +522,10 @@ function afterTick() {
   view!.paint(0)
   fx('level')
   if (b.phase === 'choose') draft()
-  else toast(l('守住这一波 · 军资 +', 'Wave cleared · Gold +') + (stage === 12 ? 63 : 48))
+  if (rushOutcome) toast(rushOutcome, 2100)
+  else if (b.phase !== 'choose')
+    toast(l('守住这一波 · 军资 +', 'Wave cleared · Gold +') + (stage === 12 ? 63 : 48))
+  rushOutcome = ''
 }
 function draft() {
   showDraft(sim.b)
@@ -637,6 +737,19 @@ function action(act: string, value: string) {
         l('重新开始', 'Restart'),
       )
       return
+    case 'rush': {
+      const final = b.wave + 1 === waves(b)
+      modal(
+        final ? l('夺取烽印', 'Win a beacon seal') : l('擂鼓急袭', 'Call a rush'),
+        `<div class="prose"><p>${l('敌人出场速度加快 60%，生命增加 25%。仅本波生效。', 'Enemies arrive 60% faster with 25% more HP for this wave.')}</p>
+        <p><b>${final ? l('本波不漏一敌并取胜，点亮山河图上的烽印。', 'Keep every enemy out this wave to earn a seal on the world map.') : l('本波不漏一敌，额外获得 45 军资。', 'Let nothing through to earn 45 extra gold.')}</b></p>
+        <p>${l('想再调整？返回后仍可按原难度迎战。', 'You can go back to adjust your defense or start a normal wave.')}</p></div>
+        <footer class="dialog-actions">${btn('cancel', l('返回', 'Back'), 'plain')}${primary('start-rush', l('擂鼓迎敌', 'Start rush'), 'Flame')}</footer>`,
+        'compact',
+      )
+      return
+    }
+    case 'start-rush':
     case 'start':
       if (b.phase === 'choose') {
         draft()
@@ -646,7 +759,8 @@ function action(act: string, value: string) {
         paused()
         return
       }
-      if (!start(b)) {
+      if (act === 'start-rush') hideAll()
+      if (!start(b, act === 'start-rush')) {
         toast(l('先在阵台派驻一位守军', 'Deploy a hero on a + post first.'))
         return
       }

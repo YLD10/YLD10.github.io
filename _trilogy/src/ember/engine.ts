@@ -64,6 +64,9 @@ const battleType = deployType.extend({
   draft: z.array(int.max(11)).max(3),
   seen: z.array(int).length(12),
   changes: z.array(deployType).max(12),
+  opening: z.literal(1).optional(),
+  rushStart: int.optional(),
+  rushWins: int.optional(),
 })
 export const profileType = z
   .object({
@@ -73,6 +76,7 @@ export const profileType = z
     slain: z.array(int).length(12),
     run: battleType.nullable(),
     clears: int,
+    seals: z.array(z.boolean()).length(32).optional(),
     commander: int.max(2),
     victories: z.array(int).length(3),
   })
@@ -132,6 +136,7 @@ export function create(stage: number, mode: number, talents: number[], seed: num
     commander,
     seed,
     skills: [...talents],
+    ...(stage === 0 && mode !== 2 ? { opening: 1 as const } : {}),
     wave: 0,
     phase: 'plan',
     gold: mode === 2 ? 300 : 225 + talents[0] * 15 + Math.floor(stage / 4) * 28,
@@ -177,7 +182,10 @@ export function lineup(b: Battle, field: Field) {
     [3, 7, 4, 5, 6, 1],
     [4, 6, 2, 7, 5, 3],
   ]
-  const pool = groups[level],
+  // Opening saves without the new formation keep their original spawn schedule.
+  const first = b.opening && b.stage === 0 && b.mode !== 2
+  const patrols = [[0], [1, 0, 1, 1], [2, 0, 1, 2], [3, 0, 2, 3, 1, 2]]
+  const pool = first ? patrols[Math.min(n, 3)] : groups[level],
     r = rng(b.seed + 103 * n)
   const list: { time: number; kind: number; lane: number }[] = []
   const count = Math.min(58, 7 + Math.floor(0.63 * level) + n * 2 + (b.mode === 1 ? 4 : 0))
@@ -187,7 +195,7 @@ export function lineup(b: Battle, field: Field) {
       ? n % 5 === 4
       : (b.stage % 4 === 3 && n === waves(b) - 1) || (b.stage === 14 && n >= waves(b) - 2)
   for (let j = 0; j < count; j++) {
-    const kind = pool[(j + Math.floor(r() * pool.length) + n) % pool.length]
+    const kind = first ? pool[j % pool.length] : pool[(j + Math.floor(r() * pool.length) + n) % pool.length]
     const lane = (j + Math.floor(j / 5) + n) % field.paths.length
     list.push({ time: t, kind, lane })
     if (final && j === Math.floor(count * 0.33)) {
@@ -212,6 +220,10 @@ export function settle(p: Profile, b: Battle) {
     p.victories[b.commander]++
     const idx = b.stage + b.mode * 16
     p.stars[idx] = Math.max(p.stars[idx], score(b))
+    if (wonSeal(b)) {
+      p.seals ??= Array(32).fill(false)
+      p.seals![idx] = true
+    }
   }
   if (b.mode === 2) p.waveBest = Math.max(p.waveBest, b.wave)
   p.slain = p.slain.map((n, i) => n + b.seen[i])
@@ -269,8 +281,11 @@ export function sell(b: Battle, t: Tower) {
   b.gold += refund(b, t)
   b.towers.splice(b.towers.indexOf(t), 1)
 }
-export function start(b: Battle) {
+export const rushPay = 45
+export const wonSeal = (b: Battle) => b.phase === 'win' && b.mode !== 2 && b.rushStart === b.leaks
+export function start(b: Battle, rush = false) {
   if (b.phase !== 'plan' || b.towers.length === 0) return false
+  if (rush) b.rushStart = b.leaks
   b.phase = 'fight'
   b.waveTime = 0
   b.cursor = 0
@@ -281,6 +296,10 @@ export function start(b: Battle) {
 export function choose(b: Battle, id: number) {
   if (b.phase !== 'choose' || !b.draft.includes(id)) return false
   if (id === 2) b.gold += 135
+  if (id === 9) {
+    b.life += 2
+    b.maxLife += 2
+  }
   b.buffs.push(id)
   b.draft = []
   b.phase = 'plan'
@@ -312,6 +331,8 @@ export class BattleSim {
       spec.hp *
         d *
         (b.mode === 1 ? 1.29 : 1) *
+        (b.rushStart !== undefined ? 1.25 : 1) *
+        (b.opening && b.mode === 0 ? 1 + b.wave * 0.135 : 1) *
         (b.stage === 14 ? 0.88 : 1) *
         (minion ? 0.6 : 1) *
         (b.stage === 8 && kind === 6 ? 1.25 : 1),
@@ -611,7 +632,10 @@ export class BattleSim {
     b.elapsed += dt
     b.waveTime += dt
     b.spells = b.spells.map((n) => Math.max(0, n - dt))
-    while (b.cursor < this.queue.length && this.queue[b.cursor].time <= b.waveTime) {
+    while (
+      b.cursor < this.queue.length &&
+      this.queue[b.cursor].time <= b.waveTime * (b.rushStart !== undefined ? 1.6 : 1)
+    ) {
       const job = this.queue[b.cursor++]
       this.spawn(job.kind, job.lane)
     }
@@ -628,13 +652,16 @@ export class BattleSim {
       return
     }
     if (this.queue.length > b.cursor || b.units.length) return
+    const defended = b.rushStart === b.leaks
+    if (defended) b.rushWins = (b.rushWins ?? 0) + 1
     b.wave++
     if (b.wave >= waves(b)) {
       b.phase = 'win'
       return
     }
     b.phase = 'plan'
-    b.gold += 48 + (b.stage === 12 ? 15 : 0)
+    delete b.rushStart
+    b.gold += 48 + (b.stage === 12 ? 15 : 0) + (defended ? rushPay : 0)
     b.hero.down = 0
     b.hero.hp = b.hero.max
     b.spells = b.spells.map((v) => Math.max(0, v - 7))

@@ -6,6 +6,7 @@ import {
   btn,
   modal,
   hideAll,
+  close,
   toast,
   isOpen,
   confirmChoice,
@@ -39,6 +40,7 @@ import {
   trade,
   prices,
   capacity,
+  quote,
   sail,
   advance,
   transact,
@@ -52,6 +54,7 @@ import {
   chapterGoal,
   season,
   forecast,
+  harborOrder,
   weather,
   sky,
   requests,
@@ -59,6 +62,7 @@ import {
 } from './engine'
 import { TownView, landscape, face, seasonArt, townIcon } from './paint'
 import * as pages from './pages'
+import { nextStep, freeSite } from './guidance'
 
 const disk = slot(
   'river',
@@ -92,6 +96,27 @@ function home() {
   view = undefined
   pages.title(t, started)
 }
+let fullArtReady = location.protocol === 'file:' || !navigator.onLine
+let upgrading = false
+async function sharpen(town: TownView) {
+  if (upgrading || !fullArtReady) return
+  upgrading = true
+  try {
+    const art = await landscape(false)
+    if (view === town) town.replaceArt(art)
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === 'EncodingError')) throw error
+    console.warn('Full town textures unavailable', error)
+  } finally {
+    upgrading = false
+  }
+}
+navigator.serviceWorker?.addEventListener('message', (event) => {
+  if (event.data?.game === 'river' && event.data.ok && !fullArtReady) {
+    fullArtReady = true
+    if (view) void sharpen(view)
+  }
+})
 async function enter() {
   hideAll()
   started = true
@@ -99,10 +124,12 @@ async function enter() {
   const ticket = ++serial
   loadScene(l('小舟将抵春汀', 'Sailing into Chunting…'), 'home')
   try {
-    const assets = await landscape()
+    const quick = !fullArtReady
+    const assets = await landscape(quick)
     if (ticket !== serial) return
     pages.main(t)
     view = new TownView(q('canvas'), t, assets, visitPlot)
+    if (quick && fullArtReady) void sharpen(view)
     view.focus(t.chapter < 1 ? 9 : 8)
     if (t.day === 1 && t.chapter === 0 && !has(t, 3)) tab = 0
     update()
@@ -183,7 +210,7 @@ function visitPlot(j: number) {
   if (t.land[j]) pages.manage(t, j)
   else {
     tab = 0
-    if (j === 9 && t.chapter === 0 && !has(t, 3)) {
+    if (t.chapter === 0 && !has(t, 3) && j === freeSite(t, 3)) {
       kind = 3
       pages.buildDetail(t, j, kind)
       return
@@ -209,7 +236,7 @@ function openSea(k = 0) {
   normal()
   shop = 'ship'
   port = k
-  id = ports[port].items[0]
+  id = ports[port].items.find((item) => t.bag[item] > 0) ?? ports[port].items[0]
   qty = Math.max(1, Math.min(t.bag[id], capacity(t)))
   fast = true
   pages.portsPage(t, port, id, qty, fast)
@@ -230,41 +257,49 @@ function limit() {
 }
 function follow() {
   normal()
-  const j = t.chapter
-  if (j === 2) {
-    pages.contracts(t)
-    return
+  const step = nextStep(t)
+  switch (step.action) {
+    case 'place': {
+      kind = step.index
+      const j = freeSite(t, kind)
+      if (kind === 3 && t.chapter === 0) {
+        plot = j
+        view!.focus(j)
+        pages.buildDetail(t, j, kind)
+        return
+      }
+      picking('build', kind)
+      view!.focus(j)
+      return
+    }
+    case 'manage':
+      visitPlot(step.index)
+      return
+    case 'sail':
+      openSea(step.index)
+      return
+    case 'buy':
+      openMarket(step.index, true, step.n)
+      return
+    case 'locks':
+      pages.sluice(t)
+      return
+    case 'day':
+      day()
+      return
+    case 'orders':
+      pages.contracts(t)
+      return
+    case 'claim':
+      pages.mission(t)
+      return
+    case 'story':
+      pages.annals(t)
+      return
+    case 'plots':
+      pages.overview(t)
+      return
   }
-  if ([3, 6, 8, 10].includes(j)) {
-    const dest =
-      j === 3
-        ? 0
-        : j === 6
-          ? t.visits[1]
-            ? 2
-            : 1
-          : j === 8
-            ? t.visits[3]
-              ? 4
-              : 3
-            : t.visits.findIndex((n) => !n)
-    openSea(dest)
-    return
-  }
-  if (j === 12 && has(t, 14)) {
-    pages.people(t)
-    return
-  }
-  const candidates = [[3], [6], [], [], [10, 4], [7], [], [11, 5], [], [13], [], [8], [14], [17], [0]][j]
-  const aim = candidates.find((k) => !has(t, k))
-  if (aim !== undefined) {
-    openBuilder([1, 2, 3, 9, 10, 11].includes(aim) ? 0 : [4, 5, 6, 12, 13, 17].includes(aim) ? 1 : 2)
-    q('[data-a="pick:' + aim + '"]').classList.add('recommended')
-    q('[data-a="pick:' + aim + '"]').scrollIntoView({ block: 'nearest' })
-  } else if (j === 14) {
-    if (t.land.find((b) => b?.kind === 0)!.rank < 3) visitPlot(t.land.findIndex((b) => b?.kind === 0))
-    else pages.contracts(t)
-  } else pages.closeMarket(t)
 }
 function next() {
   const before = season(t.day),
@@ -366,13 +401,13 @@ function task(act: string, value: string) {
             (t.chapter === chapters.length ? l('圆满', 'Complete') : chapters[t.chapter][0]),
           `${seasonArt(t.chapter === chapters.length ? 3 : season(t.day))}
       <div class="r-script">${face(chapters[t.chapter - 1][2])}<p>${letters[t.chapter]}</p></div>
-      <p class="prose">${l('报酬已入账。', 'Reward collected. ')}${chapters[t.chapter]?.[1] || l('从此可以自由经营，续写春汀故事。', 'The town is yours. Keep building, trading and hosting festivals for as many years as you like.')}</p>
-      <footer class="dialog-actions">${btn('cancel', l('回到镇上', 'Back to town'), 'plain')}${t.chapter < chapters.length ? primary(chapterGoal(t) ? 'chapter' : 'follow', l('下一章', 'Next chapter')) : group('annals', l('行商卷', 'Story'), 'BookOpen')}</footer>`,
+      <p class="r-payout">${l('报酬已入账', 'Reward collected')} · +${chapters[t.chapter - 1][3]} ${l('文', 'coins')} · +${chapters[t.chapter - 1][4]} ${l('木料', 'timber')} · +2 ${l('声望', 'renown')}</p><p class="prose">${nextStep(t).text}</p>
+      <footer class="dialog-actions">${btn('cancel', l('回到镇上', 'Back to town'), 'plain')}${t.chapter < chapters.length ? primary(chapterGoal(t) ? 'chapter' : 'follow', nextStep(t).label) : group('annals', l('行商卷', 'Story'), 'BookOpen')}</footer>`,
         )
       })
       return
     case 'overview':
-      pages.overview(t)
+      pages.overview(t, view!.mode === 'build' ? kind : -1)
       return
     case 'plot':
       hideAll()
@@ -417,8 +452,10 @@ function task(act: string, value: string) {
         return
       }
       kind = n
-      if (plot < 0) picking('build', kind)
-      else pages.buildDetail(t, plot, kind)
+      if (plot < 0) {
+        picking('build', kind)
+        view!.focus(freeSite(t, kind))
+      } else pages.buildDetail(t, plot, kind)
       return
     }
     case 'cancel-place':
@@ -516,9 +553,17 @@ function task(act: string, value: string) {
     case 'ports':
       openSea()
       return
+    case 'harbor-order': {
+      const request = harborOrder(t)!
+      port = request.port
+      id = request.item
+      qty = request.qty
+      redrawShop()
+      return
+    }
     case 'port':
       port = n
-      id = ports[n].items[0]
+      id = ports[n].items.find((item) => t.bag[item] > 0) ?? ports[n].items[0]
       qty = limit()
       redrawShop()
       return
@@ -530,6 +575,32 @@ function task(act: string, value: string) {
     case 'passage':
       fast = n === 0
       redrawShop()
+      return
+    case 'get-cargo': {
+      const amount = qty - t.bag[id]
+      const price = amount * prices(t, id).buy
+      const route = quote(t, port, id, qty, fast)
+      const change = route.earning - route.fee - price
+      const total = (change >= 0 ? '+' : '') + cash(change)
+      confirmChoice(
+        l('市集补货', 'Buy missing cargo?'),
+        en
+          ? `Buy ${amount} ${goodName(id, amount)} for ${price} coins now. If you sail, pay a ${route.fee}-coin fee and receive ${route.earning} on return. Total change including this purchase · ${total} coins.`
+          : `花 ${price} 文补充${goods[id]} ×${amount}。另行启航扣 ${route.fee} 文，返航收 ${route.earning} 文。算上本次补货，铜钱共计 ${total} 文。`,
+        'confirm-cargo',
+        l('确认补货', 'Buy cargo'),
+      )
+      return
+    }
+    case 'confirm-cargo':
+      doIt(
+        (v) => trade(v, id, qty - v.bag[id], true),
+        () => {
+          close()
+          fx('cash')
+          redrawShop()
+        },
+      )
       return
     case 'send':
       doIt(

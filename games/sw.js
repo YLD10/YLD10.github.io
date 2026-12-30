@@ -1,23 +1,40 @@
-const version="705cf527b0f7", files={"icon.svg":"d6971f858f08","index.html":"002a437a6b02","style.css":"03106a7b4567","en/index.html":"2a11bd59ea5f","common/arcade-sans.woff2":"d5e1d88e545c","common/brush.woff2":"7fe194d2e4be","common/cinzel.woff2":"1f5db0fda508","common/fraunces.woff2":"8c1f4bb4dc4d","common/jet.woff2":"17bd96c2d623","common/song.woff2":"fddfa06d1f50","common/speed.woff2":"860ddd739f1e","ember/abyss.webp":"97b66c95ba77","ember/app.en.webmanifest":"de794163bcf0","ember/app.webmanifest":"14468f62cec1","ember/autumn.webp":"686d44030f1f","ember/beasts.webp":"2869a43a1d7e","ember/commanders.webp":"ce41740fb9c9","ember/forest.webp":"e81e7675bdff","ember/garrison.webp":"7837e8e9cb1f","ember/guards.webp":"21383ce4e1e7","ember/icon-180.png":"1c041a169f07","ember/icon-192.png":"c950d328d35d","ember/icon-512.png":"8377249802fa","ember/icon.svg":"86b5bfcf5ef6","ember/index.html":"4951c2057b56","ember/main.js":"88efc6c2a609","ember/maskable.png":"29ed38577a89","ember/mountains.webp":"e65d38b29e0b","ember/second.mp3":"35a8e6505e35","ember/style.css":"9cc747de798c","ember/theme.mp3":"59a05a79ceeb","ember/title.webp":"2aff9baa7967","ember/winter.webp":"a8a1baf3f10b","ember/en/index.html":"6f43340190f4","river/app.en.webmanifest":"a5bd8636a01b","river/app.webmanifest":"d8a6db8d3e7b","river/canal.webp":"715f63b3971d","river/citizens.webp":"385d14b74721","river/commodities.webp":"a70ca1e21617","river/district.webp":"ea816d75655f","river/festive.webp":"77d781190cb6","river/icon-180.png":"13308370ea9c","river/icon-192.png":"1d72c46771de","river/icon-512.png":"ee23fc3cdf71","river/icon.svg":"5b2b29fb8dca","river/index.html":"b847ceea2579","river/main.js":"08fca4d8fd0c","river/maskable.png":"cf2036718e28","river/quay.webp":"b141c22ea279","river/seasons.webp":"52697f92315d","river/second.mp3":"78a3599c72c3","river/storefront.webp":"a6d973147427","river/style.css":"66ad56f13e9a","river/theme.mp3":"1f3deaa73ac6","river/title.webp":"48b2c27985c7","river/trade.webp":"6a2abbb91e21","river/village.webp":"cc31db52e316","river/en/index.html":"f8c62d7910da","nova/app.en.webmanifest":"3c315017bc03","nova/app.webmanifest":"7b673aead507","nova/belt.webp":"18ee1cb02609","nova/citadel.webp":"972fc199357d","nova/hangar.webp":"b1aed3be478d","nova/hangarjets.webp":"cf978ca06ecb","nova/icon-180.png":"6819cffdbf7f","nova/icon-192.png":"bde9b3333435","nova/icon-512.png":"7c4734efe1bc","nova/icon.svg":"e37e86ce0a33","nova/index.html":"8f2c3f70d8e6","nova/main.js":"e0549fe80cbc","nova/maskable.png":"7aabcb370f2d","nova/modules.webp":"1c5ce6053363","nova/orbit.webp":"a61d2af8ce9f","nova/pilots.webp":"ce978fb636db","nova/second.mp3":"3f81223c0487","nova/starships.webp":"ae2743912f9f","nova/style.css":"465f904587f7","nova/theme.mp3":"4ccf6d68e1a9","nova/title.webp":"20c69a984907","nova/void.webp":"308ce5f0aad7","nova/en/index.html":"8504d4cdc2ed"};
+const version="27e94b3f11e0", files={"icon.svg":"d6971f858f08","index.html":"002a437a6b02","style.css":"03106a7b4567","en/index.html":"2a11bd59ea5f","common/arcade-sans.woff2":"d5e1d88e545c","common/brush.woff2":"7fe194d2e4be","common/cinzel.woff2":"1f5db0fda508","common/fraunces.woff2":"8c1f4bb4dc4d","common/jet.woff2":"17bd96c2d623","common/song.woff2":"fddfa06d1f50","common/speed.woff2":"860ddd739f1e","ember/abyss.webp":"97b66c95ba77","ember/app.en.webmanifest":"de794163bcf0","ember/app.webmanifest":"14468f62cec1","ember/autumn.webp":"686d44030f1f","ember/beasts.webp":"2869a43a1d7e","ember/commanders.webp":"ce41740fb9c9","ember/forest.webp":"e81e7675bdff","ember/garrison.webp":"7837e8e9cb1f","ember/guards.webp":"21383ce4e1e7","ember/icon-180.png":"1c041a169f07","ember/icon-192.png":"c950d328d35d","ember/icon-512.png":"8377249802fa","ember/icon.svg":"86b5bfcf5ef6","ember/index.html":"931d339c3ae2","ember/main.js":"2608e3bdc46f","ember/maskable.png":"29ed38577a89","ember/mountains.webp":"e65d38b29e0b","ember/second.mp3":"35a8e6505e35","ember/style.css":"6300f662b342","ember/theme.mp3":"59a05a79ceeb","ember/title.webp":"2aff9baa7967","ember/winter.webp":"a8a1baf3f10b","ember/en/index.html":"f45322471732","river/app.en.webmanifest":"a5bd8636a01b","river/app.webmanifest":"d8a6db8d3e7b","river/canal.webp":"715f63b3971d","river/citizens.webp":"385d14b74721","river/commodities.webp":"a70ca1e21617","river/district.webp":"ea816d75655f","river/festive.webp":"77d781190cb6","river/first-canal.webp":"28b5b563bdd4","river/first-citizens.webp":"ba10b287ed3d","river/first-commodities.webp":"d51de7d040d6","river/first-district.webp":"91f9c5d28cad","river/first-festive.webp":"3c0589022faf","river/first-quay.webp":"fa8d035dce49","river/first-seasons.webp":"f997454a1a18","river/first-storefront.webp":"44c0ed30813d","river/first-trade.webp":"732d920d726e","river/first-village.webp":"5350c2e8b96a","river/icon-180.png":"13308370ea9c","river/icon-192.png":"1d72c46771de","river/icon-512.png":"ee23fc3cdf71","river/icon.svg":"5b2b29fb8dca","river/index.html":"ed25b1a8cf0f","river/main.js":"9209af4c8273","river/maskable.png":"cf2036718e28","river/quay.webp":"b141c22ea279","river/seasons.webp":"52697f92315d","river/second.mp3":"78a3599c72c3","river/storefront.webp":"a6d973147427","river/style.css":"737ac8f87146","river/theme.mp3":"1f3deaa73ac6","river/title.webp":"48b2c27985c7","river/trade.webp":"6a2abbb91e21","river/village.webp":"cc31db52e316","river/en/index.html":"e6aec95d6553","nova/app.en.webmanifest":"3c315017bc03","nova/app.webmanifest":"7b673aead507","nova/belt.webp":"18ee1cb02609","nova/citadel.webp":"972fc199357d","nova/hangar.webp":"b1aed3be478d","nova/hangarjets.webp":"cf978ca06ecb","nova/icon-180.png":"6819cffdbf7f","nova/icon-192.png":"bde9b3333435","nova/icon-512.png":"7c4734efe1bc","nova/icon.svg":"e37e86ce0a33","nova/index.html":"80e3576a5692","nova/main.js":"867c346195a4","nova/maskable.png":"7aabcb370f2d","nova/modules.webp":"1c5ce6053363","nova/orbit.webp":"a61d2af8ce9f","nova/pilots.webp":"ce978fb636db","nova/second.mp3":"3f81223c0487","nova/starships.webp":"ae2743912f9f","nova/style.css":"9e278a2147b1","nova/theme.mp3":"4ccf6d68e1a9","nova/title.webp":"20c69a984907","nova/void.webp":"308ce5f0aad7","nova/en/index.html":"ef3f692d8fa0"};
 "use strict";
 (() => {
   // src/common/pictures.ts
   async function pictureBytes(url, controlled = false) {
-    const deadlines = controlled ? [32e3] : [9500, 18500];
+    const deadlines = controlled ? [85e3] : [9500, 18500];
     let reason = "";
     for (const [attempt, timeout] of deadlines.entries()) {
+      const controller = new AbortController();
+      const stop = () => controller.abort();
+      let timer = setTimeout(stop, timeout);
+      const end = performance.now() + (controlled ? 85e3 : attempt ? 45e3 : 3e4);
       try {
         const response = await fetch(url, {
-          signal: AbortSignal.timeout(timeout),
+          signal: controller.signal,
           cache: attempt ? "reload" : controlled ? "default" : "no-cache"
         });
-        if (response.status === 200) return await response.blob();
+        if (response.status === 200 && response.body) {
+          const reader = response.body.getReader();
+          const chunks = [];
+          while (true) {
+            clearTimeout(timer);
+            timer = setTimeout(stop, Math.min(timeout, end - performance.now()));
+            const part = await reader.read();
+            if (part.done) break;
+            chunks.push(part.value);
+          }
+          return new Blob(chunks, { type: response.headers.get("content-type") || "image/webp" });
+        }
         reason = "HTTP " + response.status;
         if (response.status < 500 && response.status !== 408) break;
       } catch (error) {
         if (!(error instanceof TypeError || error instanceof DOMException && ["AbortError", "TimeoutError", "NetworkError"].includes(error.name)))
           throw error;
         reason = error.message;
+      } finally {
+        clearTimeout(timer);
       }
     }
     throw new DOMException(url + ": " + reason, "EncodingError");
@@ -108,6 +125,8 @@ const version="705cf527b0f7", files={"icon.svg":"d6971f858f08","index.html":"002
   async function precache(game) {
     const c = await caches.open(storageName);
     const list = libraryFiles(game);
+    const priority = (name) => name.startsWith("river/first-") ? 0 : name.endsWith(".mp3") ? 4 : name.endsWith(".webp") ? 3 : name.endsWith(".png") ? 2 : 1;
+    list.sort((a, b) => priority(a) - priority(b));
     const missing = [];
     for (const f of list) if (!await c.match(key(f))) missing.push(f);
     const failed = [];

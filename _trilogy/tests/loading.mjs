@@ -5,7 +5,7 @@ if (process.env.SITE) throw new Error('Loading tests require a local server')
 await browse(async (browser, host, server) => {
   const [serve] = server.listeners('request')
   const attempts = new Map()
-  const slow = ['/games/nova/void.webp', '/games/river/seasons.webp']
+  const slow = ['/games/nova/void.webp', '/games/river/first-seasons.webp']
   const down = '/games/ember/beasts.webp'
   server.removeListener('request', serve)
   server.on('request', (req, res) => {

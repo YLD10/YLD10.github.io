@@ -73,6 +73,9 @@ let serial = 0,
   checkpoint = 0,
   message = 0,
   nextHud = 0
+let firstFlight = false,
+  pulseTip = -1,
+  touchedAt = 0
 let input = idle(),
   finger: number | null = null,
   origin: Point | null = null,
@@ -149,9 +152,7 @@ function interfaceHtml(b: Run) {
     <div class="route-progress"><i></i></div>
     <div id="boss-track" hidden><b></b><div><i></i></div></div>
     <div class="in-flight" id="signal"></div>
-    <div class="first-hint">
-     <b>${i('Crosshair', 18)} ${l('对准敌机，自动开火', 'Guns fire automatically')}</b><p>${l('拖动或方向键移动 · 青白光点避开敌弹', matchMedia('(pointer:coarse)').matches ? 'Drag to move. Keep the cyan dot clear.' : 'Move with arrows or WASD. Protect the cyan dot.')}</p>
-    </div>
+    <div class="first-hint" role="status" hidden></div>
     <div class="screen-link"></div>
    </div>
    <aside class="nv-right">
@@ -193,7 +194,8 @@ async function fly(fresh = false) {
   carry = 0
   nextHud = 0
   message = 0
-  q('.first-hint').hidden = !fresh || b.time > 3 || stage > 0
+  firstFlight = b.mode === 0 && b.stage === 0 && !p.stars[0]
+  pulseTip = b.time > 12 && b.player.energy >= 100 ? 0 : -1
   wire()
   hud()
   view.paint(0)
@@ -248,7 +250,10 @@ function hud() {
   )
   txt(
     '#objective',
-    b.mode === 0 && b.stage === 0 && !b.rescued && b.loot.some((v) => v.kind === 2)
+    b.mode === 0 &&
+      b.stage === 0 &&
+      !b.rescued &&
+      b.loot.some((v) => v.kind === 2 && v.y > 48 && v.y < HEIGHT - 38)
       ? l('靠近绿圈救生舱', 'Fly into the green ring')
       : mode === 2
         ? en
@@ -271,7 +276,22 @@ function hud() {
   pulse.classList.toggle('ready', pl.energy >= 100)
   txt('[data-cool]', pl.cool > 0 ? Math.ceil(pl.cool) + 's' : '')
   txt('[data-energy]', pl.energy < 100 ? Math.floor(pl.energy) + '%' : '')
-  q('.first-hint').hidden = b.time > 4.65 || stage > 0
+  const hint = q('.first-hint')
+  let line = ''
+  if (firstFlight && !b.boss) {
+    const touch = matchMedia('(pointer:coarse)').matches
+    if (pl.energy >= 100 && pulseTip < 0) pulseTip = b.time
+    if (b.time < 3.5)
+      line = `<b>${i('Crosshair', 18)} ${l('自动开火 · 守住青白核心', 'Auto-fire · Protect the cyan dot')}</b><p>${touch ? l('按住拖动，或轻点目的地', 'Drag to steer or tap a destination.') : l('方向键移动 · Shift 微移', 'Arrows or WASD · Hold Shift to slow down.')}</p>`
+    else if (b.time < 6.3 && pl.cool <= 0)
+      line = `<b>${i('Wind', 17)} ${touch ? l('相位', 'Phase') : l('相位 · Q', 'Phase · Q')}</b><p>${l('快被击中时使用，穿过弹幕', 'Use just before a hit to dodge through fire.')}</p>`
+    else if (pulseTip > 0 && b.time - pulseTip < 2.6 && pl.energy === 100)
+      line = `<b>${i('Zap', 17)} ${touch ? l('脉冲已充满', 'Pulse ready') : l('脉冲 · 空格', 'Pulse · Space')}</b><p>${l('清除敌弹与激光，反击全场', 'Clear bullets and lasers. Hit all enemies.')}</p>`
+  }
+  hint.hidden = !line || message > 0
+  hint.classList.toggle('quick-tip', b.time >= 3.5)
+  hint.classList.toggle('lift-tip', pl.y > HEIGHT * 0.75)
+  if (line) mark('.first-hint', line)
 }
 function loop(now: number) {
   if (screen !== 'air') return
@@ -399,6 +419,7 @@ function wire() {
     if (finger !== null || e.button !== 0 || isOpen() || sim.b.phase !== 'flying') return
     finger = e.pointerId
     canvas.setPointerCapture(finger)
+    touchedAt = e.timeStamp
     origin = xy(e)
     anchor = { x: sim.b.player.x, y: sim.b.player.y }
     input.target = null
@@ -430,7 +451,14 @@ function wire() {
     const target = xy(e)
     if (!moved && target.x >= 0 && target.x <= WIDTH && target.y >= 0 && target.y <= HEIGHT)
       input.target = target
-    else input.target = null
+    else if (moved && input.target && e.timeStamp - touchedAt < 180 && e.pointerType === 'touch') {
+      // Let a short flick move the ship even if both events fall between two ticks.
+      const player = sim.b.player
+      const dx = input.target.x - player.x,
+        dy = input.target.y - player.y
+      const f = Math.min(1, 48 / Math.max(1, Math.hypot(dx, dy)))
+      input.target = { x: player.x + f * dx, y: player.y + f * dy }
+    } else input.target = null
     finger = null
   }
   canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
@@ -453,8 +481,10 @@ window.addEventListener('keyup', (e) => {
 })
 window.addEventListener('keydown', (e) => {
   if (e.repeat || screen !== 'air' || !isOpen()) return
-  if (q('.nv-cards') && ['1', '2', '3'].includes(e.key))
-    q('.nv-cards').querySelectorAll('button')[Number(e.key) - 1].click()
+  if (q('.nv-cards') && ['1', '2', '3'].includes(e.key)) {
+    const card = q('.nv-cards').querySelectorAll('button')[Number(e.key) - 1]
+    if (!card.disabled) task('install', card.dataset.a!.split(':')[1])
+  }
 })
 function task(act: string, value: string) {
   const n = Number(value)
@@ -538,6 +568,12 @@ function task(act: string, value: string) {
       }
       launch()
       return
+    case 'replay':
+      stage = sim.b.stage
+      mode = sim.b.mode
+      hull = sim.b.hull
+      launch(true)
+      return
     case 'retry':
     case 'confirm-launch':
       launch(true)
@@ -564,7 +600,24 @@ function task(act: string, value: string) {
         l('重新起飞', 'Launch'),
       )
       return
-    case 'choose':
+    case 'choose': {
+      const equip = document.querySelector<HTMLButtonElement>('.equip-mod')
+      if (!equip) {
+        task('install', value)
+        return
+      }
+      q('.nv-cards')
+        .querySelectorAll('button')
+        .forEach((card) => card.setAttribute('aria-pressed', String(card.dataset.a === 'choose:' + value)))
+      equip.disabled = false
+      equip.dataset.a = 'install:' + value
+      equip.setAttribute(
+        'aria-label',
+        l('装备', 'Equip ') + q('[data-a="choose:' + value + '"] h3').textContent,
+      )
+      return
+    }
+    case 'install':
       if (select(sim.b, n)) {
         hideAll()
         carry = 0

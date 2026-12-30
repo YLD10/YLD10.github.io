@@ -61,7 +61,16 @@ await browse(async (browser, host) => {
     await p.locator('.nv-cards').waitFor({ timeout: 24000 })
     await snap('choice')
     await click('reroll')
-    await p.locator('.nv-cards button').first().click()
+    const cards = p.locator('.nv-cards button')
+    await cards.first().click()
+    if (size !== 'desk') {
+      assert.ok((await cards.first().getAttribute('aria-pressed')) === 'true')
+      await cards.nth(1).tap()
+      assert.equal(await cards.first().getAttribute('aria-pressed'), 'false')
+      assert.equal(await cards.nth(1).getAttribute('aria-pressed'), 'true')
+      await snap('armed')
+      await p.locator('.equip-mod').tap()
+    }
     await click('pause')
     await click('hangar')
     assert.equal((await data()).saved.level, 1)

@@ -1,6 +1,7 @@
 import { build, transform } from 'esbuild'
 import { mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import sharp from 'sharp'
 import { icons } from './icons.mjs'
 
 const out = '../games/'
@@ -211,6 +212,30 @@ ${dev ? '' : `<script>if('serviceWorker' in navigator)(${prepareOffline.toString
 </body></html>`,
     )
   }
+}
+// The first town view uses screen-size textures, then switches to full resolution.
+for (const name of [
+  'quay',
+  'storefront',
+  'district',
+  'canal',
+  'commodities',
+  'village',
+  'festive',
+  'trade',
+  'citizens',
+  'seasons',
+]) {
+  const width =
+    name === 'quay' ? 1024 : name === 'citizens' ? 534 : name === 'village' || name === 'festive' ? 642 : 810
+  const file = 'river/' + name + '.webp'
+  emit(
+    'river/first-' + name + '.webp',
+    await sharp(out + file)
+      .resize({ width })
+      .webp({ quality: 82, alphaQuality: 93, effort: 4 })
+      .toBuffer(),
+  )
 }
 for (const game of Object.keys(pages)) await html(game)
 if (!dev) {

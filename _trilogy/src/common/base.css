@@ -504,6 +504,26 @@ dialog[open] .sheet {
   font: 600 18px var(--heading);
   color: var(--muted);
 }
+.loading progress {
+  width: min(56vw, 300px);
+  height: 7px;
+  border: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--line);
+  appearance: none;
+  accent-color: var(--acc);
+}
+.loading progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.loading progress::-webkit-progress-value {
+  background: var(--acc);
+  transition: width 0.16s;
+}
+.loading progress::-moz-progress-bar {
+  background: var(--acc);
+}
 .line-load {
   width: min(42vw, 260px);
   height: 3px;

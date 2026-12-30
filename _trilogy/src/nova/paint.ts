@@ -1,3 +1,4 @@
+import { l } from '../common/locale'
 import { bitmap, panelArt, sheet, draw, iconFrame, ellipse, glow, resolution, type Pen } from '../common/art'
 import { clamp, TAU, rng, type Point } from '../common/math'
 import { reduced } from '../common/ui'
@@ -164,6 +165,12 @@ export class Cockpit {
         break
       case 'link':
         this.burst(p, '#b382ff', 0, 0.15, '', e.end)
+        break
+      case 'perfect':
+        this.burst(p, '#edfb78', 132, 0.36)
+        this.particles(p, 12, '#baffdd', 220)
+        this.alert(l('极限相位 +300', 'Perfect Phase +300'))
+        fx('ready')
         break
       case 'skim':
         this.particles(p, 3, '#6cfbff', 156)
@@ -469,6 +476,25 @@ export class Cockpit {
         const k = time * 2
         ring(c, v.x, v.y, 34, '#74ffbc', 3, k, k + 2.4)
         ring(c, v.x, v.y, 34, '#74ffbc', 3, k + Math.PI, k + Math.PI + 2.4)
+        if (
+          b.stage === 0 &&
+          b.mode === 0 &&
+          b.rescued < 2 &&
+          v.y >= 46 &&
+          v.y < HEIGHT - 95 &&
+          !b.boss &&
+          Math.abs(v.y - b.player.y) > 92
+        ) {
+          const x = clamp(v.x, 78, WIDTH - 78)
+          c.save()
+          c.fillStyle = '#041a26d6'
+          c.fillRect(x - 62, v.y + 40, 124, 30)
+          c.fillStyle = '#92ffd1'
+          c.font = 'bold 21px Sans,system-ui'
+          c.textAlign = 'center'
+          c.fillText(l('救援', 'RESCUE'), x, v.y + 63)
+          c.restore()
+        }
       }
     }
     this.fx(dt)

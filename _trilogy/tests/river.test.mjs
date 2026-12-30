@@ -144,3 +144,39 @@ test('Each seasonal fair accepts partial goods, releases one prize and resets wi
   }
   assert.deepEqual(t.festivalCounts, [1, 1, 1, 1])
 })
+
+test('A daily charter pays once on arrival, survives reload, and undo frees the offer', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const g = e.initial(seed)
+    assert.equal(e.harborOrder(g.town), null)
+    const t = g.town
+    t.bag.fill(2500)
+    t.dawnRep = t.rep = 85
+    t.visits[0] = 1
+    e.construct(t, 12, 7)
+    const { port, item, qty, prize } = e.harborOrder(t)
+    const short = e.quote(t, port, item, qty - 1, true)
+    assert.equal(short.premium, undefined)
+    const quote = e.quote(t, port, item, qty, true)
+    assert.equal(quote.earning, quote.unit * qty + prize)
+    const send = (t) => e.sail(t, port, item, qty, true)
+    assert.equal(e.transact(g, send), undefined)
+    assert.equal(e.harborOrder(t).filled, true)
+    assert.equal(e.quote(t, port, item, qty, true).premium, undefined)
+    assert.ok(e.undo(g))
+    assert.equal(e.harborOrder(g.town).filled, false)
+    e.transact(g, send)
+    const restored = e.saveType.parse(structuredClone(g))
+    const hold = restored.town
+    const first = hold.trips[0]
+    assert.equal(first.earning, quote.earning)
+    for (let n = 0; n < 6 && hold.trips.length; n++) {
+      if (hold.event !== null) e.eventChoice(hold, 1)
+      const expected = e.forecast(hold)
+      e.advance(restored)
+      assert.deepEqual(hold.bag, expected.bag)
+    }
+    assert.equal(hold.trips.length, 0)
+    assert.equal(hold.visits[port], port === 0 ? 2 : 1)
+  }
+})
