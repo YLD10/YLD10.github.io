@@ -1208,6 +1208,8 @@ html[lang=en] .tripTop strong{font:1.16rem Georgia}
 .tripTop span{color:#baefdf;white-space:nowrap;margin-left:.43rem}
 .tripTop b{font:1.25rem Georgia}
 #tripTip{display:inline-block;max-width:95%;border-radius:1.4rem;background:#091c29db;padding:.42rem .96rem;margin-top:.45rem;font-size:max(.95rem,13px);color:#dbffef}
+#tripTip:has(#huntChase:not([hidden])){background:none;padding:0}
+#huntChase{min-height:44px;min-width:9rem;padding:.38rem 1.1rem;border:1px solid #ffe5a1;border-radius:.4rem;background:linear-gradient(#fff1c8,#e8bd69);box-shadow:0 2px 6px #0a182b88;color:#26190e;text-shadow:none;font-weight:700}
 .hot #tripTip{color:#fff5bc;background:#8c351be8}
 #tripKeys{position:absolute;left:50%;translate:-50% 0;bottom:var(--bottom);display:flex;gap:.8rem;max-width:97vw}
 #tripKeys button{flex:none;min-width:4.6rem;min-height:48px;border-radius:1.78rem;box-shadow:0 .13rem .5rem #00141aa3}
