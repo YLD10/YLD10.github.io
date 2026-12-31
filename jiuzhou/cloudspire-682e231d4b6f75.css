@@ -1,7 +1,7 @@
 :root{font-size:clamp(12px,min(1.1vw,1.86vh),21px);font-family:Georgia,Song,'Songti SC',serif;--paper:#faefd6;--gold:#ffdb95;--aqua:#83eedb;--brush:Brush,'Kaiti SC',serif;--dark:#06171f;--text:0 1px 3px #000,0 0 6px #020e17c9;--left:calc(1.67rem + env(safe-area-inset-left,0px));--right:calc(1.67rem + env(safe-area-inset-right,0px));--top:calc(1.33rem + env(safe-area-inset-top,0px));--bottom:calc(2.25rem + env(safe-area-inset-bottom,0px));color:var(--paper);background:var(--dark);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;color-scheme:dark}
 *{box-sizing:border-box}
 html,body,main{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-main{position:relative;isolation:isolate}
+main{position:relative;isolation:isolate;overflow:clip}
 button{padding:0;background:none;font:inherit;color:inherit;border:0;letter-spacing:inherit;text-shadow:inherit;pointer-events:auto;cursor:pointer;position:relative;transition:transform .16s,color .16s,filter .16s;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:2px solid #ffec96;outline-offset:3px}
 button:disabled{cursor:default;opacity:.54;filter:saturate(.47)}
@@ -1019,7 +1019,7 @@ html[lang=en] #box .masterInk h3{letter-spacing:.01em;text-wrap:balance}
 html[lang=en] #box .artTabs button{overflow-wrap:normal}
 html[lang=en] #box :is(.gradeSteps,.demoSkills,.sealGrid) button{letter-spacing:0;line-height:1.25}
 @media(min-width:1151px) and (orientation:landscape) and (min-height:551px){
- html[lang=en] #link{left:38%}
+ #link{left:38%}
 }
 @media(max-width:365px){
  html[lang=en] .gradeSteps button{font-size:12px}
